@@ -405,7 +405,104 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
           keyFinding: "The final verdict is 'tampered'."
         }
       }
-    ]
+    ],
+    debrief: {
+      mapTitle: "Investigation Roadmap // Cryptographic Integrity Workflow",
+      map: [
+        {
+          step: "01",
+          phase: "Evidence Ingestion",
+          title: "Seizure & Intake Logging",
+          desc: "Receive seized workstation record TE-33891 from Ofc. Reyes; establish initial intake log.",
+          badge: "CUSTODY"
+        },
+        {
+          step: "02",
+          phase: "Cryptographic Fingerprinting",
+          title: "Baseline MD5 & SHA-256 Generation",
+          desc: "Execute certutil and Get-FileHash against original sample to compute mathematically unforgeable hashes.",
+          badge: "HASHING"
+        },
+        {
+          step: "03",
+          phase: "Submitted Record Ingestion",
+          title: "Intake Hash of Re-Typed Copy",
+          desc: "Calculate hashes for the submitted copy claimed to be 'the same file, just re-printed'.",
+          badge: "PARITY"
+        },
+        {
+          step: "04",
+          phase: "Cryptographic Cross-Check",
+          title: "known_good_hash.txt Verification",
+          desc: "Audit computed values against baseline reference. Spot immediate SHA-256 digest mismatch.",
+          badge: "VERIFY"
+        },
+        {
+          step: "05",
+          phase: "Differential Forensics",
+          title: "PowerShell Compare-Object Diffing",
+          desc: "Run Compare-Object to isolate the exact modified line without manually reading hundreds of words.",
+          badge: "DIFF RECON"
+        },
+        {
+          step: "06",
+          phase: "Judicial Determination",
+          title: "Tampering Verdict & Report",
+          desc: "Formulate official case conclusion: 'tampered' (shelf 4 altered to shelf 5); chain of custody broken.",
+          badge: "VERDICT"
+        }
+      ],
+      whatYouLearned: [
+        {
+          concept: "The Avalanche Effect in Cryptographic Hashing",
+          detail: "Even if 99.9% of a file's characters remain identical, altering a single digit (changing 'shelf 4' to 'shelf 5') causes a violent, non-linear cascade that scrambles every bit of the SHA-256 output. Visual inspection is useless in forensics; cryptographic hashes never lie."
+        },
+        {
+          concept: "Why Courts Require SHA-256 Over MD5",
+          detail: "While MD5 is fast and historically famous, it suffered practical collision attacks where attackers can craft two different files with identical MD5 values. Modern judicial standards and SOC procedures mandate SHA-256 (64 hex characters) for uncontestable proof of integrity."
+        },
+        {
+          concept: "Chain of Custody as a Legal Foundation",
+          detail: "A technical exploit or evidence file is completely useless in court if the chain of custody is broken. Falsifying or modifying the location where evidence was stored (e.g., shelf 4 vs shelf 5) destroys evidentiary admissibility and causes cases to be dismissed."
+        },
+        {
+          concept: "Automated Evidence Diffing in PowerShell",
+          detail: "Forensic analysts rarely open text editors to eyeball differences. Using Compare-Object with SideIndicator arrows ('<=' for original reference, '=>' for submitted variation) pinpoints alterations in milliseconds."
+        }
+      ],
+      cheatSheet: [
+        {
+          label: "Compute SHA-256 Hash (PowerShell)",
+          cmd: 'Get-FileHash -Algorithm SHA256 "sample_evidence_original.txt"',
+          comment: "Modern 64-hex NIST-approved cryptographic signature"
+        },
+        {
+          label: "Compute MD5 Hash (PowerShell)",
+          cmd: 'Get-FileHash -Algorithm MD5 "sample_evidence_original.txt"',
+          comment: "Fast 32-hex checksum for legacy verification"
+        },
+        {
+          label: "Compute SHA-256 Hash (certutil / CMD)",
+          cmd: 'certutil -hashfile "sample_evidence_original.txt" SHA256',
+          comment: "Native Windows binary utility without needing PowerShell"
+        },
+        {
+          label: "Compute MD5 Hash (certutil / CMD)",
+          cmd: 'certutil -hashfile "sample_evidence_submitted.txt" MD5',
+          comment: "Built-in utility for submitted copy triage"
+        },
+        {
+          label: "Automated Line-by-Line File Diff (PowerShell)",
+          cmd: 'Compare-Object (Get-Content "sample_evidence_original.txt") (Get-Content "sample_evidence_submitted.txt")',
+          comment: "Isolates discrepancy lines with <= and => side indicators"
+        },
+        {
+          label: "One-Liner Parity Boolean Matcher",
+          cmd: '(Get-FileHash "sample_evidence_original.txt" -Algorithm SHA256).Hash -eq (Get-Content "known_good_hash.txt").Trim()',
+          comment: "Returns True if authentic or False if altered"
+        }
+      ]
+    }
   },
   {
     id: 2,
@@ -555,7 +652,99 @@ Match? [ ] YES   [ ] NO`
           keyFinding: "What must match between acquisition and verification is the 'hash'."
         }
       }
-    ]
+    ],
+    debrief: {
+      mapTitle: "Investigation Roadmap // Forensic Acquisition Workflow",
+      map: [
+        {
+          step: "01",
+          phase: "Evidence Seizure",
+          title: "Physical Media Bagging & Isolation",
+          desc: "Seize suspect physical USB flash drive; bag in Faraday / anti-static tamper-evident pouch.",
+          badge: "SEIZURE"
+        },
+        {
+          step: "02",
+          phase: "Host Contamination Safeguard",
+          title: "Hardware / Software Write-Blocking",
+          desc: "Engage hardware write-blocker or set StorageDevicePolicies WriteProtect to 1 to block OS writes.",
+          badge: "WRITE-BLOCK"
+        },
+        {
+          step: "03",
+          phase: "Container Format Architecture",
+          title: "Container Decision: dd vs E01",
+          desc: "Select Expert Witness Format (E01) over raw dd to embed case notes, compression, and CRC check blocks.",
+          badge: "FORMAT"
+        },
+        {
+          step: "04",
+          phase: "Bit-Stream Acquisition",
+          title: "FTK Imager Forensic Imaging",
+          desc: "Execute bit-for-bit physical disk copy via FTK Imager Lite, specifying case parameters and compression.",
+          badge: "ACQUISITION"
+        },
+        {
+          step: "05",
+          phase: "Dual Hash Verification",
+          title: "Acquisition vs Verification Parity",
+          desc: "Generate Acquisition Hash while reading media; compute Verification Hash while writing image container.",
+          badge: "VERIFICATION"
+        },
+        {
+          step: "06",
+          phase: "Parity Signoff & Case Dossier",
+          title: "Verification Report & Chain-of-Custody",
+          desc: "Audit image report: 0 bad sectors, matching MD5/SHA-1 hashes, and lock image in digital locker.",
+          badge: "ADMISSIBLE"
+        }
+      ],
+      whatYouLearned: [
+        {
+          concept: "The Cardinal Rule: Never Touch Original Evidence",
+          detail: "Forensic investigators never mount, inspect, or carve the original seized physical storage media. A bit-stream clone is created immediately, the physical drive is sealed in an evidence vault, and all testing is conducted on forensic duplicates."
+        },
+        {
+          concept: "Silent Contamination by Operating Systems",
+          detail: "Plugging an unprotected USB stick into modern Windows automatically writes System Volume Information, updates NTFS volume journal dirty bits, and mutates directory timestamps. Hardware write-blockers intercept SCSI write commands to prevent silent evidence spoliation."
+        },
+        {
+          concept: "Why Industry Prefers E01 (Expert Witness Format)",
+          detail: "Raw 'dd' files are just loose binary bits without metadata. E01 wraps the bit-stream in an authenticated container containing investigator names, case numbers, hardware serials, zlib compression, and 64KB CRC checksum blocks to detect bit-rot."
+        },
+        {
+          concept: "The Mathematical Meaning of Dual Verification",
+          detail: "FTK Imager calculates two distinct hashes: one while reading from the source media (Acquisition Hash) and another while reading the saved image file (Verification Hash). If both match, you have mathematical proof that zero bits were lost, added, or modified."
+        }
+      ],
+      cheatSheet: [
+        {
+          label: "FTK Imager Acquisition Workflow",
+          cmd: "File -> Create Disk Image -> Source: Physical Drive -> Select Target -> Add Destination",
+          comment: "Official GUI acquisition sequence in FTK Imager Lite"
+        },
+        {
+          label: "E01 Container Configuration",
+          cmd: "Destination: E01 -> Case: 2026-1152 -> Compression: 6 -> Fragment Size: 2048 MB",
+          comment: "Industry-standard forensic image parameters"
+        },
+        {
+          label: "Verify Forensic Image Integrity (PowerShell)",
+          cmd: 'Get-FileHash -Algorithm SHA256 "SanDisk_Cruzer_16GB.E01"',
+          comment: "Computes SHA-256 of the generated E01 container"
+        },
+        {
+          label: "Linux dc3dd DoD-Compliant Bit-Stream Command",
+          cmd: "dc3dd if=/dev/sdb of=evidence.dd hash=sha256 log=acquisition.log",
+          comment: "Forensic dd variant with on-the-fly hashing and progress monitoring"
+        },
+        {
+          label: "Direct Parity Verification One-Liner",
+          cmd: '$img = (Get-FileHash "evidence.E01").Hash; $ref = (Get-Content "hash.txt").Trim(); $img -eq $ref',
+          comment: "Returns True if image exactly matches acquisition baseline"
+        }
+      ]
+    }
   },
   {
     id: 3,
@@ -706,7 +895,104 @@ Startup folder artifacts: ...`
           keyFinding: "The classic auto-run folder is 'startup'."
         }
       }
-    ]
+    ],
+    debrief: {
+      mapTitle: "Investigation Roadmap // Filesystem Reconnaissance Pipeline",
+      map: [
+        {
+          step: "01",
+          phase: "Forensic Mounting",
+          title: "Read-Only Image Attachment",
+          desc: "Mount forensic disk image into FTK Imager / Autopsy using read-only loopback; verify partition table.",
+          badge: "MOUNT"
+        },
+        {
+          step: "02",
+          phase: "Filesystem Foundation",
+          title: "NTFS $MFT Metadata Inspection",
+          desc: "Extract Master File Table ($MFT) at volume root; review 1024-byte record entries for active & deleted files.",
+          badge: "$MFT"
+        },
+        {
+          step: "03",
+          phase: "OS Core Configuration",
+          title: "Registry Hives Triage (System32\\config)",
+          desc: "Acquire SAM (users/passwords), SYSTEM (hardware/services), and SOFTWARE (installed apps) hives.",
+          badge: "REGISTRY"
+        },
+        {
+          step: "04",
+          phase: "Execution Attribution",
+          title: "Windows Prefetch (.pf) Triage",
+          desc: "Carve C:\\Windows\\Prefetch to establish incontestable proof of program launch times and execution frequencies.",
+          badge: "PREFETCH"
+        },
+        {
+          step: "05",
+          phase: "Identity & Profiles",
+          title: "User Profile Directory Enumeration",
+          desc: "Audit C:\\Users\\ to discover local accounts, profile creation timestamps, and suspect staging folders.",
+          badge: "PROFILES"
+        },
+        {
+          step: "06",
+          phase: "Persistence Discovery",
+          title: "Startup & Run Key Inspection",
+          desc: "Audit Startup folders and Run/RunOnce registry keys to catch auto-launching malware payloads.",
+          badge: "PERSISTENCE"
+        }
+      ],
+      whatYouLearned: [
+        {
+          concept: "The Architecture of the Master File Table ($MFT)",
+          detail: "On NTFS volumes, $MFT is the heartbeat of all forensic investigations. Every file and folder occupies a 1024-byte record containing $STANDARD_INFORMATION (outer timestamps) and $FILE_NAME (inner timestamps), allowing analysts to detect timestomping and recover deleted files."
+        },
+        {
+          concept: "Offline Windows Registry Hives Architecture",
+          detail: "Analyzing a live registry can cause lockouts. Offline triage extracts hives from C:\\Windows\\System32\\config\\ (SAM, SYSTEM, SOFTWARE, SECURITY) and C:\\Users\\<Username>\\NTUSER.DAT to reconstruct user activity without alerting malware."
+        },
+        {
+          concept: "Prefetch (.pf) as the Ultimate Execution Proof",
+          detail: "Attackers often delete malware from the desktop, but forget Windows Prefetch. Each .pf file in C:\\Windows\\Prefetch\\ contains the process name, hash, total run count, and up to 8 historical execution timestamps along with loaded DLL lists."
+        },
+        {
+          concept: "Persistence Mechanics & Attack Staging",
+          detail: "Threat actors seek survivability across system restarts. Checking startup directories (AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup) and Run keys is a fast triage win before launching into deeper memory analysis."
+        }
+      ],
+      cheatSheet: [
+        {
+          label: "FTK Imager Mount Image Command",
+          cmd: "File -> Add Evidence Item -> Image File -> Select Disk.E01 -> Finish",
+          comment: "Attaches offline image in read-only forensic mode"
+        },
+        {
+          label: "Critical Offline Registry Hives Path",
+          cmd: "C:\\Windows\\System32\\config\\ [SAM, SYSTEM, SOFTWARE, SECURITY]",
+          comment: "Primary system-wide Windows registry database files"
+        },
+        {
+          label: "User Specific Registry Hive Path",
+          cmd: "C:\\Users\\<Username>\\NTUSER.DAT",
+          comment: "Per-user MRU, typed URLs, and user persistence registry"
+        },
+        {
+          label: "Windows Execution Prefetch Directory",
+          cmd: "C:\\Windows\\Prefetch\\*.pf",
+          comment: "Application prefetch execution evidence repository"
+        },
+        {
+          label: "Quick PowerShell User Profile Inventory",
+          cmd: 'Get-ChildItem "C:\\Users" | Select-Object Name, LastWriteTime',
+          comment: "Enumerates all configured Windows user accounts"
+        },
+        {
+          label: "Windows User Startup Persistence Directory",
+          cmd: "C:\\Users\\<User>\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup",
+          comment: "Standard autorun folder executed upon user logon"
+        }
+      ]
+    }
   }
 ];
 
@@ -889,10 +1175,10 @@ export default function LearnPage() {
   const progressPercent = totalPoints > 0 ? Math.min(100, Math.round((earnedPoints / totalPoints) * 100)) : 0;
 
   return (
-    <div className="min-h-screen bg-[#070709] text-zinc-200 font-sans selection:bg-emerald-500/30 selection:text-white">
+    <div className="flex flex-col min-h-screen relative z-10 text-zinc-200 selection:bg-emerald-500/30 selection:text-emerald-200">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-8 flex-grow">
         
         {/* ========================================================================= */}
         {/* TOP STATUS BAR & GAMIFICATION WIDGET                                      */}
@@ -915,7 +1201,7 @@ export default function LearnPage() {
           </div>
 
           {/* Gamification Tracker Widget */}
-          <div className="flex flex-wrap items-center gap-4 bg-black/60 border border-zinc-800 px-4 py-3 rounded-xl shrink-0 shadow-lg">
+          <div className="flex flex-wrap items-center gap-4 bg-[#0e0e14]/90 backdrop-blur-xl border border-zinc-800/80 px-4 py-3 rounded-xl shrink-0 shadow-lg">
             <div className="flex flex-col">
               <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Progress</span>
               <div className="w-28 h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800 mt-1">
@@ -1024,7 +1310,7 @@ export default function LearnPage() {
                   </div>
 
                   {/* Track Progress Badge */}
-                  <div className="flex items-center gap-3 bg-black/60 border border-zinc-800 px-4 py-3 rounded-xl shrink-0 font-mono text-xs">
+                  <div className="flex items-center gap-3 bg-[#0e0e14]/90 border border-zinc-800/80 px-4 py-3 rounded-xl shrink-0 font-mono text-xs">
                     <div className="flex flex-col">
                       <span className="text-[10px] text-zinc-500 uppercase">Track Completion</span>
                       <span className="text-emerald-400 font-bold">
@@ -1249,7 +1535,7 @@ export default function LearnPage() {
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-xs">
                   {activeChallenge.evidencePackage.files.map((f, fIdx) => (
-                    <div key={fIdx} className="p-2.5 rounded-xl bg-black/60 border border-zinc-800/80 flex flex-col justify-between">
+                    <div key={fIdx} className="p-2.5 rounded-xl bg-[#0e0e14]/90 border border-zinc-800/80 flex flex-col justify-between">
                       <div>
                         <span className="text-emerald-400 font-bold block truncate">{f.name}</span>
                         <span className="text-[10px] text-zinc-500 block truncate">{f.desc}</span>
@@ -1327,7 +1613,7 @@ export default function LearnPage() {
                             : "text-zinc-400 hover:text-white"
                         }`}
                       >
-                        ⚡ CTF Lab
+                        CTF Lab
                       </button>
                       <button
                         onClick={() => setChallengeMode("writeup")}
@@ -1337,7 +1623,7 @@ export default function LearnPage() {
                             : "text-zinc-400 hover:text-white"
                         }`}
                       >
-                        📖 Writeup
+                        Writeup
                       </button>
                     </div>
                   </div>
@@ -1379,6 +1665,19 @@ export default function LearnPage() {
                           </button>
                         );
                       })}
+
+                      {activeChallenge.debrief && (
+                        <button
+                          onClick={() => {
+                            const el = document.getElementById("challenge-debrief");
+                            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                          }}
+                          className="w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-center justify-between text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 font-bold mt-2"
+                        >
+                          <span className="truncate">Map &amp; Cheat Sheet</span>
+                          <span className="text-[10px] font-mono shrink-0 ml-1">MAP</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -1651,6 +1950,175 @@ export default function LearnPage() {
                   })}
                 </div>
 
+                {/* ========================================================================= */}
+                {/* CHALLENGE DEBRIEF: MAP, SUMMARY OF LEARNINGS, CHEAT SHEET CODE            */}
+                {/* ========================================================================= */}
+                {activeChallenge.debrief && (
+                  <div id="challenge-debrief" className="scroll-mt-24 space-y-8 pt-8 border-t border-zinc-800/80 animate-fadeIn">
+                    
+                    {/* DEBRIEF HEADER */}
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                      <div>
+                        <div className="flex items-center gap-2 font-mono text-xs text-emerald-400 mb-1">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="font-bold uppercase tracking-widest">// POST-INVESTIGATION DEBRIEF &amp; MISSION RECAP</span>
+                        </div>
+                        <h3 className="text-xl sm:text-2xl font-bold text-white font-[family-name:var(--font-silkscreen)] tracking-wide">
+                          Investigation Map &amp; Cheat Sheet
+                        </h3>
+                        <p className="text-xs sm:text-sm text-zinc-400 mt-1 font-sans">
+                          Stage-by-stage methodology map, high-value core takeaways, and fast-execution code snippets for {activeChallenge.title}.
+                        </p>
+                      </div>
+                      <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shrink-0">
+                        MISSION RECAP
+                      </span>
+                    </div>
+
+                    {/* 1. INVESTIGATION MAP */}
+                    <div className="bg-[#0a0a0f]/90 border border-zinc-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
+                      <div className="flex items-center justify-between border-b border-zinc-800/80 pb-4">
+                        <div className="flex items-center gap-3">
+                          <span className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-mono text-xs font-bold flex items-center justify-center">
+                            01
+                          </span>
+                          <div>
+                            <h4 className="text-base sm:text-lg font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wide">
+                              {activeChallenge.debrief.mapTitle || "Investigation Map & Execution Pipeline"}
+                            </h4>
+                            <span className="text-xs text-zinc-400 font-mono">
+                              {activeChallenge.debrief.map.length} Sequential Investigation Phases
+                            </span>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest hidden sm:inline">
+                          PIPELINE FLOW
+                        </span>
+                      </div>
+
+                      {/* Map Grid */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {activeChallenge.debrief.map.map((stage, sIdx) => (
+                          <div
+                            key={sIdx}
+                            className="p-4 rounded-2xl bg-[#0e0e14]/90 border border-zinc-800/80 hover:border-emerald-500/40 transition-all space-y-2 flex flex-col justify-between"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                                  STAGE {stage.step}
+                                </span>
+                                <span className="text-[10px] font-mono text-zinc-500 uppercase font-semibold">
+                                  {stage.badge}
+                                </span>
+                              </div>
+                              <span className="text-[11px] font-mono text-cyan-400 uppercase tracking-wider block font-bold">
+                                {stage.phase}
+                              </span>
+                              <h5 className="text-sm font-bold text-white font-sans mt-0.5 leading-snug">
+                                {stage.title}
+                              </h5>
+                            </div>
+                            <p className="text-xs text-zinc-400 font-sans leading-relaxed pt-2 border-t border-zinc-800/60">
+                              {stage.desc}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 2. WHAT YOU LEARNED / CORE TAKEAWAYS */}
+                    <div className="bg-[#0a0a0f]/90 border border-zinc-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
+                      <div className="flex items-center justify-between border-b border-zinc-800/80 pb-4">
+                        <div className="flex items-center gap-3">
+                          <span className="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-400 font-mono text-xs font-bold flex items-center justify-center">
+                            02
+                          </span>
+                          <div>
+                            <h4 className="text-base sm:text-lg font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wide">
+                              Core Forensic Principles &amp; What You Learned
+                            </h4>
+                            <span className="text-xs text-zinc-400 font-mono">
+                              Executive Summary &amp; Real-World SOC / DFIR Takeaways
+                            </span>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest hidden sm:inline">
+                          FIELD KNOWLEDGE
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {activeChallenge.debrief.whatYouLearned.map((item, lIdx) => (
+                          <div
+                            key={lIdx}
+                            className="p-5 rounded-2xl bg-[#0e0e14]/90 border border-zinc-800/80 hover:border-cyan-500/40 transition-all space-y-2"
+                          >
+                            <div className="flex items-center gap-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                              <h5 className="text-sm font-bold text-white font-sans leading-snug">
+                                {item.concept}
+                              </h5>
+                            </div>
+                            <p className="text-xs sm:text-sm text-zinc-400 font-sans leading-relaxed">
+                              {item.detail}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 3. SHEET CODE (CHEAT SHEET FOR EASY APPROACH) */}
+                    <div className="bg-[#0a0a0f]/90 border border-zinc-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
+                      <div className="flex items-center justify-between border-b border-zinc-800/80 pb-4">
+                        <div className="flex items-center gap-3">
+                          <span className="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-400 font-mono text-xs font-bold flex items-center justify-center">
+                            03
+                          </span>
+                          <div>
+                            <h4 className="text-base sm:text-lg font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wide">
+                              Sheet Code // Fast-Approach Cheat Sheet
+                            </h4>
+                            <span className="text-xs text-zinc-400 font-mono">
+                              Ready-to-Run Cmdlets, One-Liners &amp; Key File System Paths
+                            </span>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest hidden sm:inline">
+                          ONE-CLICK COPY
+                        </span>
+                      </div>
+
+                      <div className="space-y-3">
+                        {activeChallenge.debrief.cheatSheet.map((sheet, cIdx) => (
+                          <div
+                            key={cIdx}
+                            className="p-4 rounded-2xl bg-[#0e0e14]/90 border border-zinc-800/80 hover:border-amber-500/40 transition-all space-y-2"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-white font-mono">
+                                {sheet.label}
+                              </span>
+                              {sheet.comment && (
+                                <span className="text-[11px] font-sans text-zinc-400">
+                                  {sheet.comment}
+                                </span>
+                              )}
+                            </div>
+                            <div className="bg-[#050508] border border-zinc-800 rounded-xl p-3 font-mono text-xs text-emerald-400 flex items-center justify-between">
+                              <code className="overflow-x-auto select-all mr-2 whitespace-nowrap">
+                                {sheet.cmd}
+                              </code>
+                              <CopyButton text={sheet.cmd} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                  </div>
+                )}
+
               </div>
 
             </div>
@@ -1782,7 +2250,7 @@ export default function LearnPage() {
               {selectedLockedPhase.desc}
             </p>
 
-            <div className="p-4 rounded-xl bg-black/60 border border-zinc-800/80 space-y-2">
+            <div className="p-4 rounded-xl bg-[#0e0e14]/90 border border-zinc-800/80 space-y-2">
               <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-bold block">
                 Track Parameters:
               </span>

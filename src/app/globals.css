@@ -505,7 +505,9 @@ html[data-theme="light"] [class*="bg-\[\#140e1c\]"],
 html[data-theme="light"] [class*="bg-\[\#14120a\]"],
 html[data-theme="light"] [class*="bg-\[\#180a0e\]"],
 html[data-theme="light"] [class*="bg-\[\#1a160e\]"],
-html[data-theme="light"] [class*="bg-\[\#1c0e12\]"] {
+html[data-theme="light"] [class*="bg-\[\#1c0e12\]"],
+html[data-theme="light"] [class*="bg-\[\#11141d\]"],
+html[data-theme="light"] [class*="bg-\[\#070709\]"] {
   background-color: #f4f4f5 !important;
   border-color: #d4d4d8 !important;
   color: #18181b !important;
