@@ -16,6 +16,7 @@ export default function sitemap() {
     "/labs/cyberdefenders/openwire",
     "/labs/cyberdefenders/wiredive",
     "/labs/cyberdefenders/ulysses",
+    "/learn",
     "/about",
     "/cv",
     "/posts/kaspersky-ping-pong-show",

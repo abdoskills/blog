@@ -105,6 +105,16 @@ export default function Navbar() {
               CyberDefenders
             </Link>
             <Link 
+              href="/learn" 
+              className={`px-3 py-1.5 rounded-lg transition-all ${
+                pathname === "/learn" 
+                  ? "theme-bg-dim theme-text border theme-border font-bold" 
+                  : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+              }`}
+            >
+              Learn
+            </Link>
+            <Link 
               href="/about" 
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 pathname === "/about" 
@@ -281,6 +291,21 @@ export default function Navbar() {
                         </div>
                       </div>
                       <span className="text-xs font-mono text-zinc-400 group-hover:text-white font-bold px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">6 LABS</span>
+                    </Link>
+
+                    <Link 
+                      href="/learn"
+                      onClick={() => setIsOpen(false)}
+                      className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-sans text-zinc-300 hover:bg-zinc-900/90 hover:text-white transition-all border border-transparent hover:border-zinc-700 group"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-sm font-mono text-zinc-400 group-hover:text-white">&gt;</span>
+                        <div>
+                          <strong className="block text-white text-xs font-mono group-hover:text-white">Learn &amp; Practice</strong>
+                          <span className="text-[11px] text-zinc-500">DFIR Training Ground &amp; CTF Flag Lab</span>
+                        </div>
+                      </div>
+                      <span className="text-xs font-mono text-emerald-400 group-hover:text-emerald-300 font-bold px-2 py-0.5 rounded bg-emerald-950/40 border border-emerald-800/60">LABS</span>
                     </Link>
                   </div>
                 </div>
