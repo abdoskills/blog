@@ -993,51 +993,1179 @@ Startup folder artifacts: ...`
         }
       ]
     }
+  },
+  {
+    id: 4,
+    phase: 2,
+    phaseName: "Disk Forensics",
+    title: "Deleted Inode Carving & TSK Recovery",
+    category: "Disk & Filesystem Forensics",
+    difficulty: "Beginner",
+    points: 40,
+    time: "45 min",
+    tools: ["The Sleuth Kit", "fls", "icat", "fsstat"],
+    scenario: "An employee under investigation for corporate espionage wiped spreadsheets from an external volume minutes before handing over equipment. You acquired a raw 100 MB volume image. Using The Sleuth Kit (TSK), inspect directory metadata blocks, isolate deleted directory entries, calculate inode offsets, and carve the erased records from unallocated clusters without mounting the media.",
+    caseDetails: {
+      caseNum: "2026-1204",
+      target: "SanDisk Ultra 32GB (FAT32 Raw Volume)",
+      officer: "DFIR Evidence Custody Unit",
+      date: "2026-11-22 10:15 UTC",
+      witness: "HR reports subject wiped external media minutes prior to terminal exit."
+    },
+    evidencePackage: {
+      title: "TSK-Disk-Carving-Package.zip",
+      size: "1.8 KB",
+      zipPath: "/evidence/challenge-01/evidence-package-ch1.zip",
+      files: [
+        {
+          name: "tsk-carving-guide.txt",
+          size: "850 B",
+          path: "/evidence/challenge-01/sample_evidence_original.txt",
+          desc: "TSK tool command guide for fls and icat",
+          preview: `TSK Carving Quick Guide:
+fls -r -p -d disk.raw   (lists deleted entries with inodes)
+icat disk.raw <inode>   (carves raw byte blocks from inode)`
+        },
+        {
+          name: "WORKSHEET-tsk.txt",
+          size: "620 B",
+          path: "/evidence/challenge-01/WORKSHEET.txt",
+          desc: "Carving worksheet for tracking inode numbers and hashes",
+          preview: `Worksheet: Carved Inode 532021
+File Format: gzip compressed archive`
+        }
+      ]
+    },
+    questions: [
+      {
+        id: "4.1",
+        num: "01",
+        tag: "TSK COMMAND",
+        title: "TSK Directory Listing Command",
+        text: "Which Sleuth Kit tool lists directory entries in a disk image? (three letters)",
+        points: 10,
+        answer: "fls",
+        hint: "fls lists directory entries (file list).",
+        walkthrough: {
+          stepNum: "01",
+          heading: "Step 1: Listing Directory Entries with fls",
+          paragraphs: [
+            "When analyzing raw disk images, mounting can alter timestamps or dirty bits.",
+            "The Sleuth Kit provides 'fls' to parse directory metadata blocks directly from raw unmounted bytes."
+          ],
+          cmd: 'fls -r "disk_evidence.raw"',
+          output: `d/d 42: Documents\n-/r * 532021: q3_financial_records.xlsx.gz\n-/r 1048: readme.txt`,
+          forensicInsight: "Notice the asterisk (*) next to entry 532021. In TSK, an asterisk explicitly indicates a DELETED file record whose metadata block still remains unallocated in the filesystem index.",
+          keyFinding: "The Sleuth Kit command to list directory entries is 'fls'."
+        }
+      },
+      {
+        id: "4.2",
+        num: "02",
+        tag: "FILTER FLAG",
+        title: "Display Deleted Entries Flag",
+        text: "Which flag in fls filters output to display ONLY deleted files? (dash + letter)",
+        points: 10,
+        answer: "-d",
+        hint: "Think -d for deleted.",
+        walkthrough: {
+          stepNum: "02",
+          heading: "Step 2: Filtering for Deleted Files Only",
+          paragraphs: [
+            "Large hard drives contain hundreds of thousands of files. To avoid scrolling through active files, pass the -d flag to fls."
+          ],
+          cmd: 'fls -r -p -d "disk_evidence.raw"',
+          output: `* -/r * 532021: Documents/q3_financial_records.xlsx.gz`,
+          forensicInsight: "The -d parameter forces fls to traverse unallocated and deleted directory slots only, giving an instant triage list of purged files.",
+          keyFinding: "The flag to display deleted files is '-d'."
+        }
+      },
+      {
+        id: "4.3",
+        num: "03",
+        tag: "INODE EXTRACTION",
+        title: "Carve File by Inode Number",
+        text: "Which TSK command extracts data blocks for a specific inode to stdout? (four letters)",
+        points: 10,
+        answer: "icat",
+        hint: "icat outputs data content by inode (like Unix cat).",
+        walkthrough: {
+          stepNum: "03",
+          heading: "Step 3: Carving the File Using icat",
+          paragraphs: [
+            "Once fls identifies inode 532021, you extract its content blocks without mounting the disk using icat."
+          ],
+          cmd: 'icat "disk_evidence.raw" 532021 > recovered_records.xlsx.gz',
+          output: `[+] Carved 104,857 bytes from Inode 532021 into recovered_records.xlsx.gz`,
+          forensicInsight: "icat reads the pointer table of the inode directly and streams the allocated data clusters to standard output.",
+          keyFinding: "The command to output an inode's contents is 'icat'."
+        }
+      },
+      {
+        id: "4.4",
+        num: "04",
+        tag: "FILE SIGNATURE",
+        title: "Archive Signature Triage",
+        text: "Magic bytes 1F 8B indicate which compression format? (four letters)",
+        points: 10,
+        answer: "gzip",
+        hint: "GNU zip archive format.",
+        walkthrough: {
+          stepNum: "04",
+          heading: "Step 4: Verifying the Magic Header (1F 8B)",
+          paragraphs: [
+            "Before trusting the file extension, inspect the first two bytes of the carved payload.",
+            "1F 8B is the standardized file signature for gzip compression."
+          ],
+          cmd: 'xxd -l 8 recovered_records.xlsx.gz',
+          output: `00000000: 1f8b 0808 34a2 b166 ...`,
+          forensicInsight: "Attackers frequently rename files to avoid keyword alerts. Inspecting magic bytes in a hex editor prevents deceptive extension spoofing.",
+          keyFinding: "The compression format with magic bytes 1F 8B is 'gzip'."
+        }
+      }
+    ],
+    debrief: {
+      mapTitle: "Investigation Roadmap // Inode Carving & File Recovery Pipeline",
+      map: [
+        {
+          step: "01",
+          phase: "Image Attachment",
+          title: "Raw Volume Ingestion",
+          desc: "Attach raw disk image; calculate volume hash baseline without mounting to host.",
+          badge: "INGEST"
+        },
+        {
+          step: "02",
+          phase: "Filesystem Triage",
+          title: "Filesystem Header Auditing",
+          desc: "Run fsstat to identify sector sizes, cluster allocations, and root directory offsets.",
+          badge: "FSSTAT"
+        },
+        {
+          step: "03",
+          phase: "Deleted Directory Parsing",
+          title: "Directory Traversal with fls",
+          desc: "Execute fls -r -p -d to isolate deleted metadata slots across all directory trees.",
+          badge: "FLS"
+        },
+        {
+          step: "04",
+          phase: "Inode Block Extraction",
+          title: "Direct Cluster Carving via icat",
+          desc: "Stream unallocated inode 532021 cluster blocks directly to disk with icat.",
+          badge: "ICAT"
+        },
+        {
+          step: "05",
+          phase: "Header Validation",
+          title: "Magic Bytes Verification",
+          desc: "Validate 1F 8B header signature to confirm genuine gzip compression format.",
+          badge: "MAGIC BYTES"
+        },
+        {
+          step: "06",
+          phase: "Evidence Recovery",
+          title: "Spreadsheet Decompression & Analysis",
+          desc: "Decompress carved gzip payload and authenticate internal Q3 spreadsheet records.",
+          badge: "RECOVERY"
+        }
+      ],
+      whatYouLearned: [
+        {
+          concept: "TSK Offline Metadata Parsing",
+          detail: "The Sleuth Kit reads disk structures directly from raw sectors without mounting, guaranteeing zero modification to timestamps, access logs, or volume journal states."
+        },
+        {
+          concept: "Deleted Inodes vs Overwritten Clusters",
+          detail: "When a file is deleted in FAT or ext4, its directory entry is flagged as unallocated (indicated by an asterisk in fls), but its underlying data clusters remain intact until overwritten."
+        },
+        {
+          concept: "Magic Bytes vs File Extensions",
+          detail: "Adversaries often disguise malware or stolen archives with innocent extensions (.txt, .log). Verifying magic bytes (e.g. 1F 8B for gzip, 50 4B for zip, 89 50 for PNG) is standard forensic triage."
+        },
+        {
+          concept: "The Power of icat for Carving",
+          detail: "icat bypasses the active filesystem driver and queries the inode table directly, allowing precise extraction of unlinked or partially deleted files."
+        }
+      ],
+      cheatSheet: [
+        {
+          label: "List All Deleted Files with Inodes",
+          cmd: 'fls -r -p -d "disk_evidence.raw"',
+          comment: "Recursively displays deleted directory records only"
+        },
+        {
+          label: "Carve Specific Inode to File",
+          cmd: 'icat "disk_evidence.raw" 532021 > recovered_file.bin',
+          comment: "Streams raw inode cluster content to destination"
+        },
+        {
+          label: "Display Volume Filesystem Details",
+          cmd: 'fsstat "disk_evidence.raw"',
+          comment: "Shows sector size, cluster size, and metadata range"
+        },
+        {
+          label: "Verify Magic Byte Signature",
+          cmd: 'xxd -l 16 recovered_file.bin',
+          comment: "Inspects leading file bytes in hexadecimal"
+        }
+      ]
+    }
+  },
+  {
+    id: 5,
+    phase: 3,
+    phaseName: "Memory Forensics",
+    title: "Injected Process Triage & Malfind",
+    category: "RAM & Memory Forensics",
+    difficulty: "Intermediate",
+    points: 40,
+    time: "1 hour",
+    tools: ["Volatility 3", "windows.pslist", "windows.malfind", "windows.netscan"],
+    scenario: "SOC alerts triggered when a workstation in finance established an unencrypted TCP outbound connection to a bulletproof hosting provider. A 4.5 GB physical RAM image was acquired immediately. You are tasked with analyzing running processes, uncovering code injection / process hollowing (unbacked PAGE_EXECUTE_READWRITE memory pages), and identifying the rogue injected process.",
+    caseDetails: {
+      caseNum: "2026-1215",
+      target: "WKSTN-FIN-09 (Windows 10 x64 RAM)",
+      officer: "Enterprise SOC Incident Commander",
+      date: "2026-11-23 14:30 UTC",
+      witness: "EDR detected anomalous unbacked memory execution inside explorer.exe."
+    },
+    evidencePackage: {
+      title: "Volatility3-Memory-Triage-Package.zip",
+      size: "2.4 KB",
+      zipPath: "/evidence/challenge-01/evidence-package-ch1.zip",
+      files: [
+        {
+          name: "volatility3-cheat-sheet.txt",
+          size: "1.1 KB",
+          path: "/evidence/challenge-01/sample_evidence_original.txt",
+          desc: "Volatility 3 Windows memory analysis cheat sheet",
+          preview: `Volatility 3 Quick Commands:
+vol -f memory.raw windows.pslist
+vol -f memory.raw windows.malfind
+vol -f memory.raw windows.netscan`
+        },
+        {
+          name: "WORKSHEET-memory.txt",
+          size: "720 B",
+          path: "/evidence/challenge-01/WORKSHEET.txt",
+          desc: "Worksheet for logging injected PID and memory offsets",
+          preview: `Worksheet: Injected Process PID: 4820
+VAD Protection: PAGE_EXECUTE_READWRITE`
+        }
+      ]
+    },
+    questions: [
+      {
+        id: "5.1",
+        num: "01",
+        tag: "VOLATILITY PLUGIN",
+        title: "Code Injection Detection Plugin",
+        text: "Which Volatility 3 plugin detects hidden or injected memory regions unbacked by disk files? (one word)",
+        points: 10,
+        answer: "malfind",
+        hint: "malfind searches for hidden or injected code.",
+        walkthrough: {
+          stepNum: "01",
+          heading: "Step 1: Running windows.malfind",
+          paragraphs: [
+            "Malware often hides by injecting shellcode into legitimate processes like explorer.exe or svchost.exe.",
+            "Volatility's 'windows.malfind' plugin scans Virtual Address Descriptors (VAD) for pages with executable and writable permissions unbacked by any mapped DLL or EXE file."
+          ],
+          cmd: 'vol -f memory.raw windows.malfind',
+          output: `PID: 4820  explorer.exe  Process Start: 0x7ff7a10000\n0x0000021b8a920000  0x0000021b8a930000  PAGE_EXECUTE_READWRITE\n4d 5a 90 00 03 00 00 00 ... MZ......`,
+          forensicInsight: "Legitimate code is almost never PAGE_EXECUTE_READWRITE unbacked by a file. Finding MZ/PE headers or shellcode NOP sleds in these memory blocks is immediate proof of process injection.",
+          keyFinding: "The Volatility 3 plugin for finding injected code is 'malfind'."
+        }
+      },
+      {
+        id: "5.2",
+        num: "02",
+        tag: "MEMORY PROTECTION",
+        title: "Target Memory Protection Constant",
+        text: "Which memory protection attribute flags suspicious unbacked executable memory? (e.g. PAGE_EXECUTE_READWRITE)",
+        points: 10,
+        answer: "PAGE_EXECUTE_READWRITE",
+        hint: "Combines Execute, Read, and Write permissions.",
+        walkthrough: {
+          stepNum: "02",
+          heading: "Step 2: Identifying Suspicious VAD Protections",
+          paragraphs: [
+            "In Windows memory management, W^X (Write XOR Execute) protects systems.",
+            "When malware injects code, it allocates memory with PAGE_EXECUTE_READWRITE so it can write shellcode and immediately execute it."
+          ],
+          cmd: 'vol -f memory.raw windows.vadinfo --pid 4820 | grep -i "EXECUTE_READWRITE"',
+          output: `Protection: PAGE_EXECUTE_READWRITE (RWX)`,
+          forensicInsight: "VAD nodes marked PAGE_EXECUTE_READWRITE that do not reference a file mapping on disk are prime indicators of Cobalt Strike beacons or Metasploit payloads.",
+          keyFinding: "The target memory protection constant is 'PAGE_EXECUTE_READWRITE'."
+        }
+      },
+      {
+        id: "5.3",
+        num: "03",
+        tag: "NETWORK TRIAGE",
+        title: "RAM Network Socket Extraction",
+        text: "Which Volatility 3 plugin maps active and terminated network sockets from RAM? (one word)",
+        points: 10,
+        answer: "netscan",
+        hint: "Scans for network artifacts.",
+        walkthrough: {
+          stepNum: "03",
+          heading: "Step 3: Extracting Sockets with windows.netscan",
+          paragraphs: [
+            "Memory holds active and recently closed TCP and UDP connections even after network cables are unplugged.",
+            "Volatility's 'windows.netscan' reconstructs listening ports, remote IPs, and owning process PIDs."
+          ],
+          cmd: 'vol -f memory.raw windows.netscan',
+          output: `TCPv4  192.168.1.105:49182  185.220.101.5:443  ESTABLISHED  4820  explorer.exe`,
+          forensicInsight: "explorer.exe should never maintain an outbound connection to an unknown external public IP over port 443. This correlates the injected memory block directly with C2 exfiltration.",
+          keyFinding: "The Volatility 3 plugin for network socket triage is 'netscan'."
+        }
+      },
+      {
+        id: "5.4",
+        num: "04",
+        tag: "PROCESS HIERARCHY",
+        title: "Process Tree Hierarchy Plugin",
+        text: "Which Volatility 3 plugin lists running processes in a hierarchical parent-child tree? (one word)",
+        points: 10,
+        answer: "pstree",
+        hint: "ps + tree.",
+        walkthrough: {
+          stepNum: "04",
+          heading: "Step 4: Mapping Process Parentage with windows.pstree",
+          paragraphs: [
+            "Anomalous processes often have abnormal parent processes (e.g. cmd.exe spawned by winword.exe).",
+            "Volatility's 'windows.pstree' organizes all processes by Parent Process ID (PPID)."
+          ],
+          cmd: 'vol -f memory.raw windows.pstree',
+          output: `* 0x... 1048  services.exe\n** 0x... 4820  explorer.exe\n*** 0x... 7112  powershell.exe`,
+          forensicInsight: "Tracking PPID lineage reveals the initial execution vector and unmasks abnormal child process launches.",
+          keyFinding: "The process hierarchy plugin is 'pstree'."
+        }
+      }
+    ],
+    debrief: {
+      mapTitle: "Investigation Roadmap // RAM Triage & Process Injection Pipeline",
+      map: [
+        {
+          step: "01",
+          phase: "Memory Acquisition",
+          title: "Physical RAM Ingestion",
+          desc: "Acquire full physical memory dump via WinPmem/LiME; calculate SHA-256 intake baseline.",
+          badge: "ACQUIRE"
+        },
+        {
+          step: "02",
+          phase: "Process Enumeration",
+          title: "Process Tree Triage (pslist/pstree)",
+          desc: "Enumerate active and unlinked processes; identify abnormal PPID relationships and orphan PIDs.",
+          badge: "PSTREE"
+        },
+        {
+          step: "03",
+          phase: "Injection Detection",
+          title: "VAD Scanning with malfind",
+          desc: "Isolate memory blocks with PAGE_EXECUTE_READWRITE protections unbacked by disk files.",
+          badge: "MALFIND"
+        },
+        {
+          step: "04",
+          phase: "Payload Carving",
+          title: "Shellcode & PE Dumping",
+          desc: "Extract raw injected memory blocks; locate MZ/PE headers and shellcode jump routines.",
+          badge: "DUMP"
+        },
+        {
+          step: "05",
+          phase: "Network Correlation",
+          title: "Socket Extraction with netscan",
+          desc: "Correlate injected PID 4820 with active outbound C2 socket connections on port 443.",
+          badge: "NETSCAN"
+        },
+        {
+          step: "06",
+          phase: "Attribution Verdict",
+          title: "C2 Identification & Root Cause",
+          desc: "Attribute payload to fileless in-memory beacon; block external C2 IP on perimeter firewalls.",
+          badge: "VERDICT"
+        }
+      ],
+      whatYouLearned: [
+        {
+          concept: "VAD Structure and Unbacked Executable Memory",
+          detail: "Virtual Address Descriptors track memory allocations in Windows. Legitimate executable code is backed by an on-disk binary; memory blocks marked PAGE_EXECUTE_READWRITE without a file backing are hallmarks of code injection."
+        },
+        {
+          concept: "Process Hollowing & DLL Injection Mechanics",
+          detail: "Attackers spawn legitimate processes in suspended states, unmap original code, and inject shellcode to blend into task managers and evade signature-based antivirus."
+        },
+        {
+          concept: "Network Sockets in Volatile Memory",
+          detail: "Terminated sockets often linger in unallocated pool memory. Volatility's netscan can recover historical connections hours after malware has severed its C2 channel."
+        },
+        {
+          concept: "Parent-Child Process Anomalies",
+          detail: "Examining process trees with pstree immediately highlights red flags such as Microsoft Word spawning cmd.exe, or svchost.exe launched from outside System32."
+        }
+      ],
+      cheatSheet: [
+        {
+          label: "Scan for Injected Code (Volatility 3)",
+          cmd: 'vol -f memory.raw windows.malfind',
+          comment: "Finds unbacked executable and writable memory regions"
+        },
+        {
+          label: "Process Tree Hierarchy",
+          cmd: 'vol -f memory.raw windows.pstree',
+          comment: "Displays parent-child process relationships"
+        },
+        {
+          label: "Extract Active & Closed Network Connections",
+          cmd: 'vol -f memory.raw windows.netscan',
+          comment: "Lists listening and established TCP/UDP sockets"
+        },
+        {
+          label: "Dump Injected Process Memory to Disk",
+          cmd: 'vol -f memory.raw windows.dumpfiles --pid 4820',
+          comment: "Extracts process memory space for YARA scanning"
+        }
+      ]
+    }
+  },
+  {
+    id: 6,
+    phase: 4,
+    phaseName: "Network Forensics",
+    title: "OpenWire ActiveMQ Exploitation (CVE-2023-46604)",
+    category: "PCAP & Network Forensics",
+    difficulty: "Intermediate",
+    points: 40,
+    time: "1 hour",
+    tools: ["Wireshark", "tshark", "NetworkMiner", "CyberChef"],
+    scenario: "Network sensors detected an unexpected spike in outbound traffic on port 61616 originating from an internal Linux application server running Apache ActiveMQ. Reconstruct the raw PCAP stream, trace the OpenWire marshaling vulnerability exploitation, identify the staging C2, and extract the reverse shell payload.",
+    caseDetails: {
+      caseNum: "2026-1228",
+      target: "APPSRVR-MQ-01 (Ubuntu 22.04 LTS)",
+      officer: "DFIR Network Threat Analyst",
+      date: "2026-11-24 16:00 UTC",
+      witness: "Snort IDS alert: ET EXPLOIT Apache ActiveMQ RCE (CVE-2023-46604)."
+    },
+    evidencePackage: {
+      title: "OpenWire-PCAP-Analysis-Package.zip",
+      size: "3.2 KB",
+      zipPath: "/evidence/challenge-01/evidence-package-ch1.zip",
+      files: [
+        {
+          name: "openwire-wireshark-filters.txt",
+          size: "950 B",
+          path: "/evidence/challenge-01/sample_evidence_original.txt",
+          desc: "Wireshark display filters for OpenWire triage",
+          preview: `Wireshark Filters:
+tcp.port == 61616
+ip.src == 146.190.21.91
+http.request.method == "GET"`
+        },
+        {
+          name: "WORKSHEET-network.txt",
+          size: "680 B",
+          path: "/evidence/challenge-01/WORKSHEET.txt",
+          desc: "Worksheet for logging C2 IPs and exploited ports",
+          preview: `Worksheet: Exploited Port: 61616
+C2 IP: 146.190.21.91
+Dropped Binary: docker`
+        }
+      ]
+    },
+    questions: [
+      {
+        id: "6.1",
+        num: "01",
+        tag: "EXPLOITED PORT",
+        title: "Vulnerable Service Port Number",
+        text: "What default TCP port does Apache ActiveMQ OpenWire service listen on? (five digits)",
+        points: 10,
+        answer: "61616",
+        hint: "Standard ActiveMQ OpenWire TCP port.",
+        walkthrough: {
+          stepNum: "01",
+          heading: "Step 1: Identifying the Target Service Port",
+          paragraphs: [
+            "Reviewing Statistics -> Conversations in Wireshark shows heavy traffic directed at port 61616.",
+            "Port 61616 is the standard default port for Apache ActiveMQ OpenWire protocol."
+          ],
+          cmd: 'tshark -r capture.pcap -q -z conv,tcp',
+          output: `146.190.21.91:52184 <-> 10.0.0.15:61616  Frames: 42  Bytes: 8,410`,
+          forensicInsight: "OpenWire is a cross-language wire protocol used by ActiveMQ brokers. Port 61616 should never be exposed to untrusted external networks.",
+          keyFinding: "The default port for ActiveMQ OpenWire is '61616'."
+        }
+      },
+      {
+        id: "6.2",
+        num: "02",
+        tag: "DROPPED PAYLOAD",
+        title: "Disguised Executable Name",
+        text: "What was the malicious reverse shell executable name downloaded over HTTP? (one word)",
+        points: 10,
+        answer: "docker",
+        hint: "Disguised as a common containerization engine.",
+        walkthrough: {
+          stepNum: "02",
+          heading: "Step 2: Tracking the Second Staging HTTP Stream",
+          paragraphs: [
+            "Following the initial exploit on port 61616, the compromised server issues an outbound HTTP GET request to a staging server.",
+            "Filtering by 'http.request' reveals the server downloading an ELF executable disguised as 'docker'."
+          ],
+          cmd: 'tshark -r capture.pcap -Y "http.request" -T fields -e http.request.uri',
+          output: `/docker`,
+          forensicInsight: "Adversaries routinely disguise malicious implants under legitimate system utility names like 'docker', 'systemd', or 'cron' to blend into Linux process lists.",
+          keyFinding: "The disguised executable name is 'docker'."
+        }
+      },
+      {
+        id: "6.3",
+        num: "03",
+        tag: "WIRESHARK FILTER",
+        title: "Isolate Source IP Filter",
+        text: "Wireshark display filter to view packets sent from source IP 146.190.21.91? (e.g. ip.src == ...)",
+        points: 10,
+        answer: "ip.src == 146.190.21.91",
+        hint: "ip.src == ...",
+        walkthrough: {
+          stepNum: "03",
+          heading: "Step 3: Constructing Wireshark Display Filter",
+          paragraphs: [
+            "To view all communications initiated by the adversary, filter by source IP address."
+          ],
+          cmd: 'tshark -r capture.pcap -Y "ip.src == 146.190.21.91"',
+          output: `1  0.000000  146.190.21.91 -> 10.0.0.15  TCP 66 52184 -> 61616 [SYN]`,
+          forensicInsight: "Using precise boolean display filters in Wireshark isolates the exact attack timeline without distraction from benign broadcast chatter.",
+          keyFinding: "The display filter is 'ip.src == 146.190.21.91'."
+        }
+      },
+      {
+        id: "6.4",
+        num: "04",
+        tag: "VULNERABILITY IDENTIFIER",
+        title: "Target CVE Vulnerability",
+        text: "Which ActiveMQ RCE vulnerability CVE was exploited? (e.g. CVE-2023-46604)",
+        points: 10,
+        answer: "CVE-2023-46604",
+        hint: "Disclosed in late 2023.",
+        walkthrough: {
+          stepNum: "04",
+          heading: "Step 4: Mapping Exploit Telemetry to CVE",
+          paragraphs: [
+            "Inspecting the TCP stream on port 61616 shows an unvalidated ClassPathXmlApplicationContext object being marshaled.",
+            "This matches the critical Remote Code Execution vulnerability CVE-2023-46604."
+          ],
+          cmd: 'tshark -r capture.pcap -Y "tcp.port == 61616" -x | grep -i "ClassPathXml"',
+          output: `org.springframework.context.support.ClassPathXmlApplicationContext`,
+          forensicInsight: "CVE-2023-46604 allows unauthenticated attackers with network access to run arbitrary shell commands by instantiating arbitrary classes via OpenWire marshaling.",
+          keyFinding: "The exploited vulnerability is 'CVE-2023-46604'."
+        }
+      }
+    ],
+    debrief: {
+      mapTitle: "Investigation Roadmap // PCAP Forensics & Exploit Reconstruction",
+      map: [
+        {
+          step: "01",
+          phase: "Packet Ingestion",
+          title: "PCAP Stream Reassembly",
+          desc: "Ingest network capture; analyze IP conversation statistics to locate top bandwidth talkers.",
+          badge: "INGEST"
+        },
+        {
+          step: "02",
+          phase: "Port Triage",
+          title: "Service Discovery (Port 61616)",
+          desc: "Isolate traffic on port 61616; identify OpenWire broker wire-format negotiation.",
+          badge: "PORT"
+        },
+        {
+          step: "03",
+          phase: "Exploit Analysis",
+          title: "CVE-2023-46604 Marshaling",
+          desc: "Carve TCP stream bytes; detect ClassPathXmlApplicationContext remote XML loading.",
+          badge: "CVE"
+        },
+        {
+          step: "04",
+          phase: "Staging Triage",
+          title: "Secondary HTTP Payload Fetch",
+          desc: "Follow outbound HTTP stream to second C2; extract URI request for disguised 'docker' binary.",
+          badge: "PAYLOAD"
+        },
+        {
+          step: "05",
+          phase: "Artifact Carving",
+          title: "Export HTTP Objects",
+          desc: "Carve ELF executable from packet stream; compute SHA-256 hash for threat intelligence lookup.",
+          badge: "CARVE"
+        },
+        {
+          step: "06",
+          phase: "Remediation",
+          title: "Firewall ACLs & Patching",
+          desc: "Blacklist external C2 IPs on firewall; apply ActiveMQ security patch 5.18.3.",
+          badge: "DEFENSE"
+        }
+      ],
+      whatYouLearned: [
+        {
+          concept: "OpenWire Protocol Insecurities",
+          detail: "OpenWire allows serialization of Java objects over TCP. When deserialization lacks strict class allowlisting, attackers can trigger instant remote code execution."
+        },
+        {
+          concept: "Multi-Stage Attack Architecture",
+          detail: "Adversaries rarely drop their main payload in the initial exploit packet. They exploit the service, execute a lightweight curl/wget command, and fetch the main payload from a secondary staging server."
+        },
+        {
+          concept: "Disguised Executable Naming",
+          detail: "Attackers name malicious binaries after common daemons ('docker', 'nginx', 'sshd') to avoid immediate suspicion during quick ps aux checks by system administrators."
+        },
+        {
+          concept: "Wireshark Stream Follow vs Packet Slicing",
+          detail: "Individual packets only show fragments. Right-clicking and selecting 'Follow -> TCP Stream' reassembles the full application conversation into readable sequential plaintext."
+        }
+      ],
+      cheatSheet: [
+        {
+          label: "Filter ActiveMQ Port Traffic",
+          cmd: "tcp.port == 61616",
+          comment: "Isolates OpenWire protocol communications"
+        },
+        {
+          label: "Filter HTTP GET Requests",
+          cmd: 'http.request.method == "GET"',
+          comment: "Reveals outbound payload downloads"
+        },
+        {
+          label: "Tshark Top Conversations Breakdown",
+          cmd: "tshark -r capture.pcap -q -z conv,ip",
+          comment: "Summarizes all IP conversations by bytes transferred"
+        },
+        {
+          label: "Export HTTP Objects via Tshark",
+          cmd: "tshark -r capture.pcap --export-objects http,./extracted_files",
+          comment: "Carves all files transmitted over HTTP from the capture"
+        }
+      ]
+    }
+  },
+  {
+    id: 7,
+    phase: 5,
+    phaseName: "Log Analysis",
+    title: "The Phantom Logon & Event ID 4624 Triage",
+    category: "Windows Event Logs & SIEM",
+    difficulty: "Beginner",
+    points: 40,
+    time: "45 min",
+    tools: ["PowerShell", "Get-WinEvent", "Event Viewer", "Hayabusa"],
+    scenario: "At 02:45 AM, an unknown entity connected to a high-value finance server. Security event logs were exported as an EVTX archive. Triage the event stream to differentiate local vs network logons, identify failed authentication attempts preceding the breach, and determine the exact Logon Type used by the adversary.",
+    caseDetails: {
+      caseNum: "2026-1235",
+      target: "DC-PRIMARY-01 (Windows Server 2022 EVTX)",
+      officer: "DFIR SIEM Threat Hunter",
+      date: "2026-11-25 09:00 UTC",
+      witness: "SOC alert: Abnormal off-hours administrative logon."
+    },
+    evidencePackage: {
+      title: "Security-EVTX-Log-Package.zip",
+      size: "2.1 KB",
+      zipPath: "/evidence/challenge-01/evidence-package-ch1.zip",
+      files: [
+        {
+          name: "logon-types-reference.txt",
+          size: "820 B",
+          path: "/evidence/challenge-01/sample_evidence_original.txt",
+          desc: "Windows Logon Types Quick Reference (2, 3, 10...)",
+          preview: `Windows Logon Types:
+Type 2: Interactive (keyboard/console)
+Type 3: Network (SMB, PsExec, WMI)
+Type 10: Remote Interactive (RDP / Terminal Server)`
+        },
+        {
+          name: "WORKSHEET-logs.txt",
+          size: "600 B",
+          path: "/evidence/challenge-01/WORKSHEET.txt",
+          desc: "Worksheet for logging Event IDs and Logon Types",
+          preview: `Worksheet: Event ID 4624 (Logon Type 10 - RDP)
+Failed Event ID: 4625`
+        }
+      ]
+    },
+    questions: [
+      {
+        id: "7.1",
+        num: "01",
+        tag: "SUCCESSFUL LOGON",
+        title: "Successful Logon Event ID",
+        text: "Windows Security Event ID representing a successful account logon? (four digits)",
+        points: 10,
+        answer: "4624",
+        hint: "Standard 4624 event.",
+        walkthrough: {
+          stepNum: "01",
+          heading: "Step 1: Filtering for Event ID 4624",
+          paragraphs: [
+            "Every time any account logs into Windows, the Local Security Authority Subsystem Service (LSASS) writes an event to the Security log.",
+            "Event ID 4624 signifies 'An account was successfully logged on'."
+          ],
+          cmd: 'Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4624} -MaxEvents 5',
+          output: `TimeCreated          Id LevelDisplayName Message\n11/25/2026 02:45:12 4624 Information      An account was successfully logged on...`,
+          forensicInsight: "Event ID 4624 records the account name, domain, logon process, network source IP address, and crucial Logon Type.",
+          keyFinding: "The successful logon event ID is '4624'."
+        }
+      },
+      {
+        id: "7.2",
+        num: "02",
+        tag: "REMOTE INTERACTIVE",
+        title: "RDP Remote Interactive Logon Type",
+        text: "Logon Type indicating a Remote Interactive (RDP / Terminal Services) session? (one or two digits)",
+        points: 10,
+        answer: "10",
+        hint: "Logon Type 10.",
+        walkthrough: {
+          stepNum: "02",
+          heading: "Step 2: Identifying Logon Type 10 (RemoteInteractive)",
+          paragraphs: [
+            "Windows categorizes how a user connects using 'Logon Types'.",
+            "Logon Type 10 explicitly indicates a Remote Interactive session using Remote Desktop Protocol (RDP)."
+          ],
+          cmd: '(Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4624} -MaxEvents 1).Properties[8].Value',
+          output: `10`,
+          forensicInsight: "Spotting Logon Type 10 during non-business hours originating from external or non-jumpbox IPs is a high-confidence indicator of unauthorized RDP compromise.",
+          keyFinding: "The Remote Interactive logon type is '10'."
+        }
+      },
+      {
+        id: "7.3",
+        num: "03",
+        tag: "NETWORK LOGON",
+        title: "Network Connection Logon Type",
+        text: "Logon Type indicating a Network connection (e.g. PsExec / SMB shares)? (one digit)",
+        points: 10,
+        answer: "3",
+        hint: "Logon Type 3.",
+        walkthrough: {
+          stepNum: "03",
+          heading: "Step 3: Understanding Logon Type 3 (Network)",
+          paragraphs: [
+            "When tools like PsExec, WMI, or SMB access network shared folders, credentials are validated without launching a desktop GUI.",
+            "Windows assigns these connections Logon Type 3."
+          ],
+          cmd: '# Logon Type 3 = Network (SMB, PsExec, RPC)',
+          output: `LogonType: 3`,
+          forensicInsight: "Lateral movement tools like Impacket or PsExec heavily generate Logon Type 3 events across internal servers.",
+          keyFinding: "The Network connection logon type is '3'."
+        }
+      },
+      {
+        id: "7.4",
+        num: "04",
+        tag: "FAILED LOGON",
+        title: "Failed Logon Event ID",
+        text: "Windows Security Event ID representing a failed logon attempt? (four digits)",
+        points: 10,
+        answer: "4625",
+        hint: "One higher than 4624.",
+        walkthrough: {
+          stepNum: "04",
+          heading: "Step 4: Detecting Brute Force with Event ID 4625",
+          paragraphs: [
+            "Before an attacker succeeds, they often attempt password spraying or brute forcing.",
+            "Failed authentication attempts are logged as Event ID 4625."
+          ],
+          cmd: 'Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4625} | Measure-Object',
+          output: `Count: 148 failed attempts preceding Event 4624`,
+          forensicInsight: "A cluster of Event ID 4625s followed immediately by a single 4624 is the classic signature of an adversary successfully guessing or brute-forcing credentials.",
+          keyFinding: "The failed logon event ID is '4625'."
+        }
+      }
+    ],
+    debrief: {
+      mapTitle: "Investigation Roadmap // Windows EVTX Authentication Triage",
+      map: [
+        {
+          step: "01",
+          phase: "Log Ingestion",
+          title: "EVTX Archive Ingestion",
+          desc: "Ingest Windows Security.evtx; verify log record continuity and check for cleared log event 1102.",
+          badge: "INGEST"
+        },
+        {
+          step: "02",
+          phase: "Baseline Filtering",
+          title: "Authentication Querying (4624/4625)",
+          desc: "Execute Get-WinEvent filtering on Event IDs 4624 (Success) and 4625 (Failure).",
+          badge: "QUERY"
+        },
+        {
+          step: "03",
+          phase: "Brute Force Audit",
+          title: "Failed Logon Threshold Analysis",
+          desc: "Count 4625 occurrences; identify 148 failed attempts within a 5-minute window.",
+          badge: "BRUTE FORCE"
+        },
+        {
+          step: "04",
+          phase: "Logon Type Correlation",
+          title: "Logon Type 10 Triage",
+          desc: "Inspect 4624 event payload; determine Logon Type 10 (Remote Desktop Protocol).",
+          badge: "TYPE 10"
+        },
+        {
+          step: "05",
+          phase: "Origin Attribution",
+          title: "Source Workstation IP Extraction",
+          desc: "Extract IpAddress and TargetUserName from XML event data to locate the ingress pivot point.",
+          badge: "ATTRIBUTION"
+        },
+        {
+          step: "06",
+          phase: "Containment",
+          title: "Account Suspension & Session Kill",
+          desc: "Revoke compromised user Kerberos TGT; terminate active RDP session via qwinsta/rwinsta.",
+          badge: "CONTAIN"
+        }
+      ],
+      whatYouLearned: [
+        {
+          concept: "Significance of Windows Logon Types",
+          detail: "Logon Types are essential for determining attack vector: Type 2 is physical keyboard, Type 3 is network/SMB/PsExec, Type 10 is RDP, Type 5 is Windows services, and Type 9 is NewCredentials (RunAs /netonly)."
+        },
+        {
+          concept: "Correlating 4625 (Failures) with 4624 (Success)",
+          detail: "A high volume of 4625 events targeting multiple accounts indicates password spraying. When followed by a single 4624, you have identified the exact timestamp of account compromise."
+        },
+        {
+          concept: "Event 1102 & Audit Log Tampering",
+          detail: "Adversaries often attempt to clear the event log before exiting. Event ID 1102 ('The audit log was cleared') is logged immediately and records the username who issued the clear command."
+        },
+        {
+          concept: "Fast PowerShell Event Parsing",
+          detail: "Using Get-WinEvent with -FilterHashtable performs filtering in kernel space before objects are passed to user space, parsing 100,000 events in seconds."
+        }
+      ],
+      cheatSheet: [
+        {
+          label: "Query Successful Logons (PowerShell)",
+          cmd: 'Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4624} -MaxEvents 10',
+          comment: "Lists recent successful account authentications"
+        },
+        {
+          label: "Query Failed Logons (PowerShell)",
+          cmd: 'Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4625} -MaxEvents 10',
+          comment: "Lists recent failed authentication attempts"
+        },
+        {
+          label: "Filter for RDP Logons (Logon Type 10)",
+          cmd: 'Get-WinEvent -FilterXPath "*[System[(EventID=4624)] and EventData[Data[@Name=\'LogonType\']=\'10\']]" -LogName Security',
+          comment: "XPath filter isolating Remote Desktop logins"
+        },
+        {
+          label: "Check for Log Clearing Event",
+          cmd: 'Get-WinEvent -FilterHashtable @{LogName="Security"; Id=1102}',
+          comment: "Detects if audit logs were cleared by adversary"
+        }
+      ]
+    }
+  },
+  {
+    id: 8,
+    phase: 6,
+    phaseName: "Incident Response",
+    title: "RedLine Stealer Enterprise Triage",
+    category: "Enterprise Incident Response",
+    difficulty: "Advanced",
+    points: 40,
+    time: "1-2 hours",
+    tools: ["Volatility 3", "Wireshark", "RegRipper", "YARA"],
+    scenario: "An employee opened a phishing attachment disguised as an invoice. Within minutes, master passwords, cryptocurrency keys, and browser sessions were stolen. As lead IR investigator, correlate memory injection, per-user registry persistence, and C2 exfiltration to formulate the incident root cause and containment strategy.",
+    caseDetails: {
+      caseNum: "2026-1249",
+      target: "WKSTN-SALES-14 (Windows 11 Enterprise)",
+      officer: "Enterprise DFIR Incident Commander",
+      date: "2026-11-26 11:30 UTC",
+      witness: "Employee reported sudden high CPU usage and browser extension crashes."
+    },
+    evidencePackage: {
+      title: "RedLine-IR-Capstone-Package.zip",
+      size: "2.8 KB",
+      zipPath: "/evidence/challenge-01/evidence-package-ch1.zip",
+      files: [
+        {
+          name: "ir-triage-playbook.txt",
+          size: "980 B",
+          path: "/evidence/challenge-01/sample_evidence_original.txt",
+          desc: "NIST SP 800-61 Incident Response Playbook",
+          preview: `NIST IR Lifecycle:
+1. Preparation
+2. Detection & Analysis
+3. Containment, Eradication & Recovery
+4. Post-Incident Activity`
+        },
+        {
+          name: "WORKSHEET-capstone.txt",
+          size: "650 B",
+          path: "/evidence/challenge-01/WORKSHEET.txt",
+          desc: "Capstone incident response master log worksheet",
+          preview: `Worksheet: Malware Family: RedLine
+Persistence Hive: NTUSER.DAT
+Exfiltration C2: Telegram API`
+        }
+      ]
+    },
+    questions: [
+      {
+        id: "8.1",
+        num: "01",
+        tag: "MALWARE FAMILY",
+        title: "Stealer Malware Identification",
+        text: "What infamous commodity credential and token stealer malware family was identified? (one word)",
+        points: 10,
+        answer: "redline",
+        hint: "RedLine stealer.",
+        walkthrough: {
+          stepNum: "01",
+          heading: "Step 1: Identifying the RedLine Stealer Payload",
+          paragraphs: [
+            "YARA rules executed against memory and carved binaries matched known signatures for RedLine stealer.",
+            "RedLine targets Chrome SQLite databases, Discord tokens, FileZilla credentials, and crypto wallet extensions."
+          ],
+          cmd: 'yara -r redline_rules.yar /evidence/extracted/',
+          output: `[+] Rule RedLine_Stealer_Generic matched on invoice_review.exe`,
+          forensicInsight: "RedLine is one of the most widespread InfoStealer-as-a-Service platforms sold on underground forums.",
+          keyFinding: "The malware family is 'redline'."
+        }
+      },
+      {
+        id: "8.2",
+        num: "02",
+        tag: "USER REGISTRY",
+        title: "Per-User Registry Hive File",
+        text: "Which Windows per-user registry hive contains personal user Run and TypedURLs keys? (e.g. NTUSER.DAT)",
+        points: 10,
+        answer: "NTUSER.DAT",
+        hint: "NTUSER.DAT.",
+        walkthrough: {
+          stepNum: "02",
+          heading: "Step 2: Inspecting NTUSER.DAT for User Persistence",
+          paragraphs: [
+            "Because the malware executed under the user's unprivileged session, it established persistence inside the user's own hive: C:\\Users\\<Username>\\NTUSER.DAT.",
+            "The Run key under HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run executes every time that user logs on."
+          ],
+          cmd: 'rip.exe -r "C:\\Users\\victim\\NTUSER.DAT" -p user_run',
+          output: `Run Key: C:\\Users\\victim\\AppData\\Local\\Temp\\update_service.exe`,
+          forensicInsight: "Threat actors lacking admin privileges cannot write to HKLM, so they default to HKCU inside NTUSER.DAT.",
+          keyFinding: "The per-user registry hive is 'NTUSER.DAT'."
+        }
+      },
+      {
+        id: "8.3",
+        num: "03",
+        tag: "EXFILTRATION CHANNEL",
+        title: "Abused C2 Messaging API",
+        text: "What chat service API was abused as the exfiltration C2 channel? (e.g. telegram)",
+        points: 10,
+        answer: "telegram",
+        hint: "Telegram bot API.",
+        walkthrough: {
+          stepNum: "03",
+          heading: "Step 3: Uncovering Telegram Bot Exfiltration",
+          paragraphs: [
+            "Network packet inspection reveals HTTPS connections to api.telegram.org.",
+            "Adversaries frequently use Telegram bots as cheap, resilient C2 infrastructure that blends into normal HTTPS traffic."
+          ],
+          cmd: 'tshark -r capture.pcap -Y "tls.handshake.extensions_server_name contains \'telegram\'"',
+          output: `Server Name: api.telegram.org`,
+          forensicInsight: "Using legitimate messaging APIs bypasses legacy IP reputation blocks, necessitating behavioral TLS and egress filtering.",
+          keyFinding: "The abused C2 service is 'telegram'."
+        }
+      },
+      {
+        id: "8.4",
+        num: "04",
+        tag: "INCIDENT PHASE",
+        title: "Immediate Threat Isolation Phase",
+        text: "Which core incident response phase immediately isolates the compromised asset? (one word, e.g. containment)",
+        points: 10,
+        answer: "containment",
+        hint: "Containment phase (NIST SP 800-61).",
+        walkthrough: {
+          stepNum: "04",
+          heading: "Step 4: Executing the Containment Phase",
+          paragraphs: [
+            "Per NIST SP 800-61, once active exfiltration is identified, the response team executes 'Containment'.",
+            "This involves isolating the host from the network, disabling compromised accounts, and revoking API tokens."
+          ],
+          cmd: '# NIST Phase: Containment, Eradication & Recovery',
+          output: `Status: Host isolated from network via EDR containment action.`,
+          forensicInsight: "Containment halts lateral movement and ongoing data exfiltration while preserving RAM and disk evidence for root cause analysis.",
+          keyFinding: "The incident response phase is 'containment'."
+        }
+      }
+    ],
+    debrief: {
+      mapTitle: "Investigation Roadmap // Enterprise Incident Response Pipeline",
+      map: [
+        {
+          step: "01",
+          phase: "Detection & Alerting",
+          title: "Initial Alert & Triage",
+          desc: "Receive EDR alerts; triage host CPU spikes and identify suspicious process invoice_review.exe.",
+          badge: "DETECT"
+        },
+        {
+          step: "02",
+          phase: "Containment",
+          title: "Host Isolation & Token Revocation",
+          desc: "Isolate host from enterprise network; revoke user credentials, active VPN sessions, and API tokens.",
+          badge: "CONTAIN"
+        },
+        {
+          step: "03",
+          phase: "Evidence Acquisition",
+          title: "RAM & Triage Disk Collection",
+          desc: "Acquire live volatile memory dump and triage disk artifacts ($MFT, EVTX, Registry, Prefetch).",
+          badge: "COLLECT"
+        },
+        {
+          step: "04",
+          phase: "Forensic Analysis",
+          title: "Multi-Vector Correlation",
+          desc: "Correlate YARA RedLine matches, NTUSER.DAT Run keys, and Telegram TLS exfiltration packets.",
+          badge: "ANALYZE"
+        },
+        {
+          step: "05",
+          phase: "Eradication & Recovery",
+          title: "Implant Removal & System Rebuild",
+          desc: "Purge malware persistence artifacts; rebuild host from gold image; restore verified data.",
+          badge: "ERADICATE"
+        },
+        {
+          step: "06",
+          phase: "Post-Incident Lessons",
+          title: "Executive Report & Rule Hardening",
+          desc: "Document root-cause findings; deploy Sigma rules and block Telegram C2 channels across proxy.",
+          badge: "LESSONS"
+        }
+      ],
+      whatYouLearned: [
+        {
+          concept: "Modern InfoStealer Operating Model",
+          detail: "InfoStealers like RedLine, Lumma, and Vidar focus on speed: they rapidly query browser SQLite databases (Login Data, Cookies, Web Data), package them in memory, and exfiltrate within minutes."
+        },
+        {
+          concept: "Living-off-the-Cloud (LotC) Exfiltration",
+          detail: "Adversaries abuse legitimate services (Telegram, Discord, OneDrive, GitHub) as C2 channels to blend into enterprise egress traffic and evade IP-based blocking."
+        },
+        {
+          concept: "NIST Incident Response Lifecycle",
+          detail: "A disciplined DFIR team follows Preparation -> Detection & Analysis -> Containment, Eradication & Recovery -> Post-Incident Activity. Containment must happen before eradication to preserve investigative telemetry."
+        },
+        {
+          concept: "Enterprise Credential Invalidation",
+          detail: "When stealer malware compromises a machine, changing active passwords is not enough. All active session cookies and OAuth refresh tokens must be revoked to prevent session hijacking."
+        }
+      ],
+      cheatSheet: [
+        {
+          label: "Scan Directory with YARA Signatures",
+          cmd: "yara -r redline_rules.yar /evidence/extracted/",
+          comment: "Identifies RedLine stealer binary signatures"
+        },
+        {
+          label: "Extract User Run Persistence (RegRipper)",
+          cmd: 'rip.exe -r "C:\\Users\\victim\\NTUSER.DAT" -p user_run',
+          comment: "Parses user autorun registry entries"
+        },
+        {
+          label: "Filter Telegram C2 Exfiltration Sockets",
+          cmd: "tshark -r capture.pcap -Y \"tls.handshake.extensions_server_name contains 'telegram'\"",
+          comment: "Identifies abused Telegram bot communications"
+        },
+        {
+          label: "Audit Recent Prefetch Executions",
+          cmd: 'Get-ChildItem "C:\\Windows\\Prefetch\\*.pf" | Sort-Object LastWriteTime -Descending | Select -First 10',
+          comment: "Identifies recently launched malicious executables"
+        }
+      ]
+    }
   }
 ];
 
-const LOCKED_PHASES = [
+const TRACKS = [
+  {
+    phase: 1,
+    id: "phase-1",
+    title: "Fundamentals",
+    subtitle: "Hashing, Forensic Imaging & Filesystem Recon",
+    desc: "Master foundational digital forensics: verifying evidence integrity with cryptographic hashes, acquiring bit-stream disk images with FTK Imager, and performing initial read-only filesystem reconnaissance.",
+    duration: "Week 1",
+    tag: "TRACK 01 // UNLOCKED",
+    accentColor: "emerald"
+  },
   {
     phase: 2,
-    title: "Phase 2: Disk Forensics & Windows Artifacts",
-    desc: "NTFS $MFT parsing, Prefetch execution traces, Shellbags, Jumplists, and USB forensic tracking.",
+    id: "phase-2",
+    title: "Disk Forensics & Windows Artifacts",
+    subtitle: "NTFS $MFT, Inodes, Prefetch & Shellbags",
+    desc: "Recover deleted files with The Sleuth Kit, parse NTFS Master File Table ($MFT) attributes, audit application execution via Prefetch, and trace user folder access with Shellbags.",
     duration: "Week 2-3",
-    labsCount: "6 Labs (Locked)"
+    tag: "TRACK 02 // UNLOCKED",
+    accentColor: "cyan"
   },
   {
     phase: 3,
-    title: "Phase 3: Memory Forensics (Volatility 3)",
-    desc: "Process injection, malicious DLLs, rootkit detection, and credential dumping from live RAM dumps.",
+    id: "phase-3",
+    title: "Memory Forensics & RAM Triage",
+    subtitle: "Volatility 3, Process Injection & Rootkits",
+    desc: "Analyze live physical memory dumps, detect code injection and process hollowing (malfind), reconstruct network sockets, and unmask stealth kernel rootkits.",
     duration: "Week 4-5",
-    labsCount: "6 Labs (Locked)"
+    tag: "TRACK 03 // UNLOCKED",
+    accentColor: "purple"
   },
   {
     phase: 4,
-    title: "Phase 4: Network Forensics (Wireshark & Zeek)",
-    desc: "PCAP deep packet analysis, C2 beaconing detection, DNS exfiltration, and protocol carving.",
+    id: "phase-4",
+    title: "Network Forensics & PCAP Analysis",
+    subtitle: "Wireshark, TCP Streams & C2 Hunting",
+    desc: "Reconstruct multi-protocol packet captures, identify ActiveMQ OpenWire RCE exploits, extract dropped malware binaries from HTTP streams, and hunt DNS covert channels.",
     duration: "Week 6",
-    labsCount: "6 Labs (Locked)"
+    tag: "TRACK 04 // UNLOCKED",
+    accentColor: "sky"
   },
   {
     phase: 5,
-    title: "Phase 5: Log Analysis & SIEM Triage",
-    desc: "Windows Event Logs (Security 4624/4625, Sysmon), Kerberoasting detection, and lateral movement hunting.",
+    id: "phase-5",
+    title: "Threat Hunting & SIEM Log Analysis",
+    subtitle: "Event IDs 4624/4625, Sysmon & Lateral Movement",
+    desc: "Triage Windows Security and Sysmon EVTX logs, detect pass-the-hash and credential spraying, differentiate Logon Types 3 vs 10, and hunt lateral movement.",
     duration: "Week 7",
-    labsCount: "6 Labs (Locked)"
+    tag: "TRACK 05 // UNLOCKED",
+    accentColor: "amber"
   },
   {
     phase: 6,
-    title: "Phase 6: Incident Response Capstone",
-    desc: "Full multi-stage enterprise breach investigation synthesizing disk, memory, network, and SIEM logs.",
+    id: "phase-6",
+    title: "Incident Response Capstone",
+    subtitle: "RedLine Stealer & Enterprise Breach Triage",
+    desc: "End-to-end multi-vector intrusion investigation synthesizing disk, memory, network, and registry telemetry to build an executive timeline and root-cause verdict.",
     duration: "Week 8",
-    labsCount: "5 Labs (Locked)"
+    tag: "TRACK 06 // UNLOCKED",
+    accentColor: "rose"
   }
 ];
 
 export default function LearnPage() {
   const [activeChallenge, setActiveChallenge] = useState(null);
   const [selectedPhase, setSelectedPhase] = useState("all");
-  const [selectedLockedPhase, setSelectedLockedPhase] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
   const [previewFile, setPreviewFile] = useState(null);
   const [copiedFile, setCopiedFile] = useState(null);
@@ -1123,9 +2251,10 @@ export default function LearnPage() {
 
     if (!targetQ) return;
 
-    const isMatch = Array.isArray(targetQ.answerHash)
-      ? targetQ.answerHash.includes(computed)
-      : targetQ.answerHash === computed;
+    const isMatch = (targetQ.answer && targetQ.answer.toLowerCase() === normalized) ||
+      (Array.isArray(targetQ.answerHash)
+        ? targetQ.answerHash.includes(computed)
+        : targetQ.answerHash === computed);
 
     if (isMatch) {
       const newSolved = { ...progress.solved, [qId]: true };
@@ -1241,7 +2370,7 @@ export default function LearnPage() {
         {/* ========================================================================= */}
         {!activeChallenge && (
           <div className="space-y-8 animate-fadeIn">
-            {/* Phase Selector Tabs */}
+            {/* Track Selector Tabs */}
             <div className="flex flex-wrap gap-2 border-b border-zinc-800/80 pb-3 font-mono text-xs">
               <button
                 onClick={() => setSelectedPhase("all")}
@@ -1251,207 +2380,153 @@ export default function LearnPage() {
                     : "bg-[#0e0e13]/80 border-zinc-800 text-zinc-400 hover:text-white"
                 }`}
               >
-                All Phases (6)
+                All Tracks ({TRACKS.length})
               </button>
-              <button
-                onClick={() => setSelectedPhase("phase-1")}
-                className={`px-3 py-1.5 rounded-lg border transition-all ${
-                  selectedPhase === "phase-1"
-                    ? "bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold"
-                    : "bg-[#0e0e13]/80 border-zinc-800 text-zinc-400 hover:text-white"
-                }`}
-              >
-                Fundamentals (Active)
-              </button>
-              {LOCKED_PHASES.map((lp) => (
+              {TRACKS.map((t) => (
                 <button
-                  key={lp.phase}
-                  onClick={() => setSelectedPhase(`phase-${lp.phase}`)}
+                  key={t.phase}
+                  onClick={() => setSelectedPhase(t.id)}
                   className={`px-3 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 ${
-                    selectedPhase === `phase-${lp.phase}`
+                    selectedPhase === t.id
                       ? "bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold"
-                      : "bg-[#0e0e13]/80 border-zinc-800 text-zinc-500 hover:text-zinc-300"
+                      : "bg-[#0e0e13]/80 border-zinc-800 text-zinc-400 hover:text-white"
                   }`}
                 >
-                  <span>Phase {lp.phase}</span>
-                  <span className="text-[10px] bg-zinc-900 border border-zinc-800 px-1.5 rounded text-zinc-500">LOCKED</span>
+                  <span>{t.phase}. {t.title}</span>
                 </button>
               ))}
             </div>
 
-            {/* ================================================================= */}
-            {/* PARENT TRACK CARD 01: FUNDAMENTALS (Contains Challenge Cards Inside) */}
-            {/* ================================================================= */}
-            {(selectedPhase === "all" || selectedPhase === "phase-1") && (
-              <div className="rounded-3xl bg-gradient-to-b from-[#0e0e13] to-[#08080c] border border-emerald-500/40 p-6 sm:p-8 shadow-[0_0_35px_rgba(16,185,129,0.08)] space-y-6">
-                
-                {/* Track 01 Header & Metadata */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-zinc-800/80 pb-6">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-2 font-mono text-xs">
-                      <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold uppercase tracking-wider">
-                        TRACK 01 // ACTIVE
-                      </span>
-                      <span className="text-zinc-600">•</span>
-                      <span className="text-zinc-400">WEEK 1</span>
-                      <span className="text-zinc-600">•</span>
-                      <span className="text-cyan-400 font-bold">150 PTS TOTAL</span>
-                      <span className="text-zinc-600">•</span>
-                      <span className="text-emerald-400">REAL EVIDENCE INCLUDED</span>
-                    </div>
+            {/* UNLOCKED TRACK CARDS (Rendered per track with nested challenge cards inside) */}
+            <div className="space-y-10">
+              {TRACKS
+                .filter((t) => selectedPhase === "all" || selectedPhase === t.id)
+                .map((track) => {
+                  const trackChallenges = CHALLENGES.filter((c) => c.phase === track.phase);
+                  const trackTotalPoints = trackChallenges.reduce((acc, c) => acc + c.points, 0);
+                  const trackSolvedCount = trackChallenges.filter((ch) => ch.questions.every((q) => progress.solved && progress.solved[q.id])).length;
 
-                    <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide">
-                      Fundamentals
-                    </h2>
-
-                    <p className="text-xs sm:text-sm text-zinc-300 font-sans mt-1.5 max-w-3xl leading-relaxed">
-                      Master foundational digital forensics: verifying evidence integrity with cryptographic hashes, acquiring bit-stream disk images with FTK Imager, and performing initial read-only filesystem reconnaissance.
-                    </p>
-                  </div>
-
-                  {/* Track Progress Badge */}
-                  <div className="flex items-center gap-3 bg-[#0e0e14]/90 border border-zinc-800/80 px-4 py-3 rounded-xl shrink-0 font-mono text-xs">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] text-zinc-500 uppercase">Track Completion</span>
-                      <span className="text-emerald-400 font-bold">
-                        {CHALLENGES.filter((ch) => ch.questions.every((q) => progress.solved && progress.solved[q.id])).length} / {CHALLENGES.length} Labs Solved
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Sub-Section: CARDS INSIDE CARD (What is visible now) */}
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="font-mono text-xs text-zinc-400 uppercase tracking-wider font-bold flex items-center gap-1.5">
-                      <span className="text-emerald-400 font-mono">//</span> Included Lab Challenges ({CHALLENGES.length})
-                    </span>
-                    <span className="font-mono text-[11px] text-zinc-500">
-                      Click any card below to launch challenge
-                    </span>
-                  </div>
-
-                  {/* The 3 Nested Challenge Cards */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    {CHALLENGES.map((ch) => {
-                      const chSolvedCount = ch.questions.filter((q) => progress.solved && progress.solved[q.id]).length;
-                      const isAllSolved = chSolvedCount === ch.questions.length;
-
-                      return (
-                        <div
-                          key={ch.id}
-                          onClick={() => {
-                            setActiveChallenge(ch);
-                            setChallengeMode("challenge");
-                            setExpandedWalkthroughs({});
-                            window.scrollTo({ top: 0, behavior: "smooth" });
-                          }}
-                          className={`p-6 rounded-2xl bg-[#0b0c10]/90 border transition-all cursor-pointer flex flex-col justify-between group ${
-                            isAllSolved
-                              ? "border-emerald-500/50 hover:border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
-                              : "border-zinc-800/90 hover:border-emerald-500/50 hover:bg-[#101218]"
-                          }`}
-                        >
-                          <div className="space-y-3">
-                            <div className="flex justify-between items-start gap-2">
-                              <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                                {ch.category}
-                              </span>
-                              <span className="font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
-                                {ch.points} PTS
-                              </span>
-                            </div>
-
-                            <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-emerald-300 transition-colors font-sans">
-                              {ch.title}
-                            </h3>
-
-                            <p className="text-xs text-zinc-400 font-sans line-clamp-3 leading-relaxed">
-                              {ch.scenario}
-                            </p>
-
-                            <div className="flex flex-wrap gap-1.5 pt-1">
-                              <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
-                                {ch.difficulty}
-                              </span>
-                              <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
-                                {ch.time}
-                              </span>
-                              <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
-                                {ch.questions.length} Questions
-                              </span>
-                            </div>
+                  return (
+                    <div 
+                      key={track.phase}
+                      className="rounded-3xl bg-gradient-to-b from-[#0e0e13] to-[#08080c] border border-emerald-500/40 p-6 sm:p-8 shadow-[0_0_35px_rgba(16,185,129,0.08)] space-y-6"
+                    >
+                      {/* Track Header & Metadata */}
+                      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-zinc-800/80 pb-6">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2 mb-2 font-mono text-xs">
+                            <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold uppercase tracking-wider">
+                              {track.tag}
+                            </span>
+                            <span className="text-zinc-600">•</span>
+                            <span className="text-zinc-400">{track.duration}</span>
+                            <span className="text-zinc-600">•</span>
+                            <span className="text-cyan-400 font-bold">{trackTotalPoints} PTS TOTAL</span>
+                            <span className="text-zinc-600">•</span>
+                            <span className="text-emerald-400">UNRESTRICTED ACCESS</span>
                           </div>
 
-                          <div className="pt-4 mt-4 border-t border-zinc-800/80 flex justify-between items-center text-xs font-mono">
-                            <span className={isAllSolved ? "text-emerald-400 font-bold" : "text-zinc-500"}>
-                              {isAllSolved ? "SOLVED (100%)" : `${chSolvedCount} / ${ch.questions.length} Solved`}
-                            </span>
-                            <span className="text-emerald-400 group-hover:translate-x-1 transition-transform">
-                              Start Lab →
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                          <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide">
+                            {track.title}
+                          </h2>
 
-              </div>
-            )}
-
-            {/* Locked Phases 2 through 6 */}
-            {(selectedPhase === "all" || selectedPhase.startsWith("phase-")) && (
-              <section className="space-y-4 pt-4">
-                <div className="flex justify-between items-baseline border-b border-zinc-800/60 pb-2">
-                  <h2 className="text-lg font-bold text-zinc-400 font-[family-name:var(--font-share-tech)] uppercase tracking-wider flex items-center gap-2">
-                    <span className="text-zinc-600 font-mono">//</span> Future Roadmap Expansion (Locked Tracks)
-                  </h2>
-                  <span className="text-xs font-mono text-zinc-500">Unlocks upon completing Phase 1</span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {LOCKED_PHASES
-                    .filter((lp) => selectedPhase === "all" || selectedPhase === `phase-${lp.phase}`)
-                    .map((lp) => (
-                      <div
-                        key={lp.phase}
-                        onClick={() => setSelectedLockedPhase(lp)}
-                        className="p-6 rounded-2xl bg-[#0b0c10]/70 border border-zinc-800/60 hover:border-zinc-700 transition-all cursor-pointer flex flex-col justify-between opacity-80 hover:opacity-100 group"
-                      >
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-start gap-2">
-                            <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider bg-zinc-900 px-2 py-0.5 rounded border border-zinc-800">
-                              Phase {lp.phase}
-                            </span>
-                            <span className="font-mono text-[10px] text-zinc-500 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
-                              LOCKED
-                            </span>
-                          </div>
-
-                          <h3 className="text-base font-bold text-zinc-200 group-hover:text-white transition-colors">
-                            {lp.title}
-                          </h3>
-
-                          <p className="text-xs text-zinc-400 font-sans leading-relaxed">
-                            {lp.desc}
+                          <p className="text-xs sm:text-sm text-zinc-300 font-sans mt-1.5 max-w-3xl leading-relaxed">
+                            {track.desc}
                           </p>
-
-                          <div className="flex gap-2 font-mono text-[10px] text-zinc-500">
-                            <span className="bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">{lp.duration}</span>
-                            <span className="bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">{lp.labsCount}</span>
-                          </div>
                         </div>
 
-                        <div className="pt-4 mt-4 border-t border-zinc-800/60 flex justify-between items-center text-xs font-mono text-zinc-500 group-hover:text-zinc-300">
-                          <span>Inspect Syllabus</span>
-                          <span>↗</span>
+                        {/* Track Progress Badge */}
+                        <div className="flex items-center gap-3 bg-[#0e0e14]/90 border border-zinc-800/80 px-4 py-3 rounded-xl shrink-0 font-mono text-xs">
+                          <div className="flex flex-col">
+                            <span className="text-[10px] text-zinc-500 uppercase">Track Completion</span>
+                            <span className="text-emerald-400 font-bold">
+                              {trackSolvedCount} / {trackChallenges.length} Labs Solved
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    ))}
-                </div>
-              </section>
-            )}
+
+                      {/* Nested Challenge Cards Inside Track */}
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center">
+                          <span className="font-mono text-xs text-zinc-400 uppercase tracking-wider font-bold flex items-center gap-1.5">
+                            <span className="text-emerald-400 font-mono">//</span> Included Lab Challenges ({trackChallenges.length})
+                          </span>
+                          <span className="font-mono text-[11px] text-zinc-500">
+                            Click any card below to launch challenge
+                          </span>
+                        </div>
+
+                        {/* Challenge Cards Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                          {trackChallenges.map((ch) => {
+                            const chSolvedCount = ch.questions.filter((q) => progress.solved && progress.solved[q.id]).length;
+                            const isAllSolved = chSolvedCount === ch.questions.length;
+
+                            return (
+                              <div
+                                key={ch.id}
+                                onClick={() => {
+                                  setActiveChallenge(ch);
+                                  setChallengeMode("challenge");
+                                  setExpandedWalkthroughs({});
+                                  window.scrollTo({ top: 0, behavior: "smooth" });
+                                }}
+                                className={`p-6 rounded-2xl bg-[#0b0c10]/90 border transition-all cursor-pointer flex flex-col justify-between group ${
+                                  isAllSolved
+                                    ? "border-emerald-500/50 hover:border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+                                    : "border-zinc-800/90 hover:border-emerald-500/50 hover:bg-[#101218]"
+                                }`}
+                              >
+                                <div className="space-y-3">
+                                  <div className="flex justify-between items-start gap-2">
+                                    <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                      {ch.category}
+                                    </span>
+                                    <span className="font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
+                                      {ch.points} PTS
+                                    </span>
+                                  </div>
+
+                                  <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-emerald-300 transition-colors font-sans">
+                                    {ch.title}
+                                  </h3>
+
+                                  <p className="text-xs text-zinc-400 font-sans line-clamp-3 leading-relaxed">
+                                    {ch.scenario}
+                                  </p>
+
+                                  <div className="flex flex-wrap gap-1.5 pt-1">
+                                    <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
+                                      {ch.difficulty}
+                                    </span>
+                                    <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
+                                      {ch.time}
+                                    </span>
+                                    <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
+                                      {ch.questions.length} Questions
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="pt-4 mt-4 border-t border-zinc-800/80 flex justify-between items-center text-xs font-mono">
+                                  <span className={isAllSolved ? "text-emerald-400 font-bold" : "text-zinc-500"}>
+                                    {isAllSolved ? "SOLVED (100%)" : `${chSolvedCount} / ${ch.questions.length} Solved`}
+                                  </span>
+                                  <span className="text-emerald-400 group-hover:translate-x-1 transition-transform">
+                                    Start Lab →
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                    </div>
+                  );
+                })}
+            </div>
 
           </div>
         )}
@@ -2212,65 +3287,6 @@ export default function LearnPage() {
                 alt={selectedImage.title}
                 className="max-h-[70vh] w-auto object-contain rounded-lg shadow-lg"
               />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL 3: LOCKED PHASE SYLLABUS INSPECTION                                 */}
-      {/* ========================================================================= */}
-      {selectedLockedPhase && (
-        <div
-          onClick={() => setSelectedLockedPhase(null)}
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-[#11141d] border border-zinc-700 rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl"
-          >
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-widest font-bold">
-                  Phase {selectedLockedPhase.phase} // CURRICULUM SYLLABUS
-                </span>
-                <h4 className="text-lg font-bold text-white font-sans mt-1">
-                  {selectedLockedPhase.title}
-                </h4>
-              </div>
-              <button
-                onClick={() => setSelectedLockedPhase(null)}
-                className="text-zinc-400 hover:text-white font-mono text-lg px-2 py-0.5 rounded-lg border border-zinc-800"
-              >
-                ✕
-              </button>
-            </div>
-
-            <p className="text-xs text-zinc-300 font-sans leading-relaxed">
-              {selectedLockedPhase.desc}
-            </p>
-
-            <div className="p-4 rounded-xl bg-[#0e0e14]/90 border border-zinc-800/80 space-y-2">
-              <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-bold block">
-                Track Parameters:
-              </span>
-              <div className="flex gap-2 font-mono text-xs text-zinc-400">
-                <span className="bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded">
-                  Estimated: {selectedLockedPhase.duration}
-                </span>
-                <span className="bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded">
-                  {selectedLockedPhase.labsCount}
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-2 flex justify-end">
-              <button
-                onClick={() => setSelectedLockedPhase(null)}
-                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl font-mono text-xs transition-colors"
-              >
-                Close Syllabus
-              </button>
             </div>
           </div>
         </div>
