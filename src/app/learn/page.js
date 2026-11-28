@@ -287,15 +287,20 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
         hint: "(Get-FileHash sample_evidence_original.txt -Algorithm SHA256).Hash",
         walkthrough: {
           stepNum: "03",
-          heading: "Step 3: Modern Forensics: PowerShell Get-FileHash SHA-256",
+          heading: "Step 3: Calculating SHA-256 (The Digital Fingerprint)",
           paragraphs: [
-            "Why do we need SHA-256 if we already have MD5?",
-            "In a court of law, defense attorneys can challenge MD5 because theoretical collision attacks against MD5 are well-documented (e.g. Flame malware forged MD5 digital certificates). Real digital forensic laboratories mandate SHA-256 (256-bit digest) under ISO 27037 standards for evidentiary chain of custody.",
-            "Use modern PowerShell to compute the SHA-256 hash of the original evidence file:"
+            "Think of SHA-256 as a unique digital fingerprint. Just like a human fingerprint, no two different files in the world will ever share the same SHA-256 hash.",
+            "Why 64 characters? A 256-bit hash is represented as 64 hexadecimal characters (0-9, a-f). If someone alters even a single space, dot, or letter inside the file, all 64 characters change completely.",
+            "Run this simple 1-line PowerShell command to calculate the SHA-256 hash of the original file:"
           ],
           cmd: '(Get-FileHash "sample_evidence_original.txt" -Algorithm SHA256).Hash',
           output: `44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD`,
-          explanation: "The command generates a 64-character hexadecimal string representing the 256-bit cryptographic digest. No two distinct files have ever produced the same SHA-256 digest in human history.",
+          alternativeMethod: {
+            title: "Classic certutil Command:",
+            desc: "You can also use classic certutil in CMD or PowerShell:",
+            cmd: 'certutil -hashfile "sample_evidence_original.txt" SHA256'
+          },
+          explanation: "In real-world forensics and courtroom trials, MD5 is considered legacy because theoretical collisions exist. SHA-256 is the court-admissible gold standard (ISO 27037). When you present this 64-character string to a judge or your lead analyst, you are proving with mathematical certainty that the file was never tampered with.",
           image: {
             file: "IMG-04.png",
             title: "Modern Get-FileHash SHA256",
