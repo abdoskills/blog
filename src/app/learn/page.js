@@ -87,7 +87,7 @@ function sha256(ascii) {
 }
 
 /* ========================================================================= */
-/* DFIR CURRICULUM DATA                                                      */
+/* DFIR CURRICULUM DATA WITH EMBEDDED WALKTHROUGHS & EVIDENCE DOWNLOADS     */
 /* ========================================================================= */
 const CHALLENGES = [
   {
@@ -96,25 +96,264 @@ const CHALLENGES = [
     phaseName: "Phase 1: Foundations",
     title: "The Tampered Case File",
     category: "Hashing & Evidence Integrity",
-    difficulty: "Easy",
+    difficulty: "Beginner",
     points: 60,
     time: "30-45 min",
-    tools: ["PowerShell", "Get-FileHash", "certutil", "Compare-Object"],
-    scenario: "You are the on-call forensic analyst. An officer collected evidence this morning. Later, a second copy of the case file arrived at your lab - the officer claims it is the same file, just re-printed and re-typed into the system. Before you can trust the submitted copy in court or proceed with chain-of-custody documentation, you must verify whether it matches the original record byte for byte.",
-    evidenceFiles: [
-      { name: "sample_evidence_original.txt", desc: "The original seized record from the crime scene" },
-      { name: "sample_evidence_submitted.txt", desc: "The re-submitted copy delivered to the lab" },
-      { name: "known_good_hash.txt", desc: "The lab baseline recorded SHA256 of the original" }
-    ],
-    commands: [
-      "# PowerShell Modern Hash Check:\nGet-FileHash -LiteralPath \"evidence/sample_evidence_original.txt\" -Algorithm MD5\nGet-FileHash -LiteralPath \"evidence/sample_evidence_original.txt\" -Algorithm SHA256\n\n# Classic Windows Utility Check:\ncertutil -hashfile \"evidence/sample_evidence_submitted.txt\" MD5\n\n# Diff Inspection (Locate the exact line altered):\nCompare-Object (Get-Content sample_evidence_original.txt) (Get-Content sample_evidence_submitted.txt)"
-    ],
-    images: [
-      { id: "IMG-01", file: "IMG-01.png", title: "certutil MD5 Execution", desc: "Running certutil -hashfile on the original case file." },
-      { id: "IMG-02", file: "IMG-02.png", title: "Tamper Verdict MISMATCH", desc: "Comparing hashes side-by-side reveals cryptographic divergence." },
-      { id: "IMG-03", file: "IMG-03.png", title: "Compare-Object Difference", desc: "Isolating the single modified character where the shelf number was altered." },
-      { id: "IMG-04", file: "IMG-04.png", title: "Get-FileHash SHA256 Telemetry", desc: "Modern PowerShell cmdlets calculating SHA256 hash." },
-      { id: "IMG-05", file: "IMG-05.png", title: "Chain of Custody Architecture", desc: "Overview poster on evidence handling and legal integrity." }
+    tools: ["PowerShell", "certutil", "Get-FileHash", "Compare-Object"],
+    scenario: "You are the on-call digital forensic investigator. An officer collected evidence this morning regarding suspicious activity on a finance workstation. Later, a second copy of the case file arrived at your forensic lab - the officer claimed it is 'the same file, just re-printed and re-typed into the department system.' Before you can introduce this record into legal proceedings, you must perform cryptographic verification to prove beyond reasonable doubt whether the submitted record matches the original seized copy byte-for-byte.",
+    caseDetails: {
+      caseNum: "2026-1148",
+      target: "WKSTN-FIN-04 (Dell Latitude 5520, S/N 7HXK41)",
+      officer: "Ofc. J. Reyes, badge #2207",
+      date: "2026-11-19 09:14 UTC"
+    },
+    evidencePackage: {
+      zipName: "evidence-package-ch1.zip",
+      zipPath: "/evidence/challenge-01/evidence-package-ch1.zip",
+      files: [
+        {
+          name: "sample_evidence_original.txt",
+          size: "900 Bytes",
+          type: "Plain Text Record",
+          path: "/evidence/challenge-01/sample_evidence_original.txt",
+          desc: "Original seized case record directly from crime scene",
+          preview: `INCIDENT CASE FILE - #2026-1148
+====================================
+
+Case: Suspicious activity on finance workstation WKSTN-FIN-04
+Analyst: (to be assigned)
+Date collected: 2026-11-19 09:14
+Collected by: Ofc. J. Reyes, badge #2207
+
+EVIDENCE LOG
+------------
+[1] Seized laptop Dell Latitude 5520, S/N 7HXK41
+    Asset tag: FIN-04-LT
+[2] USB drive 16GB SanDisk, black
+    Serial: 4C531001551119301355
+[3] Printed spreadsheet "Q3-forecast.xlsx" from desk printer
+
+WITNESS STATEMENT
+-----------------
+Office manager reports the machine "was slow and the fan was loud
+all afternoon" on 11/17. User of the workstation (M. Haddad,
+accounting) was on leave that day.
+
+CHAIN OF CUSTODY
+----------------
+09:14  Evidence sealed in tamper-evident bag #TE-33891 - Reyes
+09:41  Transported to evidence locker B, shelf 4 - Reyes
+10:02  Signed over to digital forensics lab - Reyes / Lab intake
+END OF FILE`
+        },
+        {
+          name: "sample_evidence_submitted.txt",
+          size: "900 Bytes",
+          type: "Plain Text Record",
+          path: "/evidence/challenge-01/sample_evidence_submitted.txt",
+          desc: "Re-submitted copy delivered to forensic intake",
+          preview: `INCIDENT CASE FILE - #2026-1148
+====================================
+
+Case: Suspicious activity on finance workstation WKSTN-FIN-04
+Analyst: (to be assigned)
+Date collected: 2026-11-19 09:14
+Collected by: Ofc. J. Reyes, badge #2207
+
+EVIDENCE LOG
+------------
+[1] Seized laptop Dell Latitude 5520, S/N 7HXK41
+    Asset tag: FIN-04-LT
+[2] USB drive 16GB SanDisk, black
+    Serial: 4C531001551119301355
+[3] Printed spreadsheet "Q3-forecast.xlsx" from desk printer
+
+WITNESS STATEMENT
+-----------------
+Office manager reports the machine "was slow and the fan was loud
+all afternoon" on 11/17. User of the workstation (M. Haddad,
+accounting) was on leave that day.
+
+CHAIN OF CUSTODY
+----------------
+09:14  Evidence sealed in tamper-evident bag #TE-33891 - Reyes
+09:41  Transported to evidence locker B, shelf 5 - Reyes
+10:02  Signed over to digital forensics lab - Reyes / Lab intake
+END OF FILE`
+        },
+        {
+          name: "known_good_hash.txt",
+          size: "66 Bytes",
+          type: "Baseline Hash Record",
+          path: "/evidence/challenge-01/known_good_hash.txt",
+          desc: "Cryptographic baseline recorded at initial evidence intake",
+          preview: `44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD`
+        },
+        {
+          name: "WORKSHEET.txt",
+          size: "836 Bytes",
+          type: "Investigation Worksheet",
+          path: "/evidence/challenge-01/WORKSHEET.txt",
+          desc: "Blank worksheet to document hashes, findings and verdict",
+          preview: `# WORKSHEET - Challenge 01 (fill this in)
+
+## Hashes
+Original MD5:    ________________________________________
+Submitted MD5:   ________________________________________
+Match?           ______
+
+Original SHA256:    ________________________________________
+Submitted SHA256:   ________________________________________
+Known-good SHA256:  ________________________________________
+Match?              ______
+
+## Conclusion
+- Submitted copy is:  [ ] authentic   [ ] tampered
+- If tampered, what changed (be specific):
+  ________________________________________________________________
+
+## Think about it (answers in the key)
+1. Could two different files ever have the same MD5 by accident? What about on purpose?
+2. Why does a one-character change produce a totally different hash?
+3. Which would you present in court, MD5 or SHA256? Why?`
+        }
+      ]
+    },
+    walkthroughSteps: [
+      {
+        stepNum: "01",
+        title: "Compute Original MD5 (certutil - Classic Method)",
+        tag: "MD5 HASH",
+        summary: "Calculate the MD5 hash of the original evidence file using standard Windows certutil utility.",
+        commands: [
+          {
+            cmd: 'certutil -hashfile "sample_evidence_original.txt" MD5',
+            output: `MD5 hash of sample_evidence_original.txt:
+be20e8fe15e8fa4c3bdd739f692b6473
+CertUtil: -hashfile command completed successfully.`
+          }
+        ],
+        notes: [
+          "certutil is native to all modern Windows systems and provides dependable baseline checksums without requiring administrative rights.",
+          "Original MD5 calculated: be20e8fe15e8fa4c3bdd739f692b6473"
+        ],
+        image: {
+          file: "IMG-01.png",
+          title: "certutil MD5 Execution",
+          caption: "Terminal capture running certutil MD5 on the original case file."
+        }
+      },
+      {
+        stepNum: "02",
+        title: "Compute Submitted MD5 & Inspect Hash Divergence",
+        tag: "AVALANCHE EFFECT",
+        summary: "Hash the submitted copy to detect whether identical content exists.",
+        commands: [
+          {
+            cmd: 'certutil -hashfile "sample_evidence_submitted.txt" MD5',
+            output: `MD5 hash of sample_evidence_submitted.txt:
+4c1fdac5dd391dadb29b7e9592ce4f2a
+CertUtil: -hashfile command completed successfully.`
+          }
+        ],
+        notes: [
+          "Compare the two checksums side-by-side:",
+          "  Original : be20e8fe15e8fa4c3bdd739f692b6473",
+          "  Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a",
+          "Divergence detected! Cryptographic hash functions exhibit the avalanche property: even if a single bit or whitespace character differs, roughly 50% of output bits flip completely."
+        ],
+        image: {
+          file: "IMG-02.png",
+          title: "Tamper Detection MISMATCH",
+          caption: "Comparing MD5 outputs side-by-side confirms immediate cryptographic divergence."
+        }
+      },
+      {
+        stepNum: "03",
+        title: "Modern Forensics: PowerShell Get-FileHash SHA256",
+        tag: "SHA-256",
+        summary: "Modern forensic laboratories and courtroom standards mandate collision-resistant SHA-256.",
+        commands: [
+          {
+            cmd: '(Get-FileHash "sample_evidence_original.txt" -Algorithm SHA256).Hash',
+            output: `44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD`
+          },
+          {
+            cmd: '(Get-FileHash "sample_evidence_submitted.txt" -Algorithm SHA256).Hash',
+            output: `C8A00517B8C8F9D520839C35582D5E4DCF12F1C56F0CE494349785BB5AD81E8B`
+          }
+        ],
+        notes: [
+          "Get-FileHash is standard in PowerShell 5.1+ and PowerShell 7.",
+          "Original SHA-256: 44e29324b8fa8092f03f5b810d88e853b70511181cee68821c2477051eb091fd",
+          "Submitted SHA-256: c8a00517b8c8f9d520839c35582d5e4dcf12f1c56f0ce494349785bb5ad81e8b"
+        ],
+        image: {
+          file: "IMG-04.png",
+          title: "Modern Get-FileHash SHA256",
+          caption: "PowerShell cmdlet executing SHA256 hash generation on evidence files."
+        }
+      },
+      {
+        stepNum: "04",
+        title: "3-Way Baseline Triangulation (known_good_hash.txt)",
+        tag: "BASELINE CHECK",
+        summary: "Triangulate the hashes against the intake baseline stored in known_good_hash.txt.",
+        commands: [
+          {
+            cmd: 'Get-Content "known_good_hash.txt"',
+            output: `44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD`
+          }
+        ],
+        notes: [
+          "Baseline Hash : 44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD",
+          "Original File : 44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD (MATCH)",
+          "Submitted File: C8A00517B8C8F9D520839C35582D5E4DCF12F1C56F0CE494349785BB5AD81E8B (MISMATCH)",
+          "Definitive forensic verdict: The original file is authentic. The submitted file has been altered."
+        ]
+      },
+      {
+        stepNum: "05",
+        title: "Diffing Evidence: Pinpoint the Altered Content",
+        tag: "DIFF RECON",
+        summary: "Utilize PowerShell Compare-Object to extract the exact line and character that was tampered.",
+        commands: [
+          {
+            cmd: 'Compare-Object (Get-Content "sample_evidence_original.txt") (Get-Content "sample_evidence_submitted.txt")',
+            output: `InputObject                                          SideIndicator
+-----------                                          -------------
+09:41  Transported to evidence locker B, shelf 5 - Reyes    =>
+09:41  Transported to evidence locker B, shelf 4 - Reyes    <=`
+          }
+        ],
+        notes: [
+          "How to read PowerShell diff side indicators:",
+          "  <= Line exists ONLY in original: 'shelf 4'",
+          "  => Line exists ONLY in submitted: 'shelf 5'",
+          "Finding: The evidence locker shelf number in the chain-of-custody section was falsified from 4 to 5. Eyeballing 30 lines of text could miss this; cryptographic hashing and automated diffing caught it in seconds."
+        ],
+        image: {
+          file: "IMG-03.png",
+          title: "Compare-Object Caught The Change",
+          caption: "PowerShell Compare-Object isolating the single character modification."
+        }
+      },
+      {
+        stepNum: "06",
+        title: "Forensic Lessons & Chain of Custody Protocol",
+        tag: "COURT INTEGRITY",
+        summary: "Understanding why evidence hashing is the bedrock of digital forensics and court admissibility.",
+        notes: [
+          "Golden rule: Always hash evidence at initial acquisition, at handoff, and prior to analysis.",
+          "'It looks like the same file' is legally inadmissible without verified hashes.",
+          "MD5 is acceptable for rapid deduplication, but SHA-256 is the gold standard for judicial proceedings due to collision resistance."
+        ],
+        image: {
+          file: "IMG-05.png",
+          title: "Chain of Custody Architecture",
+          caption: "Core forensic architecture poster demonstrating evidentiary custody and integrity."
+        }
+      }
     ],
     questions: [
       {
@@ -122,42 +361,42 @@ const CHALLENGES = [
         text: "What is the MD5 of sample_evidence_original.txt? (32 hex characters)",
         points: 10,
         answerHash: ["6aba44ffef3f47b26be9b0ae32fcedb476cf3fb19910e97757eb2b672fef51ec"],
-        hint: "Run: certutil -hashfile sample_evidence_original.txt MD5 or Get-FileHash -Algorithm MD5"
+        hint: "Run: certutil -hashfile sample_evidence_original.txt MD5"
       },
       {
         id: "1.2",
         text: "What is the MD5 of sample_evidence_submitted.txt? (32 hex characters)",
         points: 10,
         answerHash: ["eabcf068e40fbf2766e64244089fed65349663095d14510457200b7881861e59"],
-        hint: "Execute the same command against sample_evidence_submitted.txt"
+        hint: "Run: certutil -hashfile sample_evidence_submitted.txt MD5"
       },
       {
         id: "1.3",
         text: "What is the SHA256 of the ORIGINAL file? (64 hex characters)",
         points: 10,
         answerHash: ["9d554c8a58f35864c499b60281dbf0c5e3ad609227e668db6063af32f0270629"],
-        hint: "Run: Get-FileHash -LiteralPath sample_evidence_original.txt -Algorithm SHA256"
+        hint: "Run: (Get-FileHash sample_evidence_original.txt -Algorithm SHA256).Hash"
       },
       {
         id: "1.4",
         text: "Do the two files have identical hashes? (yes/no)",
         points: 10,
         answerHash: ["9390298f3fb0c5b160498935d79cb139aef28e1c47358b4bbba61862b9c26e59"],
-        hint: "Compare the MD5 and SHA256 strings character by character."
+        hint: "Compare the computed hashes of both files."
       },
       {
         id: "1.5",
         text: "The tampered copy claims evidence was moved to shelf number...? (one digit)",
         points: 10,
         answerHash: ["ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"],
-        hint: "Use Compare-Object or open both files side-by-side to find the altered shelf number."
+        hint: "Look at the Compare-Object diff output on line 26 of the chain of custody."
       },
       {
         id: "1.6",
         text: "Verdict: the submitted copy is authentic or tampered? (one word)",
         points: 10,
         answerHash: ["d121be3103007b41edf96f8262925f8c7d61894afe9a041843b631f69445bc57"],
-        hint: "The cryptographic hashes have rendered the verdict."
+        hint: "The cryptographic mismatch proves it was altered."
       }
     ]
   },
@@ -167,23 +406,114 @@ const CHALLENGES = [
     phaseName: "Phase 1: Foundations",
     title: "First Image",
     category: "Forensic Imaging & Verification",
-    difficulty: "Easy",
+    difficulty: "Beginner",
     points: 40,
     time: "1-2 hours",
     tools: ["FTK Imager", "PowerShell", "Get-FileHash"],
-    scenario: "You are handed a physical USB storage drive seized from a suspect. Golden rule of digital forensics: analysts NEVER examine original physical evidence directly. The physical media must be imaged using write-blocking hardware or forensic acquisition software, documented, verified against an acquisition hash, and safely bagged in the evidence repository while analysis occurs exclusively on forensic copies.",
-    evidenceFiles: [
-      { name: "Seized USB Drive / VHD", desc: "Physical storage media targeted for bit-stream acquisition" },
-      { name: "image.dd / image.E01", desc: "Forensic bit-stream container generated during imaging" }
-    ],
-    commands: [
-      "# Hash your .dd or .E01 image independently:\nGet-FileHash -LiteralPath \"C:\\cases\\evidence_image.dd\" -Algorithm MD5\nGet-FileHash -LiteralPath \"C:\\cases\\evidence_image.E01\" -Algorithm SHA256"
-    ],
-    images: [
-      { id: "IMG-06", file: "IMG-06.png", title: "FTK Imager Main Interface", desc: "Navigating the Evidence Tree and Hexadecimal Viewer." },
-      { id: "IMG-07", file: "IMG-07.png", title: "Create Disk Image Wizard", desc: "Configuring raw (dd) and E01 image destinations and case metadata." },
-      { id: "IMG-08", file: "IMG-08.png", title: "End-of-Imaging Hash Report", desc: "Comparing reported acquisition hash against verified image hash." },
-      { id: "IMG-09", file: "IMG-09.png", title: "dd vs E01 Format Comparison", desc: "Raw bit-stream vs Expert Witness Format container features." }
+    scenario: "You are handed a physical USB storage drive seized from a suspect. The cardinal rule of digital forensics: analysts NEVER examine original physical media directly. The original drive is bagged in an anti-static tamper-evident container, while a bit-stream forensic clone is captured using write-blocking technology. You will master raw bit-stream acquisition (dd) versus Expert Witness Format (E01) containers.",
+    caseDetails: {
+      caseNum: "2026-1152",
+      target: "SanDisk Cruzer 16GB USB Flash Drive",
+      officer: "Digital Forensics Unit Intake",
+      date: "2026-11-20 11:30 UTC"
+    },
+    evidencePackage: {
+      zipName: "ftk-imager-reference.txt",
+      zipPath: "https://www.exterro.com/ftk-imager",
+      files: [
+        {
+          name: "FTK-Imager-Official-Download.url",
+          size: "External Tool",
+          type: "Official Software Link",
+          path: "https://www.exterro.com/ftk-imager",
+          desc: "Official Exterro FTK Imager Lite download link (free registration required)",
+          preview: `FTK Imager Lite - Industry Standard Forensic Imaging Tool
+Official download: https://www.exterro.com/ftk-imager
+Free tool for bit-stream disk imaging, memory capture, and read-only evidence inspection.`
+        },
+        {
+          name: "WORKSHEET-02.txt",
+          size: "620 Bytes",
+          type: "Lab Worksheet",
+          path: "/evidence/challenge-01/WORKSHEET.txt",
+          desc: "Imaging documentation worksheet to log format, acquisition and verification hashes",
+          preview: `# WORKSHEET - Challenge 02: Forensic Imaging
+
+- Target Media: Physical Drive (USB Flash Drive)
+- Image Format Created: [ ] Raw (dd)   [ ] E01 (EnCase)
+- Case Number: 2026-1152
+- Examiner Name: (Your Name)
+- FTK Reported Acquisition Hash (MD5): ________________________________________
+- Independent Verification Hash (MD5): ________________________________________
+- Do the hashes match? [ ] YES   [ ] NO
+- Explanation: Why do forensic labs prefer E01 over raw dd?`
+        }
+      ]
+    },
+    walkthroughSteps: [
+      {
+        stepNum: "01",
+        title: "Navigating FTK Imager Interface & Evidence Tree",
+        tag: "INTERFACE RECON",
+        summary: "Understanding the FTK Imager layout: Evidence Tree, File List, Hex Viewer, and Properties pane.",
+        notes: [
+          "FTK Imager is the most widely adopted free forensic imaging utility in DFIR.",
+          "It provides a read-only viewer for physical disks, logical partitions, and disk images (E01, raw dd, VMDK, VHD).",
+          "Crucial distinction: Physical Drive encompasses the entire drive (including partition table, unallocated space, and slack space). Logical Drive captures only a mounted partition."
+        ],
+        image: {
+          file: "IMG-06.png",
+          title: "FTK Imager Main Interface",
+          caption: "Navigating the Evidence Tree, File List, and Hexadecimal Viewer."
+        }
+      },
+      {
+        stepNum: "02",
+        title: "Creating Bit-Stream Disk Image (Raw dd vs E01)",
+        tag: "IMAGE WIZARD",
+        summary: "Configuring the Create Disk Image wizard, destination paths, and evidence metadata.",
+        notes: [
+          "Workflow: File -> Create Disk Image -> Select Source: Physical Drive.",
+          "Format choices:",
+          "  1. Raw (dd): Simple sector-by-sector clone with no metadata wrapper.",
+          "  2. E01 (Expert Witness Format): Bit-for-bit clone with case metadata, examiner notes, compression, and per-block CRC integrity checks."
+        ],
+        image: {
+          file: "IMG-07.png",
+          title: "Create Disk Image Wizard",
+          caption: "Setting destination folder, image type, and case metadata inside FTK Imager."
+        }
+      },
+      {
+        stepNum: "03",
+        title: "dd vs E01 Format Technical Breakdown",
+        tag: "CONTAINER COMPARISON",
+        summary: "Why commercial labs and court testimony heavily favor E01.",
+        notes: [
+          "Raw dd: Bit-for-bit copy. Universal across open-source tools (Autopsy, Sleuth Kit), but creates large files and has no metadata or compression.",
+          "E01: Includes case number, examiner name, acquisition date/time, and chunk-level CRC checksums embedded inside the image file itself. Automatically verified during loading."
+        ],
+        image: {
+          file: "IMG-09.png",
+          title: "dd vs E01 Concept Comparison",
+          caption: "Detailed architectural comparison between raw dd and E01 forensic containers."
+        }
+      },
+      {
+        stepNum: "04",
+        title: "End-of-Imaging Verification & Hash Match",
+        tag: "ACQUISITION HASH",
+        summary: "FTK Imager calculates hashes during acquisition and verifies immediately afterwards.",
+        notes: [
+          "At the completion of the imaging run, FTK Imager displays a verification dialog comparing the MD5 and SHA1 computed during acquisition against the image on disk.",
+          "If the hashes match, you have cryptographic proof that the forensic image represents the exact bit-state of the suspect drive."
+        ],
+        image: {
+          file: "IMG-08.png",
+          title: "End-of-Imaging Hash Report",
+          caption: "FTK Imager verification report displaying matching acquisition and verification hashes."
+        }
+      }
     ],
     questions: [
       {
@@ -191,14 +521,14 @@ const CHALLENGES = [
         text: "Which image format embeds case metadata + compression + CRC? (dd or e01)",
         points: 10,
         answerHash: ["5680c373a7a51a8e887876c4b0eea411c3e8b6a04b9b613d17150f3cfa2ae9ae"],
-        hint: "The industry-standard Expert Witness Format used by major forensic suites."
+        hint: "The forensic industry standard Expert Witness Format."
       },
       {
         id: "2.2",
         text: "Which format is a raw bit-for-bit copy with no metadata? (dd or e01)",
         points: 10,
         answerHash: ["9b7ecc6eeb83abf9ade10fe38865df4499be3568dcc507ae2ec3b44989cb0093"],
-        hint: "The simplest raw sector-by-sector clone format originating from Unix."
+        hint: "The simplest two-letter raw clone format originating from Unix dd."
       },
       {
         id: "2.3",
@@ -208,14 +538,14 @@ const CHALLENGES = [
           "885e37788239ae954a458d23bb2dc0da35a33f71fccc05812af015e72230ac8c",
           "885e37788239ae954a458d23bb2dc0da35a33f71fccc05812af015e72230ac8"
         ],
-        hint: "Exterro develops this free industry-standard imaging application."
+        hint: "Exterro develops this free imaging tool (two words)."
       },
       {
         id: "2.4",
         text: "What must match between acquisition and your own verification to prove integrity? (one word)",
         points: 10,
         answerHash: ["d04b98f48e8f8bcc15c6ae5ac050801cd6dcfd428fb5f9e65c4e16e7807340fa"],
-        hint: "It is the central cryptographic fingerprint theme of Challenge 1."
+        hint: "The central cryptographic checksum theme of Challenge 1."
       }
     ]
   },
@@ -225,19 +555,104 @@ const CHALLENGES = [
     phaseName: "Phase 1: Foundations",
     title: "Recon the Drive",
     category: "Filesystem Reconnaissance",
-    difficulty: "Easy",
+    difficulty: "Beginner",
     points: 50,
     time: "1-2 hours",
     tools: ["FTK Imager", "Autopsy", "The Sleuth Kit"],
-    scenario: "You have acquired a seized drive image. Before hunting for advanced attacker activity or parsing memory dumps, your first duty is baseline reconnaissance: identifying the operating system, file system architecture, user account profiles, timestamp patterns, and key persistence directories. Crucial rule: all operations must mount or inspect evidence in strict read-only mode.",
-    evidenceFiles: [
-      { name: "NIST CFReDs Hacking Case / Seized Disk Image", desc: "Forensic image mounted read-only for filesystem triage" }
-    ],
-    commands: [
-      "# High-Value Locations to Inspect in FTK Imager:\nWindows\\System32\\config            -> Registry SAM, SYSTEM, SOFTWARE hives\nWindows\\Prefetch                   -> Application execution artifacts (.pf)\nUsers\\<Username>                   -> User profile structures and NTUSER.DAT\n$MFT, $LogFile                     -> NTFS Root Master File Table metadata"
-    ],
-    images: [
-      { id: "IMG-10", file: "IMG-10.png", title: "Filesystem Evidence Tree Recon", desc: "Browsing partition partitions, system directories, and root metadata." }
+    scenario: "You have acquired a seized disk image. Before hunting for advanced persistence or parsing complex memory structures, your first duty is initial triage reconnaissance: identifying the filesystem, OS build version, user accounts, timestamp conventions, and high-value persistence locations. Cardinal rule: all operations must mount and inspect evidence in strict read-only mode.",
+    caseDetails: {
+      caseNum: "2026-1160",
+      target: "NIST CFReDs Hacking Case Disk Image",
+      officer: "DFIR Forensic Triage Specialist",
+      date: "2026-11-21 14:00 UTC"
+    },
+    evidencePackage: {
+      zipName: "cfreds-nist-reference.txt",
+      zipPath: "https://cfreds.nist.gov/",
+      files: [
+        {
+          name: "NIST-CFReDs-Archive.url",
+          size: "Public Repository",
+          type: "Reference Disk Images",
+          path: "https://cfreds.nist.gov/",
+          desc: "NIST Computer Forensic Reference Datasets repository for standardized forensic disk images",
+          preview: `NIST CFReDs (Computer Forensic Reference Datasets)
+Official Archive: https://cfreds.nist.gov/
+Provides standardized forensic disk images (Hacking Case, Data Recovery) for education and training.`
+        },
+        {
+          name: "WORKSHEET-recon.txt",
+          size: "1.2 KB",
+          type: "Triage Recon Worksheet",
+          path: "/evidence/challenge-03/WORKSHEET-recon.txt",
+          desc: "Forensic recon report template covering filesystem, users, activity, and suspicious spots",
+          preview: `# WORKSHEET - Challenge 03 (your first recon report)
+
+## System overview
+- Filesystem type:        __________
+- OS version:             __________
+- Computer name (if found): __________
+- Timezone/timestamp notes: __________
+
+## Users
+List all user profiles found:
+1. __________
+2. __________
+3. __________
+
+## Activity
+- 5 most recently modified files:
+  1. ______________________________ (timestamp: __________)
+  2. ______________________________ (timestamp: __________)
+  3. ______________________________ (timestamp: __________)
+
+## Suspicious spots checklist
+- [ ] Startup folder contents (anything unusual? list)
+- [ ] Prefetch exists? Count of files: ______
+- [ ] Registry hives present: SAM / SECURITY / SOFTWARE / SYSTEM?
+- [ ] Weird recent files in System32: ______
+- [ ] $MFT / $LogFile visible: ______`
+        }
+      ]
+    },
+    walkthroughSteps: [
+      {
+        stepNum: "01",
+        title: "Strict Read-Only Evidence Mounting",
+        tag: "READ-ONLY RULE",
+        summary: "Mounting evidence read-only prevents timestamp pollution and preserves evidentiary hash parity.",
+        notes: [
+          "Golden rule: Never mount evidence in read-write mode. Standard Windows Explorer mounting will update volume dirty flags and Last Access timestamps, destroying judicial admissibility.",
+          "Always add evidence as an Image File in FTK Imager or Autopsy, which guarantees read-only parsing."
+        ]
+      },
+      {
+        stepNum: "02",
+        title: "Filesystem Identification & NTFS Root Metadata ($MFT)",
+        tag: "NTFS $MFT",
+        summary: "Inspecting partition types and root metadata files.",
+        notes: [
+          "NTFS partitions display core metadata files at the volume root: $MFT (Master File Table), $LogFile (journaling transaction log), $Bitmap (cluster allocation map).",
+          "The $MFT contains records for every single file and directory on the partition, including timestamp attributes ($STANDARD_INFORMATION, $FILE_NAME) and data runs."
+        ],
+        image: {
+          file: "IMG-10.png",
+          title: "Filesystem Evidence Tree Recon",
+          caption: "Navigating partition structures, Windows system folders, and root metadata."
+        }
+      },
+      {
+        stepNum: "03",
+        title: "High-Value Forensics Directory Locations",
+        tag: "TRIAGE DIRECTORIES",
+        summary: "Mapping out the primary artifact directories every DFIR analyst inspects first.",
+        notes: [
+          "1. Windows\\System32\\config: Holds the offline Windows registry hives (SAM, SYSTEM, SOFTWARE, SECURITY).",
+          "2. Windows\\Prefetch: Stores application execution evidence (*.pf files with run counts and last execution timestamps).",
+          "3. Users: Houses individual user profiles, desktop artifacts, browser history, and NTUSER.DAT hives.",
+          "4. Startup Folder: Classic autorun persistence location (Users\\<User>\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup)."
+        ]
+      }
     ],
     questions: [
       {
@@ -252,28 +667,28 @@ const CHALLENGES = [
         text: "Which folder under Windows\\System32 holds the registry hives (SAM, SYSTEM...)?",
         points: 10,
         answerHash: ["b79606fb3afea5bd1609ed40b622142f1c98125abcfe89a76a661b0e8e343910"],
-        hint: "The directory where Windows stores active hive database files."
+        hint: "The folder name where hive configurations live."
       },
       {
         id: "3.3",
         text: "Which folder contains program-execution evidence (.pf files)?",
         points: 10,
         answerHash: ["4653c580b63bba1b5cd175c99bd2f3dbc73ec41694bc304be2e41e1f05bb81cd"],
-        hint: "Contains files pre-loaded by the memory manager to accelerate app launch."
+        hint: "Pre-loaded execution artifacts designed to accelerate Windows application startups."
       },
       {
         id: "3.4",
         text: "Parent folder of all user profiles on modern Windows?",
         points: 10,
         answerHash: ["7dfb4cf67742cb0660305e56ef816c53fcec892cae7f6ee39b75f34e659d672c"],
-        hint: "The directory at C:\\... housing individual account directories."
+        hint: "C:\\<folder_name>\\username"
       },
       {
         id: "3.5",
         text: "Which startup folder is a classic persistence location? (one word)",
         points: 10,
         answerHash: ["8e7e3ff9c84fb08d79d6544ae6803a0a68df5677ca4ea055db6d4f8cca09c768"],
-        hint: "The folder that automatically executes binaries upon user login."
+        hint: "Applications placed in this folder auto-execute upon user login."
       }
     ]
   }
@@ -282,223 +697,189 @@ const CHALLENGES = [
 const LOCKED_PHASES = [
   {
     phase: 2,
-    title: "Phase 2: Disk Forensics",
-    duration: "Weeks 2-3",
-    labsCount: "8 Challenges",
-    desc: "Deep-dive artifact carving and filesystem triage across Windows NTFS, browser history, USB devices, and registry persistence.",
-    curriculum: [
-      "OS and User Recon in Autopsy",
-      "File Carving and Deleted File Recovery (PhotoRec)",
-      "MFT Analysis ($MFT Deleted File Records)",
-      "Browser History Extraction (Chrome and Firefox SQLite)",
-      "USB Device History (Registry USBSTOR and MountedDevices)",
-      "Recycle Bin Forensics ($I / $R file parsing)",
-      "Prefetch Forensics (Program execution counts & timestamps)",
-      "Windows Event Logs First Look (Security & System evtx)"
-    ]
+    title: "Phase 2: Disk Forensics & Windows Artifacts",
+    desc: "NTFS $MFT parsing, Prefetch execution traces, Shellbags, Jumplists, and USB forensic tracking.",
+    duration: "Week 2-3",
+    labsCount: "6 Labs (Locked)"
   },
   {
     phase: 3,
-    title: "Phase 3: Memory Forensics",
-    duration: "Weeks 4-5",
-    labsCount: "8 Challenges",
-    desc: "Investigating volatile RAM images using Volatility 3 to detect hidden injected code, anomalous process trees, and kernel persistence.",
-    curriculum: [
-      "Process Listing & Anomaly Spotting (pslist / pstree)",
-      "Process Memory Dump & String Extraction",
-      "Network Connections from Memory (netscan)",
-      "malfind - Hunting Injected Shellcode & DLL Stomping",
-      "Registry Run Keys Extracted from RAM",
-      "Command Line & Console History Triage",
-      "Shellcode Extraction & Disassembly",
-      "Attacker Process-Tree Reconstruction"
-    ]
+    title: "Phase 3: Memory Forensics (Volatility 3)",
+    desc: "Process injection, malicious DLLs, rootkit detection, and credential dumping from live RAM dumps.",
+    duration: "Week 4-5",
+    labsCount: "6 Labs (Locked)"
   },
   {
     phase: 4,
-    title: "Phase 4: Network Forensics",
+    title: "Phase 4: Network Forensics (Wireshark & Zeek)",
+    desc: "PCAP deep packet analysis, C2 beaconing detection, DNS exfiltration, and protocol carving.",
     duration: "Week 6",
-    labsCount: "8 Challenges",
-    desc: "Packet stream reassembly, covert channel decoding, C2 beacon timing analysis, and DNS tunneling detection with Wireshark and tshark.",
-    curriculum: [
-      "Top Talkers & Protocol Profiling",
-      "Extracting Files from HTTP Transfers",
-      "C2 Beacon Detection (Timing & Jitter Analysis)",
-      "DNS Tunneling & Base32 Exfiltration",
-      "Cleartext Credential Harvesting (FTP, HTTP)",
-      "Port Scan & Reconnaissance Detection",
-      "SMB File Transfer Reconstruction",
-      "Covert Data Hidden in ICMP Payloads"
-    ]
+    labsCount: "6 Labs (Locked)"
   },
   {
     phase: 5,
-    title: "Phase 5: Log Analysis",
+    title: "Phase 5: Log Analysis & SIEM Triage",
+    desc: "Windows Event Logs (Security 4624/4625, Sysmon), Kerberoasting detection, and lateral movement hunting.",
     duration: "Week 7",
-    labsCount: "5 Challenges",
-    desc: "Enterprise Windows event log correlation, Sysmon behavioral detection, brute force storm triage, and Plaso super-timeline generation.",
-    curriculum: [
-      "Brute Force Detection (Event ID 4625 Storm -> 4624 Success)",
-      "Lateral Movement (Logon Type 3, RDP 4778/4779)",
-      "PowerShell Abuse (Event ID 4104 Script Block, Sysmon 1)",
-      "Super Timeline Generation with Plaso (log2timeline)",
-      "Persistence Hunting (Scheduled Tasks 4698, Services 7045)"
-    ]
+    labsCount: "6 Labs (Locked)"
   },
   {
     phase: 6,
-    title: "Phase 6: Capstone IR Investigation",
+    title: "Phase 6: Incident Response Capstone",
+    desc: "Full multi-stage enterprise breach investigation synthesizing disk, memory, network, and SIEM logs.",
     duration: "Week 8",
-    labsCount: "1 Master Operation",
-    desc: "End-to-end multi-vector incident response investigation of a fully compromised enterprise host combining disk, memory, PCAP, and event logs.",
-    curriculum: [
-      "Multi-Vector Master Timeline Correlation",
-      "MITRE ATT&CK Kill-Chain Mapping (Initial Access to Exfiltration)",
-      "Threat Indicator of Compromise (IOC) Enrichment",
-      "Executive Incident Response Dossier & Remediation Report"
-    ]
+    labsCount: "5 Labs (Locked)"
   }
 ];
-
-const STORAGE_KEY = "dfir_learn_progress_v1";
 
 export default function LearnPage() {
   const [activeChallenge, setActiveChallenge] = useState(null);
   const [selectedPhase, setSelectedPhase] = useState("all");
-  const [progress, setProgress] = useState({ solved: {} });
+  const [selectedLockedPhase, setSelectedLockedPhase] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [previewFile, setPreviewFile] = useState(null);
+  const [copiedFile, setCopiedFile] = useState(null);
+  const [activeViewMode, setActiveViewMode] = useState("split"); // 'split' | 'writeup' | 'lab'
+  const [mobileActiveTab, setMobileActiveTab] = useState("lab"); // 'writeup' | 'lab'
+
+  // Progress state
+  const [progress, setProgress] = useState({
+    solved: {},
+    points: 0
+  });
+
+  // Question submission state
   const [inputValues, setInputValues] = useState({});
   const [feedback, setFeedback] = useState({});
   const [visibleHints, setVisibleHints] = useState({});
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [selectedLockedPhase, setSelectedLockedPhase] = useState(null);
 
-  // Load progress from localStorage on mount
+  // Initialize and sync localStorage
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem("dfir_learn_progress_v1");
       if (saved) {
         setProgress(JSON.parse(saved));
       }
     } catch (e) {
-      console.error("Failed to load progress from localStorage", e);
+      console.error("Failed to read progress from localStorage", e);
     }
   }, []);
 
-  // Save progress helper
-  const saveProgressState = (newSolved) => {
-    const updated = { solved: newSolved };
+  const saveProgress = (newSolved) => {
+    let earned = 0;
+    CHALLENGES.forEach((c) => {
+      c.questions.forEach((q) => {
+        if (newSolved[q.id]) {
+          earned += q.points;
+        }
+      });
+    });
+
+    const updated = { solved: newSolved, points: earned };
     setProgress(updated);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setItem("dfir_learn_progress_v1", JSON.stringify(updated));
     } catch (e) {
       console.error("Failed to save progress to localStorage", e);
     }
   };
 
-  // Reset Progress
   const handleResetProgress = () => {
-    if (confirm("Reset all solved questions and points? This will clear your progress in localStorage.")) {
-      localStorage.removeItem(STORAGE_KEY);
-      setProgress({ solved: {} });
-      setInputValues({});
-      setFeedback({});
+    if (typeof window !== "undefined") {
+      const confirmed = window.confirm("Reset all solved questions and points? This cannot be undone.");
+      if (confirmed) {
+        const reset = { solved: {}, points: 0 };
+        setProgress(reset);
+        try {
+          localStorage.removeItem("dfir_learn_progress_v1");
+        } catch {}
+        setInputValues({});
+        setFeedback({});
+      }
     }
   };
 
-  // Submit Answer
   const handleAnswerSubmit = (qId) => {
-    const rawVal = (inputValues[qId] || "").trim().toLowerCase();
-    if (!rawVal) {
+    const rawVal = inputValues[qId] || "";
+    const normalized = rawVal.trim().toLowerCase();
+
+    if (!normalized) {
       setFeedback((prev) => ({
         ...prev,
-        [qId]: { type: "error", msg: "Please enter an answer before submitting." }
+        [qId]: { type: "error", msg: "Please enter a value before submitting." }
       }));
       return;
     }
 
-    // Locate question
-    let targetQ = null;
-    for (const ch of CHALLENGES) {
-      for (const q of ch.questions) {
-        if (q.id === qId) {
-          targetQ = q;
-          break;
-        }
-      }
-      if (targetQ) break;
-    }
+    const computed = sha256(normalized);
+    const targetQ = activeChallenge?.questions.find((q) => q.id === qId);
 
     if (!targetQ) return;
 
-    const computed = sha256(rawVal);
-    const match = targetQ.answerHash.includes(computed);
+    const isMatch = Array.isArray(targetQ.answerHash)
+      ? targetQ.answerHash.includes(computed)
+      : targetQ.answerHash === computed;
 
-    if (match) {
+    if (isMatch) {
       const newSolved = { ...progress.solved, [qId]: true };
-      saveProgressState(newSolved);
+      saveProgress(newSolved);
       setFeedback((prev) => ({
         ...prev,
-        [qId]: { type: "success", msg: `CORRECT! +${targetQ.points} PTS awarded.` }
+        [qId]: { type: "success", msg: "CORRECT FLAG! Points awarded." }
       }));
     } else {
       setFeedback((prev) => ({
         ...prev,
-        [qId]: { type: "error", msg: "INCORRECT. Check spelling, command formatting, or hash string." }
+        [qId]: { type: "error", msg: "INCORRECT ANSWER. Re-examine the walkthrough steps or consult the hint." }
       }));
-      setTimeout(() => {
-        setFeedback((prev) => {
-          const c = { ...prev };
-          delete c[qId];
-          return c;
-        });
-      }, 3500);
     }
   };
 
-  // Calculate statistics
-  let totalQuestions = 0;
-  let solvedQuestions = 0;
-  let totalPoints = 0;
-  let earnedPoints = 0;
+  const handleCopyRaw = async (fileObj) => {
+    if (!fileObj?.preview) return;
+    try {
+      await navigator.clipboard.writeText(fileObj.preview);
+      setCopiedFile(fileObj.name);
+      setTimeout(() => setCopiedFile(null), 2000);
+    } catch (e) {
+      console.error("Failed to copy", e);
+    }
+  };
 
-  CHALLENGES.forEach((ch) => {
-    ch.questions.forEach((q) => {
-      totalQuestions++;
-      totalPoints += q.points;
-      if (progress.solved && progress.solved[q.id]) {
-        solvedQuestions++;
-        earnedPoints += q.points;
-      }
-    });
-  });
-
-  const progressPercent = totalQuestions > 0 ? Math.round((solvedQuestions / totalQuestions) * 100) : 0;
+  const totalPoints = CHALLENGES.reduce((acc, c) => acc + c.points, 0);
+  const earnedPoints = progress.points || 0;
+  const totalQuestions = CHALLENGES.reduce((acc, c) => acc + c.questions.length, 0);
+  const solvedQuestions = Object.keys(progress.solved || {}).length;
+  const progressPercent = totalPoints > 0 ? Math.min(100, Math.round((earnedPoints / totalPoints) * 100)) : 0;
 
   return (
-    <div className="min-h-screen relative z-10 text-zinc-200 selection:bg-emerald-500/30 selection:text-emerald-200">
+    <div className="min-h-screen bg-[#070709] text-zinc-200 font-sans selection:bg-emerald-500/30 selection:text-white">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-24 space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-8">
         
-        {/* Top Control Bar & Stats */}
-        <header className="bg-[#0e0e13]/90 border border-zinc-800/80 rounded-2xl p-5 md:p-6 backdrop-blur-xl shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        {/* ========================================================================= */}
+        {/* TOP STATUS BAR & BRAND HEADER                                             */}
+        {/* ========================================================================= */}
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-zinc-800/80">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="font-mono text-[11px] text-emerald-400 font-bold uppercase tracking-wider bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded">
-                DFIR TRAINING GROUND // CYBERDEFENDERS EDITION
-              </span>
-              <span className="text-zinc-600">•</span>
-              <span className="font-mono text-xs text-zinc-400">Phase 1: Foundations</span>
+            <div className="flex items-center gap-2 font-mono text-xs text-emerald-400 mb-1">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="font-bold uppercase tracking-widest">DFIR TRAINING GROUND // CYBERDEFENDERS STYLE</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white font-[family-name:var(--font-share-tech)] tracking-wide">
-              Operational Forensics Lab
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)] tracking-wide">
+              {activeChallenge ? activeChallenge.title : "Learn & Practice"}
             </h1>
-            <p className="text-zinc-400 text-xs sm:text-sm font-sans mt-0.5 max-w-xl">
-              Hands-on, challenge-based digital forensics training. Solve investigative prompts, verify hashes against actual evidence, and earn points as you level up your incident response capabilities.
+            <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl font-sans">
+              {activeChallenge 
+                ? `${activeChallenge.phaseName} • ${activeChallenge.category} • ${activeChallenge.points} PTS`
+                : "Hands-on browser-based digital forensics lab with step-by-step field manual writeups, downloadable real evidence, and cryptographic flag validation."
+              }
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 bg-black/60 border border-zinc-800 px-4 py-3 rounded-xl shrink-0">
+          {/* Gamification Tracker Widget */}
+          <div className="flex flex-wrap items-center gap-4 bg-black/60 border border-zinc-800 px-4 py-3 rounded-xl shrink-0 shadow-lg">
             <div className="flex flex-col">
               <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Progress</span>
               <div className="w-28 h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800 mt-1">
@@ -534,7 +915,7 @@ export default function LearnPage() {
         </header>
 
         {/* ========================================================================= */}
-        {/* VIEW 1: HUB / DASHBOARD                                                  */}
+        {/* VIEW 1: HUB / CHALLENGE SELECTION                                        */}
         {/* ========================================================================= */}
         {!activeChallenge && (
           <div className="space-y-8 animate-fadeIn">
@@ -558,7 +939,7 @@ export default function LearnPage() {
                     : "bg-[#0e0e13]/80 border-zinc-800 text-zinc-400 hover:text-white"
                 }`}
               >
-                Phase 1: Foundations
+                Phase 1: Foundations (Active)
               </button>
               {LOCKED_PHASES.map((lp) => (
                 <button
@@ -583,7 +964,7 @@ export default function LearnPage() {
                   <h2 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wider flex items-center gap-2">
                     <span className="text-emerald-400 font-mono">//</span> Phase 1: Foundations (Active Operational Range)
                   </h2>
-                  <span className="text-xs font-mono text-zinc-400">Evidence Handling • Hashing • Imaging • Recon</span>
+                  <span className="text-xs font-mono text-zinc-400">Live Writeups • Downloadable Evidence • CTF Flags</span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -594,7 +975,11 @@ export default function LearnPage() {
                     return (
                       <div
                         key={ch.id}
-                        onClick={() => setActiveChallenge(ch)}
+                        onClick={() => {
+                          setActiveChallenge(ch);
+                          setActiveViewMode("split");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
                         className={`p-6 rounded-2xl bg-[#0e0e13]/90 border transition-all cursor-pointer flex flex-col justify-between group ${
                           isAllSolved
                             ? "border-emerald-500/50 hover:border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
@@ -629,6 +1014,9 @@ export default function LearnPage() {
                             <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
                               {ch.questions.length} Questions
                             </span>
+                            <span className="font-mono text-[10px] text-emerald-400/90 bg-emerald-950/40 border border-emerald-800/40 px-2 py-0.5 rounded">
+                              Evidence Included
+                            </span>
                           </div>
                         </div>
 
@@ -637,7 +1025,7 @@ export default function LearnPage() {
                             {isAllSolved ? "SOLVED (100%)" : `${chSolvedCount} / ${ch.questions.length} Solved`}
                           </span>
                           <span className="text-emerald-400 group-hover:translate-x-1 transition-transform">
-                            {isAllSolved ? "Review Lab →" : "Start Lab →"}
+                            Open Lab &amp; Writeup →
                           </span>
                         </div>
                       </div>
@@ -704,223 +1092,520 @@ export default function LearnPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* VIEW 2: CHALLENGE WORKSPACE                                               */}
+        {/* VIEW 2: DUAL-PANE CHALLENGE WORKSPACE                                    */}
         {/* ========================================================================= */}
         {activeChallenge && (
-          <div className="space-y-8 animate-fadeIn">
-            {/* Back Button */}
-            <button
-              onClick={() => setActiveChallenge(null)}
-              className="px-4 py-2 bg-zinc-900 text-zinc-300 border border-zinc-700 hover:border-emerald-500/50 hover:text-white rounded-xl transition-all font-mono text-xs flex items-center gap-2"
-            >
-              <span>←</span>
-              <span>Return to Operations Hub</span>
-            </button>
+          <div className="space-y-6 animate-fadeIn">
+            
+            {/* Top Operational Bar: Back + View Modes */}
+            <div className="flex flex-wrap items-center justify-between gap-4 p-3 rounded-2xl bg-[#0e0e13]/90 border border-zinc-800/80">
+              <button
+                onClick={() => setActiveChallenge(null)}
+                className="px-4 py-2 bg-zinc-900 text-zinc-300 border border-zinc-700 hover:border-emerald-500/50 hover:text-white rounded-xl transition-all font-mono text-xs flex items-center gap-2"
+              >
+                <span>←</span>
+                <span>Return to All Challenges</span>
+              </button>
 
-            {/* Challenge Header Box */}
-            <div className="bg-[#0e0e13]/90 border border-zinc-800/80 rounded-2xl p-6 md:p-8 backdrop-blur-xl shadow-xl space-y-4">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-zinc-800/80 pb-4">
-                <div>
-                  <span className="font-mono text-xs text-emerald-400 font-bold uppercase tracking-wider block">
-                    {activeChallenge.phaseName} // {activeChallenge.category}
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white font-[family-name:var(--font-share-tech)] mt-1">
-                    {activeChallenge.title}
-                  </h2>
-                </div>
-                <div className="flex items-center gap-2 font-mono text-xs">
-                  <span className="px-3 py-1 bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 rounded-lg font-bold">
-                    {activeChallenge.points} PTS
-                  </span>
-                  <span className="px-3 py-1 bg-zinc-900 text-zinc-400 border border-zinc-800 rounded-lg">
-                    {activeChallenge.difficulty}
-                  </span>
-                  <span className="px-3 py-1 bg-zinc-900 text-zinc-400 border border-zinc-800 rounded-lg">
-                    {activeChallenge.time}
-                  </span>
-                </div>
+              {/* Desktop View Switcher */}
+              <div className="hidden lg:flex items-center gap-1.5 bg-black/60 p-1 rounded-xl border border-zinc-800 font-mono text-xs">
+                <button
+                  onClick={() => setActiveViewMode("split")}
+                  className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                    activeViewMode === "split"
+                      ? "bg-emerald-500 text-black font-bold shadow-[0_0_10px_rgba(16,185,129,0.3)]"
+                      : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  <span>⊞ Split View (Writeup + Lab)</span>
+                </button>
+                <button
+                  onClick={() => setActiveViewMode("writeup")}
+                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                    activeViewMode === "writeup"
+                      ? "bg-emerald-500 text-black font-bold shadow-[0_0_10px_rgba(16,185,129,0.3)]"
+                      : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  <span>📖 Full Walkthrough</span>
+                </button>
+                <button
+                  onClick={() => setActiveViewMode("lab")}
+                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                    activeViewMode === "lab"
+                      ? "bg-emerald-500 text-black font-bold shadow-[0_0_10px_rgba(16,185,129,0.3)]"
+                      : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  <span>⚡ Evidence &amp; Questions</span>
+                </button>
               </div>
 
-              {/* Scenario */}
-              <div className="space-y-2">
-                <h3 className="font-mono text-xs text-emerald-400 uppercase tracking-wider font-bold">
-                  Incident Scenario &amp; Briefing
-                </h3>
-                <p className="text-sm text-zinc-300 font-sans leading-relaxed">
-                  {activeChallenge.scenario}
-                </p>
+              {/* Mobile Tab Switcher */}
+              <div className="flex lg:hidden w-full sm:w-auto items-center gap-1 bg-black/60 p-1 rounded-xl border border-zinc-800 font-mono text-xs">
+                <button
+                  onClick={() => setMobileActiveTab("writeup")}
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-center ${
+                    mobileActiveTab === "writeup"
+                      ? "bg-emerald-500 text-black font-bold"
+                      : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  Walkthrough Writeup
+                </button>
+                <button
+                  onClick={() => setMobileActiveTab("lab")}
+                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-center ${
+                    mobileActiveTab === "lab"
+                      ? "bg-emerald-500 text-black font-bold"
+                      : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  Evidence &amp; Flags
+                </button>
               </div>
+            </div>
 
-              {/* Evidence & Tooling */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                <div className="p-4 rounded-xl bg-black/60 border border-zinc-800 space-y-2">
-                  <h4 className="font-mono text-xs text-zinc-300 uppercase font-bold">Evidence Files</h4>
-                  <ul className="text-xs text-zinc-400 space-y-1 font-mono">
-                    {activeChallenge.evidenceFiles.map((f, idx) => (
-                      <li key={idx} className="flex flex-col">
-                        <strong className="text-emerald-400">{f.name}</strong>
-                        <span className="text-[11px] text-zinc-500">{f.desc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            {/* Main Dual-Column Grid */}
+            <div className={`grid grid-cols-1 ${
+              activeViewMode === "split" 
+                ? "lg:grid-cols-12 gap-8 items-start" 
+                : "grid-cols-1"
+            }`}>
 
-                <div className="p-4 rounded-xl bg-black/60 border border-zinc-800 space-y-2">
-                  <h4 className="font-mono text-xs text-zinc-300 uppercase font-bold">Required Tools</h4>
-                  <div className="flex flex-wrap gap-1.5 font-mono text-xs">
-                    {activeChallenge.tools.map((t, idx) => (
-                      <span key={idx} className="px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800">
-                        {t}
-                      </span>
+              {/* ================================================================= */}
+              {/* LEFT COLUMN: FIELD MANUAL / WALKTHROUGH WRITEUP ("OUR WAY")       */}
+              {/* ================================================================= */}
+              {(activeViewMode === "writeup" || activeViewMode === "split" || (mobileActiveTab === "writeup" && "lg:block")) && (
+                <div className={`${
+                  activeViewMode === "split" ? "lg:col-span-7" : "w-full max-w-4xl mx-auto"
+                } ${mobileActiveTab === "writeup" ? "block" : "hidden lg:block"} space-y-6`}>
+                  
+                  {/* Walkthrough Header Card */}
+                  <div className="bg-[#0e0e13]/90 border border-zinc-800/80 rounded-2xl p-6 backdrop-blur-xl shadow-xl space-y-3">
+                    <div className="flex items-center gap-2 font-mono text-xs text-emerald-400">
+                      <span className="font-bold">// OFFICIAL FIELD MANUAL &amp; WALKTHROUGH</span>
+                    </div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      Investigation Walkthrough: {activeChallenge.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-sans">
+                      Step-by-step forensic procedure, live terminal captures, photo evidence, and methodology breakdown written in our signature lab style.
+                    </p>
+                  </div>
+
+                  {/* Step-by-Step Cards */}
+                  <div className="space-y-6">
+                    {activeChallenge.walkthroughSteps?.map((step, idx) => (
+                      <article
+                        key={idx}
+                        className="bg-[#0e0e13]/90 border border-zinc-800/80 rounded-2xl p-6 backdrop-blur-xl shadow-lg space-y-4 hover:border-zinc-700 transition-colors"
+                      >
+                        {/* Step Header */}
+                        <div className="flex flex-wrap justify-between items-center gap-2 border-b border-zinc-800/60 pb-3">
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold flex items-center justify-center">
+                              {step.stepNum}
+                            </span>
+                            <h3 className="text-base sm:text-lg font-bold text-white font-sans">
+                              {step.title}
+                            </h3>
+                          </div>
+                          <span className="font-mono text-[10px] text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded uppercase font-bold">
+                            {step.tag}
+                          </span>
+                        </div>
+
+                        {/* Summary */}
+                        {step.summary && (
+                          <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans">
+                            {step.summary}
+                          </p>
+                        )}
+
+                        {/* Terminal Commands & Live Outputs */}
+                        {step.commands?.map((cItem, cIdx) => (
+                          <div key={cIdx} className="space-y-2">
+                            <div className="rounded-xl overflow-hidden border border-zinc-800 bg-black/90 font-mono text-xs">
+                              <div className="flex justify-between items-center px-3.5 py-1.5 bg-zinc-900/90 border-b border-zinc-800 text-[10px] text-zinc-400">
+                                <span>TERMINAL COMMAND</span>
+                                <span className="text-emerald-400">PS5 / CMD</span>
+                              </div>
+                              <div className="p-3.5 text-emerald-400 overflow-x-auto select-all">
+                                <code>{cItem.cmd}</code>
+                              </div>
+                            </div>
+
+                            {cItem.output && (
+                              <div className="rounded-xl overflow-hidden border border-zinc-800/80 bg-[#090a0f] font-mono text-[11px]">
+                                <div className="px-3.5 py-1.5 bg-black/70 border-b border-zinc-800/60 text-[10px] text-zinc-500">
+                                  LIVE TERMINAL TELEMETRY OUTPUT
+                                </div>
+                                <pre className="p-3.5 text-zinc-300 whitespace-pre overflow-x-auto leading-relaxed">
+                                  {cItem.output}
+                                </pre>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+
+                        {/* Step Notes / Forensic Analysis */}
+                        {step.notes && step.notes.length > 0 && (
+                          <div className="p-4 rounded-xl bg-black/40 border border-zinc-800/70 space-y-1.5">
+                            <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-bold block">
+                              Forensic Analysis &amp; Findings:
+                            </span>
+                            <ul className="text-xs text-zinc-300 space-y-1 font-sans leading-relaxed list-disc list-inside">
+                              {step.notes.map((n, nIdx) => (
+                                <li key={nIdx} className="text-zinc-300">
+                                  {n}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {/* Embedded Step Photo Evidence with Lightbox */}
+                        {step.image && (
+                          <div className="space-y-1.5 pt-2">
+                            <div
+                              onClick={() => setSelectedImage({
+                                id: step.stepNum,
+                                file: step.image.file,
+                                title: step.image.title,
+                                desc: step.image.caption
+                              })}
+                              className="group relative rounded-xl overflow-hidden border border-zinc-800 bg-black/90 cursor-pointer hover:border-emerald-500/50 transition-all shadow-md"
+                            >
+                              <div className="h-48 sm:h-64 w-full flex items-center justify-center bg-zinc-950 overflow-hidden">
+                                <img
+                                  src={`/images/learn/${step.image.file}`}
+                                  alt={step.image.title}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                />
+                              </div>
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex items-end p-3">
+                                <div className="flex justify-between items-center w-full">
+                                  <div>
+                                    <span className="text-xs font-mono font-bold text-white block">
+                                      {step.image.title}
+                                    </span>
+                                    <span className="text-[11px] text-zinc-400 font-sans">
+                                      {step.image.caption}
+                                    </span>
+                                  </div>
+                                  <span className="text-[11px] font-mono text-emerald-400 bg-black/80 px-2 py-1 rounded border border-emerald-500/30 shrink-0 ml-2">
+                                    Click to Enlarge ↗
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </article>
                     ))}
                   </div>
                 </div>
-              </div>
+              )}
 
-              {/* Commands Cheat Sheet */}
-              {activeChallenge.commands && activeChallenge.commands.length > 0 && (
-                <div className="p-4 rounded-xl bg-black/70 border border-zinc-800/80 font-mono text-xs space-y-2">
-                  <span className="text-[11px] text-zinc-500 uppercase tracking-wider block font-bold">Commands Cheat Sheet</span>
-                  <pre className="text-cyan-300 whitespace-pre-wrap leading-relaxed overflow-x-auto">
-                    {activeChallenge.commands[0]}
-                  </pre>
+              {/* ================================================================= */}
+              {/* RIGHT COLUMN: EVIDENCE DOWNLOADS + SCENARIO + CTF QUESTIONS       */}
+              {/* ================================================================= */}
+              {(activeViewMode === "lab" || activeViewMode === "split" || (mobileActiveTab === "lab" && "lg:block")) && (
+                <div className={`${
+                  activeViewMode === "split" ? "lg:col-span-5" : "w-full max-w-4xl mx-auto"
+                } ${mobileActiveTab === "lab" ? "block" : "hidden lg:block"} space-y-6`}>
+                  
+                  {/* EVIDENCE FILES DOWNLOAD VAULT CARD */}
+                  <div className="bg-[#0e0e13]/90 border border-emerald-500/40 rounded-2xl p-6 backdrop-blur-xl shadow-[0_0_20px_rgba(16,185,129,0.08)] space-y-4">
+                    <div className="flex justify-between items-center border-b border-zinc-800/80 pb-3">
+                      <div>
+                        <span className="font-mono text-[10px] text-emerald-400 uppercase tracking-widest font-bold block">
+                          // EVIDENCE VAULT &amp; ARTIFACTS
+                        </span>
+                        <h3 className="text-base font-bold text-white font-[family-name:var(--font-share-tech)]">
+                          Seized Evidence Files
+                        </h3>
+                      </div>
+                      
+                      {activeChallenge.evidencePackage?.zipPath && (
+                        <a
+                          href={activeChallenge.evidencePackage.zipPath}
+                          download
+                          className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono text-xs font-bold transition-all shadow-[0_0_12px_rgba(16,185,129,0.3)] flex items-center gap-1.5"
+                        >
+                          <span>↓</span>
+                          <span>Download All (.zip)</span>
+                        </a>
+                      )}
+                    </div>
+
+                    <p className="text-xs text-zinc-400 font-sans leading-relaxed">
+                      Download the genuine challenge files to compute hashes or perform triage on your own terminal:
+                    </p>
+
+                    {/* Evidence Files List */}
+                    <div className="space-y-2">
+                      {activeChallenge.evidencePackage?.files?.map((f, fIdx) => (
+                        <div
+                          key={fIdx}
+                          className="p-3 rounded-xl bg-black/60 border border-zinc-800/80 hover:border-zinc-700 transition-all flex flex-col gap-2"
+                        >
+                          <div className="flex justify-between items-start gap-2">
+                            <div className="min-w-0">
+                              <span className="font-mono text-xs font-bold text-emerald-400 block truncate">
+                                {f.name}
+                              </span>
+                              <span className="text-[11px] text-zinc-500 block truncate">
+                                {f.desc}
+                              </span>
+                            </div>
+                            <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 rounded shrink-0">
+                              {f.size}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-2 pt-1 border-t border-zinc-900">
+                            {f.path.startsWith("http") ? (
+                              <a
+                                href={f.path}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white font-mono text-[11px] transition-colors border border-zinc-800"
+                              >
+                                Open External URL ↗
+                              </a>
+                            ) : (
+                              <a
+                                href={f.path}
+                                download
+                                className="px-2.5 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono text-[11px] transition-colors flex items-center gap-1"
+                              >
+                                <span>↓</span>
+                                <span>Download File</span>
+                              </a>
+                            )}
+
+                            {f.preview && (
+                              <button
+                                onClick={() => setPreviewFile(f)}
+                                className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 font-mono text-[11px] transition-colors border border-zinc-800"
+                              >
+                                Preview Content
+                              </button>
+                            )}
+
+                            {f.preview && (
+                              <button
+                                onClick={() => handleCopyRaw(f)}
+                                className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-cyan-400 font-mono text-[11px] transition-colors border border-zinc-800 ml-auto"
+                              >
+                                {copiedFile === f.name ? "Copied!" : "Copy"}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* SCENARIO BRIEFING CARD */}
+                  <div className="bg-[#0e0e13]/90 border border-zinc-800/80 rounded-2xl p-6 backdrop-blur-xl shadow-lg space-y-4">
+                    <div className="flex justify-between items-start gap-2 border-b border-zinc-800/80 pb-3">
+                      <div>
+                        <span className="font-mono text-[10px] text-cyan-400 uppercase tracking-widest font-bold block">
+                          // MISSION BRIEFING &amp; CHAIN OF CUSTODY
+                        </span>
+                        <h3 className="text-base font-bold text-white font-[family-name:var(--font-share-tech)]">
+                          Incident Scenario
+                        </h3>
+                      </div>
+                      <span className="font-mono text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg font-bold">
+                        {activeChallenge.points} PTS
+                      </span>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-zinc-300 font-sans leading-relaxed">
+                      {activeChallenge.scenario}
+                    </p>
+
+                    {/* Case Telemetry Pill Grid */}
+                    {activeChallenge.caseDetails && (
+                      <div className="grid grid-cols-2 gap-2 font-mono text-[11px] pt-1">
+                        <div className="p-2.5 rounded-lg bg-black/60 border border-zinc-800/80">
+                          <span className="text-zinc-500 block text-[9px] uppercase">CASE NUMBER</span>
+                          <span className="text-zinc-200 font-bold">{activeChallenge.caseDetails.caseNum}</span>
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-black/60 border border-zinc-800/80">
+                          <span className="text-zinc-500 block text-[9px] uppercase">TARGET ASSET</span>
+                          <span className="text-zinc-200 font-bold truncate block">{activeChallenge.caseDetails.target}</span>
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-black/60 border border-zinc-800/80">
+                          <span className="text-zinc-500 block text-[9px] uppercase">OFFICER / INTAKE</span>
+                          <span className="text-zinc-200 font-bold truncate block">{activeChallenge.caseDetails.officer}</span>
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-black/60 border border-zinc-800/80">
+                          <span className="text-zinc-500 block text-[9px] uppercase">DATE COLLECTED</span>
+                          <span className="text-zinc-200 font-bold">{activeChallenge.caseDetails.date}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* OPERATIONAL QUESTIONS & FLAG SUBMISSION CARDS */}
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-baseline border-b border-zinc-800/60 pb-2">
+                      <h3 className="text-base font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wider flex items-center gap-2">
+                        <span className="text-emerald-400 font-mono">//</span> Operational Flag Questions
+                      </h3>
+                      <span className="text-xs font-mono text-zinc-400">
+                        {activeChallenge.questions.filter((q) => progress.solved && progress.solved[q.id]).length} / {activeChallenge.questions.length} Solved
+                      </span>
+                    </div>
+
+                    <div className="space-y-3">
+                      {activeChallenge.questions.map((q) => {
+                        const isSolved = !!(progress.solved && progress.solved[q.id]);
+                        const qFeedback = feedback[q.id];
+                        const isHintVisible = !!visibleHints[q.id];
+
+                        return (
+                          <div
+                            key={q.id}
+                            className={`p-4 sm:p-5 rounded-2xl border transition-all ${
+                              isSolved
+                                ? "bg-black/50 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.06)]"
+                                : "bg-[#0e0e13]/90 border-zinc-800/80 hover:border-zinc-700"
+                            }`}
+                          >
+                            <div className="flex justify-between items-start gap-2 mb-2">
+                              <span className="font-mono text-xs font-bold text-emerald-400">
+                                QUESTION {q.id}
+                              </span>
+                              <span className="font-mono text-[11px] font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded">
+                                +{q.points} PTS
+                              </span>
+                            </div>
+
+                            <p className="text-xs sm:text-sm font-sans text-white mb-3 leading-relaxed">
+                              {q.text}
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                              <input
+                                type="text"
+                                value={isSolved ? "[FLAG VERIFIED]" : inputValues[q.id] || ""}
+                                disabled={isSolved}
+                                onChange={(e) => setInputValues({ ...inputValues, [q.id]: e.target.value })}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" && !isSolved) {
+                                    handleAnswerSubmit(q.id);
+                                  }
+                                }}
+                                placeholder={isSolved ? "SOLVED" : "Enter flag / answer..."}
+                                className="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-black/70 border border-zinc-800 focus:border-emerald-500/70 text-white font-mono text-xs outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                              />
+
+                              <button
+                                onClick={() => handleAnswerSubmit(q.id)}
+                                disabled={isSolved}
+                                className={`px-4 py-2 rounded-xl font-mono text-xs font-bold transition-all ${
+                                  isSolved
+                                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-not-allowed"
+                                    : "bg-emerald-500 text-black hover:bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.25)]"
+                                }`}
+                              >
+                                {isSolved ? "SOLVED" : "SUBMIT"}
+                              </button>
+
+                              <button
+                                onClick={() => setVisibleHints({ ...visibleHints, [q.id]: !isHintVisible })}
+                                className="px-2.5 py-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-amber-300 border border-zinc-800 hover:border-amber-500/40 font-mono text-xs transition-all"
+                                title="Show Hint"
+                              >
+                                ?
+                              </button>
+                            </div>
+
+                            {/* Hint Dropdown */}
+                            {isHintVisible && (
+                              <div className="mt-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 font-mono text-xs text-amber-300 animate-fadeIn">
+                                <strong>HINT:</strong> {q.hint}
+                              </div>
+                            )}
+
+                            {/* Feedback Result */}
+                            {qFeedback && (
+                              <div
+                                className={`mt-2.5 font-mono text-xs font-bold animate-fadeIn ${
+                                  qFeedback.type === "success" ? "text-emerald-400" : "text-red-400"
+                                }`}
+                              >
+                                {qFeedback.msg}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                 </div>
               )}
+
             </div>
-
-            {/* Visual Evidence Gallery */}
-            {activeChallenge.images && activeChallenge.images.length > 0 && (
-              <section className="space-y-4">
-                <div className="flex justify-between items-baseline border-b border-zinc-800/60 pb-2">
-                  <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wider flex items-center gap-2">
-                    <span className="text-emerald-400 font-mono">//</span> Visual Intelligence Library (Click to Inspect)
-                  </h3>
-                  <span className="text-xs font-mono text-zinc-400">{activeChallenge.images.length} Captures</span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-                  {activeChallenge.images.map((im) => (
-                    <div
-                      key={im.id}
-                      onClick={() => setSelectedImage(im)}
-                      className="group p-2 rounded-xl bg-[#0e0e13]/90 border border-zinc-800 hover:border-emerald-500/50 cursor-pointer transition-all space-y-1.5"
-                    >
-                      <div className="w-full h-24 rounded-lg overflow-hidden bg-black/80 flex items-center justify-center border border-zinc-800/80">
-                        <img 
-                          src={`/images/learn/${im.file}`}
-                          alt={im.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                        />
-                      </div>
-                      <div className="font-mono text-[10px] text-zinc-400 group-hover:text-white truncate">
-                        {im.id}: {im.title}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Operational Questions & Flag Submission */}
-            <section className="space-y-4">
-              <div className="flex justify-between items-baseline border-b border-zinc-800/60 pb-2">
-                <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wider flex items-center gap-2">
-                  <span className="text-emerald-400 font-mono">//</span> Operational Questions &amp; Flag Submission
-                </h3>
-                <span className="text-xs font-mono text-zinc-400">Validated against cryptographic hashes</span>
-              </div>
-
-              <div className="space-y-4">
-                {activeChallenge.questions.map((q) => {
-                  const isSolved = !!(progress.solved && progress.solved[q.id]);
-                  const qFeedback = feedback[q.id];
-                  const isHintVisible = !!visibleHints[q.id];
-
-                  return (
-                    <div
-                      key={q.id}
-                      className={`p-5 rounded-2xl border transition-all ${
-                        isSolved
-                          ? "bg-black/40 border-emerald-500/40"
-                          : "bg-[#0e0e13]/90 border-zinc-800/80"
-                      }`}
-                    >
-                      <div className="flex justify-between items-start gap-2 mb-2">
-                        <span className="font-mono text-xs font-bold text-emerald-400">
-                          QUESTION {q.id}
-                        </span>
-                        <span className="font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded">
-                          +{q.points} PTS
-                        </span>
-                      </div>
-
-                      <p className="text-sm font-sans text-white mb-4">
-                        {q.text}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <input
-                          type="text"
-                          value={isSolved ? "[VERIFIED FLAG]" : inputValues[q.id] || ""}
-                          disabled={isSolved}
-                          onChange={(e) => setInputValues({ ...inputValues, [q.id]: e.target.value })}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" && !isSolved) {
-                              handleAnswerSubmit(q.id);
-                            }
-                          }}
-                          placeholder={isSolved ? "SOLVED" : "Enter answer / flag..."}
-                          className="flex-1 min-w-[240px] px-4 py-2.5 rounded-xl bg-black/60 border border-zinc-800 focus:border-emerald-500/60 text-white font-mono text-xs outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                        />
-
-                        <button
-                          onClick={() => handleAnswerSubmit(q.id)}
-                          disabled={isSolved}
-                          className={`px-5 py-2.5 rounded-xl font-mono text-xs font-bold transition-all ${
-                            isSolved
-                              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-not-allowed"
-                              : "bg-emerald-500 text-black hover:bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]"
-                          }`}
-                        >
-                          {isSolved ? "COMPLETED" : "SUBMIT"}
-                        </button>
-
-                        <button
-                          onClick={() => setVisibleHints({ ...visibleHints, [q.id]: !isHintVisible })}
-                          className="px-3 py-2.5 rounded-xl bg-zinc-900 text-zinc-400 hover:text-amber-300 border border-zinc-800 hover:border-amber-500/40 font-mono text-xs transition-all"
-                        >
-                          HINT
-                        </button>
-                      </div>
-
-                      {/* Hint Accordion */}
-                      {isHintVisible && (
-                        <div className="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 font-mono text-xs text-amber-300 animate-fadeIn">
-                          <strong>HINT:</strong> {q.hint}
-                        </div>
-                      )}
-
-                      {/* Feedback Banner */}
-                      {qFeedback && (
-                        <div
-                          className={`mt-3 font-mono text-xs font-bold animate-fadeIn ${
-                            qFeedback.type === "success" ? "text-emerald-400" : "text-red-400"
-                          }`}
-                        >
-                          {qFeedback.msg}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
           </div>
         )}
 
       </main>
 
-      {/* Image Modal Lightbox */}
+      {/* ========================================================================= */}
+      {/* MODAL 1: EVIDENCE RAW FILE PREVIEW DRAWER                                 */}
+      {/* ========================================================================= */}
+      {previewFile && (
+        <div
+          onClick={() => setPreviewFile(null)}
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#11141d] border border-zinc-700 rounded-2xl max-w-2xl w-full p-5 space-y-3 shadow-2xl relative"
+          >
+            <div className="flex justify-between items-start border-b border-zinc-800 pb-3">
+              <div>
+                <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">
+                  EVIDENCE RAW VIEWER // {previewFile.name}
+                </span>
+                <span className="text-xs text-zinc-400 font-sans">
+                  {previewFile.desc} ({previewFile.size})
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => handleCopyRaw(previewFile)}
+                  className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-mono text-xs border border-zinc-800"
+                >
+                  {copiedFile === previewFile.name ? "Copied!" : "Copy Raw"}
+                </button>
+                <button
+                  onClick={() => setPreviewFile(null)}
+                  className="text-zinc-400 hover:text-white font-mono text-base px-2 py-0.5 rounded-lg border border-zinc-800 hover:border-zinc-600"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-xl overflow-hidden border border-zinc-800 max-h-[60vh] bg-black/80 font-mono text-xs p-4 text-zinc-200 overflow-y-auto leading-relaxed select-all">
+              <pre className="whitespace-pre-wrap">{previewFile.preview}</pre>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL 2: IMAGE LIGHTBOX PREVIEW                                           */}
+      {/* ========================================================================= */}
       {selectedImage && (
         <div
           onClick={() => setSelectedImage(null)}
@@ -928,62 +1613,65 @@ export default function LearnPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#11141d] border border-zinc-700 rounded-2xl max-w-3xl w-full p-5 space-y-3 shadow-2xl relative"
+            className="bg-[#11141d] border border-zinc-700 rounded-2xl max-w-4xl w-full p-5 space-y-3 shadow-2xl relative"
           >
             <div className="flex justify-between items-start">
               <div>
                 <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">
-                  {selectedImage.id} // FORENSIC EVIDENCE CAPTURE
+                  IMAGE CAPTURE // {selectedImage.id || "TELEMETRY"}
                 </span>
                 <h4 className="text-base font-bold text-white font-sans mt-0.5">
                   {selectedImage.title}
                 </h4>
+                {selectedImage.desc && (
+                  <p className="text-xs text-zinc-400 font-sans mt-0.5">
+                    {selectedImage.desc}
+                  </p>
+                )}
               </div>
               <button
                 onClick={() => setSelectedImage(null)}
-                className="text-zinc-400 hover:text-white font-mono text-lg px-2 py-1 rounded-lg border border-zinc-800 hover:border-zinc-600"
+                className="text-zinc-400 hover:text-white font-mono text-lg px-2.5 py-1 rounded-lg border border-zinc-800 hover:border-zinc-600"
               >
                 ✕
               </button>
             </div>
 
-            <div className="rounded-xl overflow-hidden border border-zinc-800 max-h-[65vh] flex items-center justify-center bg-black/70">
-              <img
+            <div className="rounded-xl overflow-hidden border border-zinc-800 max-h-[70vh] flex items-center justify-center bg-black/80 p-2">
+              <img 
                 src={`/images/learn/${selectedImage.file}`}
                 alt={selectedImage.title}
-                className="w-full h-auto object-contain max-h-[62vh]"
+                className="max-h-[65vh] w-auto object-contain rounded-lg shadow-lg"
               />
             </div>
-
-            <p className="font-mono text-xs text-zinc-400 pt-1">
-              {selectedImage.desc}
-            </p>
           </div>
         </div>
       )}
 
-      {/* Locked Phase Curriculum Modal */}
+      {/* ========================================================================= */}
+      {/* MODAL 3: LOCKED PHASE SYLLABUS INSPECTION                                 */}
+      {/* ========================================================================= */}
       {selectedLockedPhase && (
         <div
           onClick={() => setSelectedLockedPhase(null)}
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#11141d] border border-zinc-700 rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl relative"
+            className="bg-[#11141d] border border-zinc-700 rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl"
           >
             <div className="flex justify-between items-start">
               <div>
-                <span className="font-mono text-[10px] text-zinc-400 font-bold uppercase tracking-wider block">
-                  PHASE {selectedLockedPhase.phase} // {selectedLockedPhase.duration}
+                <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-widest font-bold">
+                  Phase {selectedLockedPhase.phase} // CURRICULUM SYLLABUS
                 </span>
-                <h4 className="text-lg font-bold text-white font-sans mt-0.5">
+                <h4 className="text-lg font-bold text-white font-sans mt-1">
                   {selectedLockedPhase.title}
                 </h4>
               </div>
               <button
                 onClick={() => setSelectedLockedPhase(null)}
-                className="text-zinc-400 hover:text-white font-mono text-lg px-2 py-1 rounded-lg border border-zinc-800 hover:border-zinc-600"
+                className="text-zinc-400 hover:text-white font-mono text-lg px-2 py-0.5 rounded-lg border border-zinc-800"
               >
                 ✕
               </button>
@@ -993,19 +1681,27 @@ export default function LearnPage() {
               {selectedLockedPhase.desc}
             </p>
 
-            <div className="space-y-2">
-              <span className="font-mono text-[11px] text-emerald-400 uppercase tracking-wider font-bold block">
-                Planned Challenges &amp; Syllabus:
+            <div className="p-4 rounded-xl bg-black/60 border border-zinc-800/80 space-y-2">
+              <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider font-bold block">
+                Track Parameters:
               </span>
-              <ul className="list-disc list-inside space-y-1 font-mono text-xs text-zinc-300 pl-1">
-                {selectedLockedPhase.curriculum.map((c, idx) => (
-                  <li key={idx}>{c}</li>
-                ))}
-              </ul>
+              <div className="flex gap-2 font-mono text-xs text-zinc-400">
+                <span className="bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded">
+                  Estimated: {selectedLockedPhase.duration}
+                </span>
+                <span className="bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded">
+                  {selectedLockedPhase.labsCount}
+                </span>
+              </div>
             </div>
 
-            <div className="text-[11px] font-mono text-zinc-500 pt-2 border-t border-zinc-800">
-              Prerequisite: Complete all 3 challenges in Phase 1 (Foundations) to unlock.
+            <div className="pt-2 flex justify-end">
+              <button
+                onClick={() => setSelectedLockedPhase(null)}
+                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl font-mono text-xs transition-colors"
+              >
+                Close Syllabus
+              </button>
             </div>
           </div>
         </div>

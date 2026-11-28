@@ -1,0 +1,28 @@
+INCIDENT CASE FILE — #2026-1148
+====================================
+
+Case: Suspicious activity on finance workstation WKSTN-FIN-04
+Analyst: (to be assigned)
+Date collected: 2026-11-19 09:14
+Collected by: Ofc. J. Reyes, badge #2207
+
+EVIDENCE LOG
+------------
+[1] Seized laptop Dell Latitude 5520, S/N 7HXK41
+    Asset tag: FIN-04-LT
+[2] USB drive 16GB SanDisk, black
+    Serial: 4C531001551119301355
+[3] Printed spreadsheet "Q3-forecast.xlsx" from desk printer
+
+WITNESS STATEMENT
+-----------------
+Office manager reports the machine "was slow and the fan was loud
+all afternoon" on 11/17. User of the workstation (M. Haddad,
+accounting) was on leave that day.
+
+CHAIN OF CUSTODY
+----------------
+09:14  Evidence sealed in tamper-evident bag #TE-33891 — Reyes
+09:41  Transported to evidence locker B, shelf 4 — Reyes
+10:02  Signed over to digital forensics lab — Reyes / Lab intake
+END OF FILE

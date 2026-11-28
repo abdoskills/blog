@@ -1,0 +1,21 @@
+# WORKSHEET — Challenge 01 (fill this in)
+
+## Hashes
+Original MD5:    ________________________________________
+Submitted MD5:   ________________________________________
+Match?           ______
+
+Original SHA256:    ________________________________________
+Submitted SHA256:   ________________________________________
+Known-good SHA256:  ________________________________________
+Match?              ______
+
+## Conclusion
+- Submitted copy is:  [ ] authentic   [ ] tampered
+- If tampered, what changed (be specific):
+  ________________________________________________________________
+
+## Think about it (answers in the key)
+1. Could two different files ever have the same MD5 by accident? What about on purpose?
+2. Why does a one-character change produce a totally different hash?
+3. Which would you present in court, MD5 or SHA256? Why?

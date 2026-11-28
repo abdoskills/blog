@@ -1,0 +1,34 @@
+# WORKSHEET — Challenge 03 (your first recon report)
+
+## System overview
+- Filesystem type:        __________
+- OS version:             __________
+- Computer name (if found): __________
+- Timezone/timestamp notes: __________
+
+## Users
+List all user profiles found:
+1. __________
+2. __________
+3. __________
+
+## Activity
+- 5 most recently modified files:
+  1. ______________________________ (timestamp: __________)
+  2. ______________________________ (timestamp: __________)
+  3. ______________________________ (timestamp: __________)
+  4. ______________________________ (timestamp: __________)
+  5. ______________________________ (timestamp: __________)
+
+## Suspicious spots checklist
+- [ ] Startup folder contents (anything unusual? list)
+- [ ] Prefetch exists? Count of files: ______
+- [ ] Registry hives present: SAM / SECURITY / SOFTWARE / SYSTEM?
+- [ ] Weird recent files in System32: ______
+- [ ] $MFT / $LogFile visible: ______
+
+## Your recon summary (3-5 sentences)
+What kind of machine is this, who used it, and did anything stand out?
+________________________________________________________________
+________________________________________________________________
+________________________________________________________________
