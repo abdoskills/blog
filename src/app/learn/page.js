@@ -94,7 +94,7 @@ const CHALLENGES = [
   {
     id: 1,
     phase: 1,
-    phaseName: "Phase 1: Foundations",
+    phaseName: "Fundamentals",
     title: "The Tampered Case File",
     category: "Hashing & Evidence Integrity",
     difficulty: "Beginner",
@@ -410,7 +410,7 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
   {
     id: 2,
     phase: 1,
-    phaseName: "Phase 1: Foundations",
+    phaseName: "Fundamentals",
     title: "First Image",
     category: "Forensic Imaging & Verification",
     difficulty: "Beginner",
@@ -560,7 +560,7 @@ Match? [ ] YES   [ ] NO`
   {
     id: 3,
     phase: 1,
-    phaseName: "Phase 1: Foundations",
+    phaseName: "Fundamentals",
     title: "Recon the Drive",
     category: "Filesystem Reconnaissance",
     difficulty: "Beginner",
@@ -975,7 +975,7 @@ export default function LearnPage() {
                     : "bg-[#0e0e13]/80 border-zinc-800 text-zinc-400 hover:text-white"
                 }`}
               >
-                Phase 1: Foundations (Active)
+                Fundamentals (Active)
               </button>
               {LOCKED_PHASES.map((lp) => (
                 <button
@@ -998,7 +998,7 @@ export default function LearnPage() {
               <section className="space-y-4">
                 <div className="flex justify-between items-baseline border-b border-zinc-800/60 pb-2">
                   <h2 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wider flex items-center gap-2">
-                    <span className="text-emerald-400 font-mono">//</span> Phase 1: Foundations (Active Operational Range)
+                    <span className="text-emerald-400 font-mono">//</span> Fundamentals (Active Operational Range)
                   </h2>
                   <span className="text-xs font-mono text-zinc-400">Download Evidence • Solve Flags • Optional Writeup</span>
                 </div>

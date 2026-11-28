@@ -301,8 +301,8 @@ export default function Navbar() {
                       <div className="flex items-center gap-2.5">
                         <span className="text-sm font-mono text-zinc-400 group-hover:text-white">&gt;</span>
                         <div>
-                          <strong className="block text-white text-xs font-mono group-hover:text-white">Learn &amp; Practice</strong>
-                          <span className="text-[11px] text-zinc-500">DFIR Training Ground &amp; CTF Flag Lab</span>
+                          <strong className="block text-white text-xs font-mono group-hover:text-white">Fundamentals &amp; Labs</strong>
+                          <span className="text-[11px] text-zinc-500">DFIR Fundamentals &amp; CTF Flag Lab</span>
                         </div>
                       </div>
                       <span className="text-xs font-mono text-emerald-400 group-hover:text-emerald-300 font-bold px-2 py-0.5 rounded bg-emerald-950/40 border border-emerald-800/60">LABS</span>
