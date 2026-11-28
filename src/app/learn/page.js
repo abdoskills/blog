@@ -217,28 +217,28 @@ Conclusion:      [ ] authentic   [ ] tampered`
         hint: "Run: certutil -hashfile sample_evidence_original.txt MD5",
         walkthrough: {
           stepNum: "01",
-          heading: "Step 1: Compute MD5 Hash on Original File (certutil)",
+          heading: "Step 1: Get the Original File's Stamp (MD5)",
           paragraphs: [
-            "First thing you should do in any evidence integrity triage is establish the cryptographic fingerprint of the original evidence file.",
-            "In Windows environments, the classic built-in tool that always works is certutil. It has been present since Windows XP and requires no administrative privileges or PowerShell execution policy changes.",
-            "Open your terminal in the directory where the evidence files are located and execute the hash command specifying MD5:"
+            "How do computers check if a file was changed? They use a 'hash'.",
+            "Think of a hash like running a file through a mathematical blender. No matter how long the text is, you get back a short, unique 32-letter code called an MD5 hash. If the file never changes, this code will ALWAYS be identical.",
+            "Windows has a built-in tool called certutil that computes hashes instantly. Open PowerShell or Command Prompt in the evidence folder and run:"
           ],
           cmd: 'certutil -hashfile "sample_evidence_original.txt" MD5',
           output: `MD5 hash of sample_evidence_original.txt:
 be20e8fe15e8fa4c3bdd739f692b6473
 CertUtil: -hashfile command completed successfully.`,
           alternativeMethod: {
-            title: "Alternative PowerShell Method:",
-            desc: "If you prefer native PowerShell cmdlets, you can use Get-FileHash with -Algorithm MD5:",
-            cmd: '(Get-FileHash -LiteralPath "sample_evidence_original.txt" -Algorithm MD5).Hash.ToLower()'
+            title: "Quick PowerShell Alternative:",
+            desc: "You can also use PowerShell's Get-FileHash command:",
+            cmd: '(Get-FileHash "sample_evidence_original.txt" -Algorithm MD5).Hash.ToLower()'
           },
-          explanation: "The utility parses the 900-byte text stream and produces a 128-bit hash value represented as 32 hexadecimal characters. This serves as our authoritative baseline for the original seized case file.",
+          forensicInsight: "This 32-character code is our baseline. It proves what the authentic original record looked like when first seized.",
           image: {
             file: "IMG-01.png",
             title: "certutil MD5 Execution",
-            caption: "Terminal capture running certutil MD5 on the original case file."
+            caption: "Running certutil -hashfile on the original case file."
           },
-          keyFinding: "The authentic original file MD5 is be20e8fe15e8fa4c3bdd739f692b6473."
+          keyFinding: "The original file's MD5 hash is be20e8fe15e8fa4c3bdd739f692b6473."
         }
       },
       {
@@ -253,26 +253,26 @@ CertUtil: -hashfile command completed successfully.`,
         hint: "Run certutil on sample_evidence_submitted.txt MD5",
         walkthrough: {
           stepNum: "02",
-          heading: "Step 2: Hash the Submitted Copy & Inspect Hash Divergence",
+          heading: "Step 2: Hash the Submitted Copy (Did it change?)",
           paragraphs: [
-            "Now run the exact same command on the submitted copy that was delivered to the forensic intake lab:",
-            "The officer claimed it was 'the same file, just re-printed and re-typed'. Let's verify whether that statement holds up to cryptographic scrutiny."
+            "Now let's test the second file ('submitted copy') that was sent to the lab.",
+            "The officer claimed it's 'the exact same file, just re-printed.' If that's true, its hash MUST match the original (be20e8...). Let's run certutil on it:"
           ],
           cmd: 'certutil -hashfile "sample_evidence_submitted.txt" MD5',
           output: `MD5 hash of sample_evidence_submitted.txt:
 4c1fdac5dd391dadb29b7e9592ce4f2a
 CertUtil: -hashfile command completed successfully.`,
-          explanation: "Look at the two checksums side-by-side:",
+          explanation: "Look at the two codes side-by-side:",
           codeBlock: `Original : be20e8fe15e8fa4c3bdd739f692b6473
 Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  TOTALLY DIFFERENT`,
-          forensicInsight: "This is a textbook demonstration of the cryptographic avalanche effect. Cryptographic hash functions are engineered so that changing even a single bit or whitespace character will completely scramble the digest, flipping approximately 50% of the output bits. Visually, the two documents might look identical to human eyes, but mathematically they are completely different records.",
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  COMPLETELY DIFFERENT!`,
+          forensicInsight: "This is what investigators call the 'Avalanche Effect'. In cryptographic hashing, changing even a single letter, dot, or space completely scrambles the output. Even though both text files look almost identical to your eyes, the computer instantly proves they are NOT the same!",
           image: {
             file: "IMG-02.png",
             title: "Tamper Detection MISMATCH",
             caption: "Comparing MD5 outputs confirms immediate cryptographic divergence."
           },
-          keyFinding: "The submitted file MD5 is 4c1fdac5dd391dadb29b7e9592ce4f2a."
+          keyFinding: "The submitted file's MD5 hash is 4c1fdac5dd391dadb29b7e9592ce4f2a."
         }
       },
       {
@@ -287,26 +287,27 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
         hint: "(Get-FileHash sample_evidence_original.txt -Algorithm SHA256).Hash",
         walkthrough: {
           stepNum: "03",
-          heading: "Step 3: Calculating SHA-256 (The Digital Fingerprint)",
+          heading: "Step 3: Calculating SHA-256 (The Modern Gold Standard)",
           paragraphs: [
-            "Think of SHA-256 as a unique digital fingerprint. Just like a human fingerprint, no two different files in the world will ever share the same SHA-256 hash.",
-            "Why 64 characters? A 256-bit hash is represented as 64 hexadecimal characters (0-9, a-f). If someone alters even a single space, dot, or letter inside the file, all 64 characters change completely.",
-            "Run this simple 1-line PowerShell command to calculate the SHA-256 hash of the original file:"
+            "Why do we need SHA-256 if we already have MD5?",
+            "Simple: MD5 is older and shorter (32 characters). Over time, smart researchers figured out rare ways to create two different files that produce the same MD5 code. That means in court, a defense lawyer can challenge MD5.",
+            "SHA-256 is longer (64 characters) and mathematically impossible to fake. That's why real digital forensic labs and judges require SHA-256.",
+            "In PowerShell, calculate the SHA-256 of the original file with this 1-line command:"
           ],
           cmd: '(Get-FileHash "sample_evidence_original.txt" -Algorithm SHA256).Hash',
           output: `44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD`,
           alternativeMethod: {
-            title: "Classic certutil Command:",
-            desc: "You can also use classic certutil in CMD or PowerShell:",
+            title: "Classic Command Alternative:",
+            desc: "You can also run certutil with SHA256 instead of MD5:",
             cmd: 'certutil -hashfile "sample_evidence_original.txt" SHA256'
           },
-          explanation: "In real-world forensics and courtroom trials, MD5 is considered legacy because theoretical collisions exist. SHA-256 is the court-admissible gold standard (ISO 27037). When you present this 64-character string to a judge or your lead analyst, you are proving with mathematical certainty that the file was never tampered with.",
+          forensicInsight: "Notice that SHA-256 is exactly 64 characters long. When you submit this in court, you give 100% mathematical certainty that this file was never modified.",
           image: {
             file: "IMG-04.png",
             title: "Modern Get-FileHash SHA256",
-            caption: "Modern PowerShell cmdlet executing SHA256 calculation for judicial proof."
+            caption: "PowerShell cmdlet executing SHA256 calculation for judicial proof."
           },
-          keyFinding: "Original file SHA-256: 44e29324b8fa8092f03f5b810d88e853b70511181cee68821c2477051eb091fd."
+          keyFinding: "The original file's SHA-256 is 44e29324b8fa8092f03f5b810d88e853b70511181cee68821c2477051eb091fd."
         }
       },
       {
@@ -321,22 +322,19 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
         hint: "Compare the computed hashes or check known_good_hash.txt",
         walkthrough: {
           stepNum: "04",
-          heading: "Step 4: 3-Way Baseline Triangulation (known_good_hash.txt)",
+          heading: "Step 4: Putting the Three Codes Side-by-Side",
           paragraphs: [
-            "In our case file, the lab intake system already recorded a baseline hash in known_good_hash.txt when the evidence was originally sealed. Let's read this baseline and perform a 3-way triangulation:"
+            "When evidence arrives at a police lab, the officer saves an intake hash into known_good_hash.txt.",
+            "Let's compare all three hashes together to see what happened:"
           ],
           cmd: 'Get-Content "known_good_hash.txt"',
           output: `44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD`,
-          explanation: "Now let's compute the SHA-256 of the submitted copy:",
-          codeBlock: `PS C:\\DFIR> (Get-FileHash "sample_evidence_submitted.txt" -Algorithm SHA256).Hash
-C8A00517B8C8F9D520839C35582D5E4DCF12F1C56F0CE494349785BB5AD81E8B
-
---- 3-WAY VERIFICATION TABLE ---
-Lab Baseline : 44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD
-Original File: 44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD -> MATCH (AUTHENTIC)
-Submitted    : C8A00517B8C8F9D520839C35582D5E4DCF12F1C56F0CE494349785BB5AD81E8B -> MISMATCH (TAMPERED)`,
-          forensicInsight: "The evidence is indisputable. The two files do NOT have identical hashes. The original file matches the intake baseline, while the submitted copy is an unauthorized modification.",
-          keyFinding: "The hashes do not match. The correct answer is 'no'."
+          explanation: "Now check the comparison table:",
+          codeBlock: `[1] Lab's safe record : 44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD
+[2] Original file     : 44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD  (MATCH!)
+[3] Submitted copy    : C8A00517B8C8F9D520839C35582D5E4DCF12F1C56F0CE494349785BB5AD81E8B  (MISMATCH!)`,
+          forensicInsight: "The answer is clear: the two files do NOT have identical hashes. The original file is authentic, but the submitted copy was definitely modified.",
+          keyFinding: "Do the two files match? The answer is 'no'."
         }
       },
       {
@@ -351,26 +349,26 @@ Submitted    : C8A00517B8C8F9D520839C35582D5E4DCF12F1C56F0CE494349785BB5AD81E8B 
         hint: "Compare-Object (Get-Content file1) (Get-Content file2)",
         walkthrough: {
           stepNum: "05",
-          heading: "Step 5: Diffing Evidence with PowerShell Compare-Object",
+          heading: "Step 5: Find Exactly What Changed (PowerShell Diff)",
           paragraphs: [
-            "Now that we've proven the submitted file was modified, your lead investigator asks: 'What exactly was altered?'",
-            "In forensic investigations, you never eyeball hundreds of lines of text manually. You let the computer find the difference with Compare-Object:"
+            "We know the submitted file was changed, but WHAT was changed?",
+            "You don't need to read hundreds of words with your eyes. PowerShell has a tool called Compare-Object that shows ONLY the lines that are different between two files:"
           ],
           cmd: 'Compare-Object (Get-Content "sample_evidence_original.txt") (Get-Content "sample_evidence_submitted.txt")',
           output: `InputObject                                          SideIndicator
 -----------                                          -------------
 09:41  Transported to evidence locker B, shelf 5 - Reyes    =>
 09:41  Transported to evidence locker B, shelf 4 - Reyes    <=`,
-          explanation: "How to interpret the SideIndicator output:",
-          codeBlock: `<=  Line exists ONLY in the reference object (Original)   -> "shelf 4"
-=>  Line exists ONLY in the difference object (Submitted)  -> "shelf 5"`,
-          forensicInsight: "Look at line 26 under the CHAIN OF CUSTODY section: Someone altered the evidence locker shelf from 4 to 5! In a criminal trial, an inaccurate chain of custody entry means the defense can argue the evidence was swapped, lost, or mishandled in storage. A single digit alteration completely destroys the legal presumption of integrity.",
+          explanation: "Look at the arrows on the right (SideIndicator):",
+          codeBlock: `<= means: this line only exists in the ORIGINAL file  (shelf 4)
+=> means: this line only exists in the SUBMITTED file (shelf 5)`,
+          forensicInsight: "Look at line 26 under Chain of Custody: Someone secretly changed the evidence locker shelf from 4 to 5! In real life, if an officer lies about where evidence was kept, the entire case gets thrown out in court. One single digit destroyed the case.",
           image: {
             file: "IMG-03.png",
             title: "Compare-Object Caught The Change",
             caption: "PowerShell Compare-Object isolating the single character modification."
           },
-          keyFinding: "The tampered copy claims evidence was moved to shelf 5."
+          keyFinding: "The tampered file claims evidence was moved to shelf 5."
         }
       },
       {
@@ -385,28 +383,26 @@ Submitted    : C8A00517B8C8F9D520839C35582D5E4DCF12F1C56F0CE494349785BB5AD81E8B 
         hint: "The cryptographic mismatch and altered shelf prove tampering.",
         walkthrough: {
           stepNum: "06",
-          heading: "Step 6: Formal Forensic Verdict & Legal Integrity",
+          heading: "Step 6: Render Your Official Verdict",
           paragraphs: [
-            "You must now render your official finding in the forensic worksheet.",
-            "Based on our findings:",
-            "  1. MD5 and SHA-256 hashes differ completely between the two copies.",
-            "  2. The submitted copy diverges from the lab baseline recorded in known_good_hash.txt.",
-            "  3. Line-by-line diffing proved that the Chain of Custody record was altered from shelf 4 to shelf 5."
+            "Your lead investigator asks for your final report:",
+            "  1. The hashes completely failed to match.",
+            "  2. The shelf number in the Chain of Custody log was altered from 4 to 5.",
+            "Therefore, the submitted copy is not authentic — it was tampered with!"
           ],
-          cmd: '# Official conclusion for Case #2026-1148: TAMPERED',
+          cmd: '# Official conclusion: TAMPERED',
           output: `[+] FORENSIC SUMMARY:
-    Evidence Item    : sample_evidence_submitted.txt
-    Intake Baseline  : 44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD
-    Calculated Hash  : C8A00517B8C8F9D520839C35582D5E4DCF12F1C56F0CE494349785BB5AD81E8B
-    Discrepancy Line : Line 26 (Chain of Custody location)
-    Official Status  : TAMPERED`,
-          explanation: "Never accept 'it is the same file, just re-printed' without cryptographic proof. The chain of custody is only as strong as your independent verification.",
+    Original Record  : be20e8fe15e8fa4c3bdd739f692b6473 (Authentic)
+    Submitted Record : 4c1fdac5dd391dadb29b7e9592ce4f2a (Mismatched)
+    Discrepancy Line : Changed "shelf 4" to "shelf 5"
+    Official Verdict : TAMPERED`,
+          forensicInsight: "Never trust 'it's the same file' without checking the hash. The hash never lies.",
           image: {
             file: "IMG-05.png",
             title: "Chain of Custody Legal Architecture",
             caption: "Core forensic architecture poster demonstrating evidentiary custody and integrity."
           },
-          keyFinding: "The submitted file is tampered."
+          keyFinding: "The final verdict is 'tampered'."
         }
       }
     ]
@@ -470,19 +466,19 @@ Match? [ ] YES   [ ] NO`
         hint: "The forensic standard Expert Witness Format.",
         walkthrough: {
           stepNum: "01",
-          heading: "Understanding Forensic Containers: E01 vs dd",
+          heading: "Step 1: Choosing Image Format (dd vs E01)",
           paragraphs: [
-            "In digital forensics, disk image formats fall into two primary categories:",
-            "1. Raw Bit-Stream clones (dd, raw, img): Flat sector-by-sector copies without any header or container wrapping.",
-            "2. Forensic Container Images (E01 - Expert Witness Format, AFF4): Specialized containers designed specifically for court-grade forensic workflows.",
-            "E01 embeds crucial investigation metadata inside the file itself: case number, examiner name, acquisition date, system notes, and chunk-level CRC checksums (typically every 64 sectors) alongside zlib lossless compression."
+            "Think of copying a suspect's flash drive like photocopying a diary:",
+            "  - Raw 'dd' format: Just the loose copied pages. Nothing on the cover, no notes, and no compression.",
+            "  - 'E01' (Expert Witness Format): Puts those copied pages inside a sealed binder. On the cover, it bakes your name, the case number, and acquisition date right into the file. It also zips it so it takes less space, and adds CRC error-checks to prevent corruption."
           ],
+          forensicInsight: "Because E01 keeps all case notes and proof inside the file, professional forensic labs and courts prefer E01.",
           image: {
             file: "IMG-09.png",
             title: "dd vs E01 Architectural Comparison",
             caption: "Raw bit-stream vs Expert Witness Format (E01) container features."
           },
-          keyFinding: "The format that embeds metadata, compression, and CRC is 'e01'."
+          keyFinding: "The format that includes case metadata, compression, and CRC is 'e01'."
         }
       },
       {
@@ -497,12 +493,12 @@ Match? [ ] YES   [ ] NO`
         hint: "The classic Unix clone utility format (two letters).",
         walkthrough: {
           stepNum: "02",
-          heading: "Raw Bit-Stream Disk Cloning with dd",
+          heading: "Step 2: Understanding the Raw (dd) Clone",
           paragraphs: [
-            "The raw format originated from the classic Unix 'dd' (dataset definition) utility.",
-            "It captures every sector starting from sector 0 through the final sector of the disk. It carries zero headers, zero compression, and zero case information. Because it is an unadorned bit-stream, it can be mounted or ingested by any software, but you must maintain external documentation to prove where it came from."
+            "The simplest disk image format is 'dd' (named after the old Unix command 'dataset definition').",
+            "It copies every single sector from sector 0 to the very last sector with zero extra wrappers, no case notes, and no compression. It is simple and works everywhere, but has no metadata inside."
           ],
-          keyFinding: "The raw bit-for-bit format with no metadata is 'dd'."
+          keyFinding: "The raw bit-for-bit format without any metadata is 'dd'."
         }
       },
       {
@@ -520,17 +516,17 @@ Match? [ ] YES   [ ] NO`
         hint: "Exterro makes this free industry-standard tool.",
         walkthrough: {
           stepNum: "03",
-          heading: "Navigating FTK Imager for Evidence Acquisition",
+          heading: "Step 3: The Golden Free Tool (FTK Imager)",
           paragraphs: [
-            "Exterro FTK Imager (Lite) is the gold standard free acquisition utility used by law enforcement, military, and corporate incident response teams worldwide.",
-            "Key feature: When you add an evidence item, FTK Imager defaults to read-only access, ensuring that Windows does not write thumbprint metadata or update file access timestamps on suspect storage media."
+            "If you plug a suspect's USB drive into Windows normally, Windows secretly touches the drive, updating file timestamps and writing hidden files! That can ruin your evidence.",
+            "To prevent that, investigators use FTK Imager by Exterro. It is free, trusted worldwide, and opens drives in strict read-only mode so the original drive stays 100% clean."
           ],
           image: {
             file: "IMG-06.png",
             title: "FTK Imager Main Interface",
             caption: "Navigating the Evidence Tree, File List, and Hexadecimal Viewer."
           },
-          keyFinding: "The free acquisition tool is 'ftk imager'."
+          keyFinding: "The free acquisition software is 'ftk imager'."
         }
       },
       {
@@ -545,10 +541,11 @@ Match? [ ] YES   [ ] NO`
         hint: "The central cryptographic checksum theme.",
         walkthrough: {
           stepNum: "04",
-          heading: "Acquisition Hash vs Verification Hash Parity",
+          heading: "Step 4: Proving Your Copy is 100% Perfect",
           paragraphs: [
-            "When FTK Imager creates an image, it computes a hash (MD5 and SHA-1) on the fly during acquisition. Immediately after writing the image to disk, it reads the image back and computes a verification hash.",
-            "If the acquisition hash and verification hash match, you have mathematical proof that the image file on your analysis workstation represents the exact state of the evidence at the moment it was seized."
+            "How do you prove in court that your digital copy is a faithful replica of the suspect's USB drive?",
+            "FTK Imager calculates a hash when it reads the physical drive (Acquisition Hash). Then it calculates the hash of the image file on your computer (Verification Hash).",
+            "If both hashes match, you have mathematical proof that not a single bit was lost or altered."
           ],
           image: {
             file: "IMG-08.png",
@@ -616,18 +613,17 @@ Startup folder artifacts: ...`
         hint: "Starts with a dollar sign symbol ($...).",
         walkthrough: {
           stepNum: "01",
-          heading: "Exploring the Root Metadata of NTFS ($MFT)",
+          heading: "Step 1: The Master Table of Contents ($MFT)",
           paragraphs: [
-            "In NTFS partitions, the heart of the filesystem is the Master File Table ($MFT).",
-            "Every file and folder on the volume has at least one 1024-byte record inside $MFT describing its size, allocated clusters, security descriptor, and timestamps ($STANDARD_INFORMATION and $FILE_NAME attributes).",
-            "When navigating FTK Imager at the root of an NTFS partition, you will observe internal metadata files prefixed with a dollar sign: $MFT, $LogFile (transaction journal), $Bitmap, and $Volume."
+            "On Windows NTFS hard drives, how does Windows know where every file lives?",
+            "It uses a special hidden file at the root of the disk called $MFT (Master File Table). Think of $MFT like the index of a giant library. Every single file that exists — and even files that were recently deleted — has a 1024-byte record inside $MFT describing its name, size, timestamps, and location on disk."
           ],
           image: {
             file: "IMG-10.png",
             title: "Evidence Tree Recon in FTK Imager",
             caption: "Navigating partition structures, Windows system folders, and root metadata."
           },
-          keyFinding: "The exact name of the Master File Table metadata file is '$mft'."
+          keyFinding: "The root metadata file name is '$mft'."
         }
       },
       {
@@ -642,12 +638,12 @@ Startup folder artifacts: ...`
         hint: "Windows\\System32\\...",
         walkthrough: {
           stepNum: "02",
-          heading: "Registry Artifact Triage (SAM, SYSTEM, SOFTWARE)",
+          heading: "Step 2: Finding Windows Registry Hives (config)",
           paragraphs: [
-            "On live systems, the Windows Registry is locked by the operating system kernel. On an offline forensic image, however, analysts can extract the raw registry hives directly from disk.",
-            "The offline registry hives are located in Windows\\System32\\config. Here you will find SAM (local user accounts and password hashes), SYSTEM (current control set, USB device tracking, network interfaces), and SOFTWARE (installed software, autorun persistence)."
+            "The Windows Registry stores user accounts, passwords, connected USB drives, and software settings.",
+            "When analyzing an offline disk image, all the main registry files (SAM, SYSTEM, SOFTWARE, SECURITY) are stored in one specific folder: Windows\\System32\\config."
           ],
-          keyFinding: "The folder containing the registry hives is 'config'."
+          keyFinding: "The registry hives live in the 'config' folder."
         }
       },
       {
@@ -662,13 +658,12 @@ Startup folder artifacts: ...`
         hint: "Pre-loads application memory for faster execution.",
         walkthrough: {
           stepNum: "03",
-          heading: "Program Execution Forensics (Windows Prefetch)",
+          heading: "Step 3: Proving What Programs Were Run (Prefetch)",
           paragraphs: [
-            "When an adversary claims 'I never ran that malware or tool', Windows Prefetch proves otherwise.",
-            "Located at Windows\\Prefetch, the OS automatically logs program execution artifacts with a .pf extension (e.g. CMD.EXE-4A83B10C.pf).",
-            "Parsing a Prefetch file reveals: the executable name, file run count, volume serial numbers, directories referenced, and the last eight execution timestamps."
+            "If a suspect says: 'I never ran that hacking tool or opened that file', how do you prove they're lying?",
+            "Windows automatically creates Prefetch files (.pf) in C:\\Windows\\Prefetch whenever any program is launched so it loads faster next time. Each file records the app name, how many times it was opened, and the exact timestamps when it was run!"
           ],
-          keyFinding: "The execution evidence folder is 'prefetch'."
+          keyFinding: "The program execution evidence folder is 'prefetch'."
         }
       },
       {
@@ -683,12 +678,12 @@ Startup folder artifacts: ...`
         hint: "C:\\<folder_name>\\username",
         walkthrough: {
           stepNum: "04",
-          heading: "User Profile Directory Enumeration",
+          heading: "Step 4: Locating User Accounts (Users)",
           paragraphs: [
-            "During initial recon, an analyst must list all user accounts that operated the machine.",
-            "On modern Windows (Vista through Windows 11), user profiles reside under C:\\Users. Each user directory holds browser history, downloads, desktop items, and the user's personal registry hive: NTUSER.DAT."
+            "Every person who logs into Windows gets their own profile with their desktop, downloads, and Chrome history.",
+            "On modern Windows (Vista, 7, 8, 10, 11), all these profiles are stored under C:\\Users."
           ],
-          keyFinding: "The parent folder of user profiles is 'users'."
+          keyFinding: "The parent folder for all user profiles is 'users'."
         }
       },
       {
@@ -703,13 +698,12 @@ Startup folder artifacts: ...`
         hint: "Auto-runs applications upon login.",
         walkthrough: {
           stepNum: "05",
-          heading: "Persistence Recon: The Startup Folder",
+          heading: "Step 5: Catching Auto-Run Malware (Startup)",
           paragraphs: [
-            "Attackers seek persistence to survive reboots. One of the oldest and simplest techniques is placing malicious shortcuts, scripts, or executables inside the user's Startup folder:",
-            "C:\\Users\\<Username>\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup",
-            "Any file located here automatically launches when the user logs in, without requiring administrative privilege."
+            "When an attacker infects a PC, they want their malware to turn back on every time the computer reboots.",
+            "The simplest place to hide is dropping a shortcut in the 'Startup' folder. Anything placed there automatically launches whenever the user logs in."
           ],
-          keyFinding: "The autorun persistence location is the 'startup' folder."
+          keyFinding: "The classic auto-run folder is 'startup'."
         }
       }
     ]
