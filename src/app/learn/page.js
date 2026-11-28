@@ -993,83 +993,125 @@ export default function LearnPage() {
               ))}
             </div>
 
-            {/* Active Range: Phase 1 */}
+            {/* ================================================================= */}
+            {/* PARENT TRACK CARD 01: FUNDAMENTALS (Contains Challenge Cards Inside) */}
+            {/* ================================================================= */}
             {(selectedPhase === "all" || selectedPhase === "phase-1") && (
-              <section className="space-y-4">
-                <div className="flex justify-between items-baseline border-b border-zinc-800/60 pb-2">
-                  <h2 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wider flex items-center gap-2">
-                    <span className="text-emerald-400 font-mono">//</span> Fundamentals (Active Operational Range)
-                  </h2>
-                  <span className="text-xs font-mono text-zinc-400">Download Evidence • Solve Flags • Optional Writeup</span>
+              <div className="rounded-3xl bg-gradient-to-b from-[#0e0e13] to-[#08080c] border border-emerald-500/40 p-6 sm:p-8 shadow-[0_0_35px_rgba(16,185,129,0.08)] space-y-6">
+                
+                {/* Track 01 Header & Metadata */}
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-zinc-800/80 pb-6">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-2 font-mono text-xs">
+                      <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold uppercase tracking-wider">
+                        TRACK 01 // ACTIVE
+                      </span>
+                      <span className="text-zinc-600">•</span>
+                      <span className="text-zinc-400">WEEK 1</span>
+                      <span className="text-zinc-600">•</span>
+                      <span className="text-cyan-400 font-bold">150 PTS TOTAL</span>
+                      <span className="text-zinc-600">•</span>
+                      <span className="text-emerald-400">REAL EVIDENCE INCLUDED</span>
+                    </div>
+
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide">
+                      Fundamentals
+                    </h2>
+
+                    <p className="text-xs sm:text-sm text-zinc-300 font-sans mt-1.5 max-w-3xl leading-relaxed">
+                      Master foundational digital forensics: verifying evidence integrity with cryptographic hashes, acquiring bit-stream disk images with FTK Imager, and performing initial read-only filesystem reconnaissance.
+                    </p>
+                  </div>
+
+                  {/* Track Progress Badge */}
+                  <div className="flex items-center gap-3 bg-black/60 border border-zinc-800 px-4 py-3 rounded-xl shrink-0 font-mono text-xs">
+                    <div className="flex flex-col">
+                      <span className="text-[10px] text-zinc-500 uppercase">Track Completion</span>
+                      <span className="text-emerald-400 font-bold">
+                        {CHALLENGES.filter((ch) => ch.questions.every((q) => progress.solved && progress.solved[q.id])).length} / {CHALLENGES.length} Labs Solved
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {CHALLENGES.map((ch) => {
-                    const chSolvedCount = ch.questions.filter((q) => progress.solved && progress.solved[q.id]).length;
-                    const isAllSolved = chSolvedCount === ch.questions.length;
+                {/* Sub-Section: CARDS INSIDE CARD (What is visible now) */}
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="font-mono text-xs text-zinc-400 uppercase tracking-wider font-bold flex items-center gap-1.5">
+                      <span className="text-emerald-400 font-mono">//</span> Included Lab Challenges ({CHALLENGES.length})
+                    </span>
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      Click any card below to launch challenge
+                    </span>
+                  </div>
 
-                    return (
-                      <div
-                        key={ch.id}
-                        onClick={() => {
-                          setActiveChallenge(ch);
-                          setChallengeMode("challenge");
-                          setExpandedWalkthroughs({});
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
-                        className={`p-6 rounded-2xl bg-[#0e0e13]/90 border transition-all cursor-pointer flex flex-col justify-between group ${
-                          isAllSolved
-                            ? "border-emerald-500/50 hover:border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
-                            : "border-zinc-800/80 hover:border-emerald-500/40 hover:bg-[#12131a]"
-                        }`}
-                      >
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-start gap-2">
-                            <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                              {ch.category}
-                            </span>
-                            <span className="font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
-                              {ch.points} PTS
-                            </span>
+                  {/* The 3 Nested Challenge Cards */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {CHALLENGES.map((ch) => {
+                      const chSolvedCount = ch.questions.filter((q) => progress.solved && progress.solved[q.id]).length;
+                      const isAllSolved = chSolvedCount === ch.questions.length;
+
+                      return (
+                        <div
+                          key={ch.id}
+                          onClick={() => {
+                            setActiveChallenge(ch);
+                            setChallengeMode("challenge");
+                            setExpandedWalkthroughs({});
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className={`p-6 rounded-2xl bg-[#0b0c10]/90 border transition-all cursor-pointer flex flex-col justify-between group ${
+                            isAllSolved
+                              ? "border-emerald-500/50 hover:border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
+                              : "border-zinc-800/90 hover:border-emerald-500/50 hover:bg-[#101218]"
+                          }`}
+                        >
+                          <div className="space-y-3">
+                            <div className="flex justify-between items-start gap-2">
+                              <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                {ch.category}
+                              </span>
+                              <span className="font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
+                                {ch.points} PTS
+                              </span>
+                            </div>
+
+                            <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-emerald-300 transition-colors font-sans">
+                              {ch.title}
+                            </h3>
+
+                            <p className="text-xs text-zinc-400 font-sans line-clamp-3 leading-relaxed">
+                              {ch.scenario}
+                            </p>
+
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
+                                {ch.difficulty}
+                              </span>
+                              <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
+                                {ch.time}
+                              </span>
+                              <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
+                                {ch.questions.length} Questions
+                              </span>
+                            </div>
                           </div>
 
-                          <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-emerald-300 transition-colors font-sans">
-                            {ch.title}
-                          </h3>
-
-                          <p className="text-xs text-zinc-400 font-sans line-clamp-3 leading-relaxed">
-                            {ch.scenario}
-                          </p>
-
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
-                              {ch.difficulty}
+                          <div className="pt-4 mt-4 border-t border-zinc-800/80 flex justify-between items-center text-xs font-mono">
+                            <span className={isAllSolved ? "text-emerald-400 font-bold" : "text-zinc-500"}>
+                              {isAllSolved ? "SOLVED (100%)" : `${chSolvedCount} / ${ch.questions.length} Solved`}
                             </span>
-                            <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
-                              {ch.time}
-                            </span>
-                            <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
-                              {ch.questions.length} Questions
-                            </span>
-                            <span className="font-mono text-[10px] text-emerald-400/90 bg-emerald-950/40 border border-emerald-800/40 px-2 py-0.5 rounded">
-                              Evidence Included
+                            <span className="text-emerald-400 group-hover:translate-x-1 transition-transform">
+                              Start Lab →
                             </span>
                           </div>
                         </div>
-
-                        <div className="pt-4 mt-4 border-t border-zinc-800/80 flex justify-between items-center text-xs font-mono">
-                          <span className={isAllSolved ? "text-emerald-400 font-bold" : "text-zinc-500"}>
-                            {isAllSolved ? "SOLVED (100%)" : `${chSolvedCount} / ${ch.questions.length} Solved`}
-                          </span>
-                          <span className="text-emerald-400 group-hover:translate-x-1 transition-transform">
-                            Open Challenge →
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
-              </section>
+
+              </div>
             )}
 
             {/* Locked Phases 2 through 6 */}
