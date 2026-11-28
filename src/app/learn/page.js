@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Navbar from "@/components/Navbar";
 import CopyButton from "@/components/CopyButton";
 import Link from "next/link";
+import Image from "next/image";
 
 /* ========================================================================= */
 /* SYNCHRONOUS SHA-256 HASH ENGINE                                           */
@@ -101,6 +102,7 @@ const CHALLENGES = [
     points: 60,
     time: "30-45 min",
     tools: ["PowerShell", "certutil", "Get-FileHash", "Compare-Object"],
+    image: "/images/learn/IMG-05.png",
     scenario: "You are the on-call digital forensics analyst. An officer collected evidence this morning regarding suspicious activity on a finance workstation. Later, a second copy of the case file arrived at your lab - the officer claimed it is 'the same file, just re-printed and re-typed into the department system.' Before you can trust the submitted copy in court or proceed with chain-of-custody documentation, you must perform cryptographic verification to prove beyond reasonable doubt whether the submitted record matches the original seized copy byte-for-byte.",
     caseDetails: {
       caseNum: "2026-1148",
@@ -514,6 +516,7 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
     points: 40,
     time: "1-2 hours",
     tools: ["FTK Imager", "PowerShell", "Get-FileHash"],
+    image: "/images/learn/IMG-06.png",
     scenario: "You are handed a physical USB storage drive seized from a suspect. The cardinal rule of digital forensics: analysts NEVER examine original physical media directly. The original drive is bagged in an anti-static tamper-evident container, while a bit-stream forensic clone is captured using write-blocking technology. You will master raw bit-stream acquisition (dd) versus Expert Witness Format (E01) containers.",
     caseDetails: {
       caseNum: "2026-1152",
@@ -756,6 +759,7 @@ Match? [ ] YES   [ ] NO`
     points: 50,
     time: "1-2 hours",
     tools: ["FTK Imager", "Autopsy", "The Sleuth Kit"],
+    image: "/images/learn/IMG-10.png",
     scenario: "You have acquired a seized disk image. Before hunting for advanced persistence or parsing complex memory structures, your first duty is initial triage reconnaissance: identifying the filesystem, OS build version, user accounts, timestamp conventions, and high-value persistence locations. Cardinal rule: all operations must mount and inspect evidence in strict read-only mode.",
     caseDetails: {
       caseNum: "2026-1160",
@@ -1004,6 +1008,7 @@ Startup folder artifacts: ...`
     points: 40,
     time: "45 min",
     tools: ["The Sleuth Kit", "fls", "icat", "fsstat"],
+    image: "/images/pico_disko_4.jpg",
     scenario: "An employee under investigation for corporate espionage wiped spreadsheets from an external volume minutes before handing over equipment. You acquired a raw 100 MB volume image. Using The Sleuth Kit (TSK), inspect directory metadata blocks, isolate deleted directory entries, calculate inode offsets, and carve the erased records from unallocated clusters without mounting the media.",
     caseDetails: {
       caseNum: "2026-1204",
@@ -1222,6 +1227,7 @@ File Format: gzip compressed archive`
     points: 40,
     time: "1 hour",
     tools: ["Volatility 3", "windows.pslist", "windows.malfind", "windows.netscan"],
+    image: "/images/kaspersky_ping_pong_show.jpg",
     scenario: "SOC alerts triggered when a workstation in finance established an unencrypted TCP outbound connection to a bulletproof hosting provider. A 4.5 GB physical RAM image was acquired immediately. You are tasked with analyzing running processes, uncovering code injection / process hollowing (unbacked PAGE_EXECUTE_READWRITE memory pages), and identifying the rogue injected process.",
     caseDetails: {
       caseNum: "2026-1215",
@@ -1443,6 +1449,7 @@ VAD Protection: PAGE_EXECUTE_READWRITE`
     points: 40,
     time: "1 hour",
     tools: ["Wireshark", "tshark", "NetworkMiner", "CyberChef"],
+    image: "/images/cyberdefenders/openwire_banner.png",
     scenario: "Network sensors detected an unexpected spike in outbound traffic on port 61616 originating from an internal Linux application server running Apache ActiveMQ. Reconstruct the raw PCAP stream, trace the OpenWire marshaling vulnerability exploitation, identify the staging C2, and extract the reverse shell payload.",
     caseDetails: {
       caseNum: "2026-1228",
@@ -1664,6 +1671,7 @@ Dropped Binary: docker`
     points: 40,
     time: "45 min",
     tools: ["PowerShell", "Get-WinEvent", "Event Viewer", "Hayabusa"],
+    image: "/images/catctf_horus_ra.jpg",
     scenario: "At 02:45 AM, an unknown entity connected to a high-value finance server. Security event logs were exported as an EVTX archive. Triage the event stream to differentiate local vs network logons, identify failed authentication attempts preceding the breach, and determine the exact Logon Type used by the adversary.",
     caseDetails: {
       caseNum: "2026-1235",
@@ -1885,6 +1893,7 @@ Failed Event ID: 4625`
     points: 40,
     time: "1-2 hours",
     tools: ["Volatility 3", "Wireshark", "RegRipper", "YARA"],
+    image: "/images/cyberdefenders/red_stealer_banner.jpg",
     scenario: "An employee opened a phishing attachment disguised as an invoice. Within minutes, master passwords, cryptocurrency keys, and browser sessions were stolen. As lead IR investigator, correlate memory injection, per-user registry persistence, and C2 exfiltration to formulate the incident root cause and containment strategy.",
     caseDetails: {
       caseNum: "2026-1249",
@@ -2165,7 +2174,9 @@ const TRACKS = [
 
 export default function LearnPage() {
   const [activeChallenge, setActiveChallenge] = useState(null);
-  const [selectedPhase, setSelectedPhase] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTrack, setSelectedTrack] = useState("ALL");
+  const [selectedDifficulty, setSelectedDifficulty] = useState("ALL");
   const [selectedImage, setSelectedImage] = useState(null);
   const [previewFile, setPreviewFile] = useState(null);
   const [copiedFile, setCopiedFile] = useState(null);
@@ -2176,6 +2187,32 @@ export default function LearnPage() {
 
   // Active question scroll indicator for sidebar
   const [activeQuestionId, setActiveQuestionId] = useState(null);
+
+  // Filterable tracks list & difficulties
+  const tracksList = useMemo(() => [
+    { id: "ALL", label: "All Tracks" },
+    ...TRACKS.map((t) => ({ id: t.phase.toString(), label: `Track 0${t.phase}: ${t.title}` }))
+  ], []);
+
+  const difficulties = ["ALL", "Beginner", "Intermediate", "Advanced"];
+
+  // Filter challenges based on search, track, and difficulty
+  const filteredChallenges = useMemo(() => {
+    return CHALLENGES.filter((c) => {
+      const matchTrack = selectedTrack === "ALL" || c.phase.toString() === selectedTrack;
+      const matchDiff = selectedDifficulty === "ALL" || c.difficulty.toLowerCase() === selectedDifficulty.toLowerCase();
+      const q = searchQuery.toLowerCase().trim();
+      const matchSearch =
+        !q ||
+        c.title.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q) ||
+        c.scenario.toLowerCase().includes(q) ||
+        (c.tools && c.tools.some((t) => t.toLowerCase().includes(q))) ||
+        (c.phaseName && c.phaseName.toLowerCase().includes(q)) ||
+        c.difficulty.toLowerCase().includes(q);
+      return matchTrack && matchDiff && matchSearch;
+    });
+  }, [selectedTrack, selectedDifficulty, searchQuery]);
 
   // Progress state
   const [progress, setProgress] = useState({
@@ -2370,164 +2407,200 @@ export default function LearnPage() {
         {/* ========================================================================= */}
         {!activeChallenge && (
           <div className="space-y-8 animate-fadeIn">
-            {/* Track Selector Tabs */}
-            <div className="flex flex-wrap gap-2 border-b border-zinc-800/80 pb-3 font-mono text-xs">
-              <button
-                onClick={() => setSelectedPhase("all")}
-                className={`px-3 py-1.5 rounded-lg border transition-all ${
-                  selectedPhase === "all"
-                    ? "bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold"
-                    : "bg-[#0e0e13]/80 border-zinc-800 text-zinc-400 hover:text-white"
-                }`}
-              >
-                All Tracks ({TRACKS.length})
-              </button>
-              {TRACKS.map((t) => (
-                <button
-                  key={t.phase}
-                  onClick={() => setSelectedPhase(t.id)}
-                  className={`px-3 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 ${
-                    selectedPhase === t.id
-                      ? "bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold"
-                      : "bg-[#0e0e13]/80 border-zinc-800 text-zinc-400 hover:text-white"
-                  }`}
-                >
-                  <span>{t.phase}. {t.title}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* UNLOCKED TRACK CARDS (Rendered per track with nested challenge cards inside) */}
-            <div className="space-y-10">
-              {TRACKS
-                .filter((t) => selectedPhase === "all" || selectedPhase === t.id)
-                .map((track) => {
-                  const trackChallenges = CHALLENGES.filter((c) => c.phase === track.phase);
-                  const trackTotalPoints = trackChallenges.reduce((acc, c) => acc + c.points, 0);
-                  const trackSolvedCount = trackChallenges.filter((ch) => ch.questions.every((q) => progress.solved && progress.solved[q.id])).length;
-
-                  return (
-                    <div 
-                      key={track.phase}
-                      className="rounded-3xl bg-gradient-to-b from-[#0e0e13] to-[#08080c] border border-emerald-500/40 p-6 sm:p-8 shadow-[0_0_35px_rgba(16,185,129,0.08)] space-y-6"
+            {/* Search & Track Filter Toolbar (matching /ctfs style) */}
+            <div className="max-w-7xl mx-auto flex flex-col gap-3">
+              <div className="bg-[#0d0d12]/90 border border-zinc-800/90 p-4 rounded-2xl backdrop-blur-xl flex flex-col md:flex-row gap-3 items-center justify-between theme-card">
+                {/* Search Input */}
+                <div className="relative w-full md:w-80">
+                  <input
+                    type="text"
+                    placeholder="Search labs, tools, concepts..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full bg-zinc-900/80 border border-zinc-800/80 rounded-xl px-4 py-2.5 pl-10 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500/80 transition-colors"
+                  />
+                  <svg className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-3 top-3 text-zinc-500 hover:text-zinc-300 transition-colors"
                     >
-                      {/* Track Header & Metadata */}
-                      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-zinc-800/80 pb-6">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2 mb-2 font-mono text-xs">
-                            <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold uppercase tracking-wider">
-                              {track.tag}
-                            </span>
-                            <span className="text-zinc-600">•</span>
-                            <span className="text-zinc-400">{track.duration}</span>
-                            <span className="text-zinc-600">•</span>
-                            <span className="text-cyan-400 font-bold">{trackTotalPoints} PTS TOTAL</span>
-                            <span className="text-zinc-600">•</span>
-                            <span className="text-emerald-400">UNRESTRICTED ACCESS</span>
-                          </div>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
 
-                          <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide">
-                            {track.title}
-                          </h2>
+                {/* Track Filter Pills */}
+                <div className="flex flex-wrap gap-1.5 w-full md:w-auto justify-start md:justify-end">
+                  {tracksList.map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => setSelectedTrack(t.id)}
+                      className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold transition-all border ${
+                        selectedTrack === t.id
+                          ? "theme-filter-active scale-105"
+                          : "theme-filter-inactive"
+                      }`}
+                    >
+                      {t.id === "ALL" ? "All Tracks" : `Track 0${t.id}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-                          <p className="text-xs sm:text-sm text-zinc-300 font-sans mt-1.5 max-w-3xl leading-relaxed">
-                            {track.desc}
-                          </p>
-                        </div>
-
-                        {/* Track Progress Badge */}
-                        <div className="flex items-center gap-3 bg-[#0e0e14]/90 border border-zinc-800/80 px-4 py-3 rounded-xl shrink-0 font-mono text-xs">
-                          <div className="flex flex-col">
-                            <span className="text-[10px] text-zinc-500 uppercase">Track Completion</span>
-                            <span className="text-emerald-400 font-bold">
-                              {trackSolvedCount} / {trackChallenges.length} Labs Solved
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Nested Challenge Cards Inside Track */}
-                      <div className="space-y-3">
-                        <div className="flex justify-between items-center">
-                          <span className="font-mono text-xs text-zinc-400 uppercase tracking-wider font-bold flex items-center gap-1.5">
-                            <span className="text-emerald-400 font-mono">//</span> Included Lab Challenges ({trackChallenges.length})
-                          </span>
-                          <span className="font-mono text-[11px] text-zinc-500">
-                            Click any card below to launch challenge
-                          </span>
-                        </div>
-
-                        {/* Challenge Cards Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                          {trackChallenges.map((ch) => {
-                            const chSolvedCount = ch.questions.filter((q) => progress.solved && progress.solved[q.id]).length;
-                            const isAllSolved = chSolvedCount === ch.questions.length;
-
-                            return (
-                              <div
-                                key={ch.id}
-                                onClick={() => {
-                                  setActiveChallenge(ch);
-                                  setChallengeMode("challenge");
-                                  setExpandedWalkthroughs({});
-                                  window.scrollTo({ top: 0, behavior: "smooth" });
-                                }}
-                                className={`p-6 rounded-2xl bg-[#0b0c10]/90 border transition-all cursor-pointer flex flex-col justify-between group ${
-                                  isAllSolved
-                                    ? "border-emerald-500/50 hover:border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.15)]"
-                                    : "border-zinc-800/90 hover:border-emerald-500/50 hover:bg-[#101218]"
-                                }`}
-                              >
-                                <div className="space-y-3">
-                                  <div className="flex justify-between items-start gap-2">
-                                    <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                                      {ch.category}
-                                    </span>
-                                    <span className="font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
-                                      {ch.points} PTS
-                                    </span>
-                                  </div>
-
-                                  <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-emerald-300 transition-colors font-sans">
-                                    {ch.title}
-                                  </h3>
-
-                                  <p className="text-xs text-zinc-400 font-sans line-clamp-3 leading-relaxed">
-                                    {ch.scenario}
-                                  </p>
-
-                                  <div className="flex flex-wrap gap-1.5 pt-1">
-                                    <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
-                                      {ch.difficulty}
-                                    </span>
-                                    <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
-                                      {ch.time}
-                                    </span>
-                                    <span className="font-mono text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
-                                      {ch.questions.length} Questions
-                                    </span>
-                                  </div>
-                                </div>
-
-                                <div className="pt-4 mt-4 border-t border-zinc-800/80 flex justify-between items-center text-xs font-mono">
-                                  <span className={isAllSolved ? "text-emerald-400 font-bold" : "text-zinc-500"}>
-                                    {isAllSolved ? "SOLVED (100%)" : `${chSolvedCount} / ${ch.questions.length} Solved`}
-                                  </span>
-                                  <span className="text-emerald-400 group-hover:translate-x-1 transition-transform">
-                                    Start Lab →
-                                  </span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                    </div>
-                  );
-                })}
+              {/* Difficulty Chips Bar */}
+              <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+                <span className="text-zinc-500 mr-1 text-[11px] uppercase tracking-wider font-bold">Difficulty:</span>
+                {difficulties.map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => setSelectedDifficulty(d)}
+                    className={`px-2.5 py-1 rounded-lg transition-all font-mono text-xs border ${
+                      selectedDifficulty === d
+                        ? "theme-filter-active font-bold scale-105"
+                        : "theme-filter-inactive"
+                    }`}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
             </div>
 
+            {/* Results Count Header */}
+            <div className="max-w-7xl mx-auto flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-mono theme-badge px-3 py-1 rounded-full border">
+                  Showing {filteredChallenges.length} of {CHALLENGES.length} Labs
+                </span>
+              </div>
+              {(searchQuery || selectedTrack !== "ALL" || selectedDifficulty !== "ALL") && (
+                <button
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedTrack("ALL");
+                    setSelectedDifficulty("ALL");
+                  }}
+                  className="text-xs font-mono theme-text hover:underline"
+                >
+                  Reset All Filters
+                </button>
+              )}
+            </div>
+
+            {/* Empty State */}
+            {filteredChallenges.length === 0 && (
+              <div className="max-w-xl mx-auto p-12 text-center border border-zinc-800 rounded-2xl bg-[#0d0d12]/80 space-y-4">
+                <p className="font-mono text-sm text-zinc-400">
+                  No forensic challenges found matching your filters.
+                </p>
+                <button
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedTrack("ALL");
+                    setSelectedDifficulty("ALL");
+                  }}
+                  className="font-mono text-xs px-4 py-2 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30 transition-all font-bold"
+                >
+                  Clear All Filters
+                </button>
+              </div>
+            )}
+
+            {/* All Challenge Cards Grid (Standalone cards matching /ctfs design) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto w-full pb-12">
+              {filteredChallenges.map((ch) => {
+                const chSolvedCount = ch.questions.filter((q) => progress.solved && progress.solved[q.id]).length;
+                const isAllSolved = chSolvedCount === ch.questions.length;
+
+                return (
+                  <div
+                    key={ch.id}
+                    onClick={() => {
+                      setActiveChallenge(ch);
+                      setChallengeMode("challenge");
+                      setExpandedWalkthroughs({});
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="bg-[#111114] rounded-xl flex flex-col border border-zinc-800/80 transition-all duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.015] hover:shadow-[0_20px_45px_rgba(0,0,0,0.7)] hover:border-zinc-500/80 group overflow-hidden theme-card relative cursor-pointer"
+                  >
+                    {/* Vintage CRT Phosphor Top Glow Line */}
+                    <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-30 pointer-events-none" />
+
+                    {/* Banner Image */}
+                    {ch.image ? (
+                      <div className="relative w-full h-44 sm:h-48 overflow-hidden bg-black/60 border-b border-zinc-800/80">
+                        <Image
+                          src={ch.image}
+                          alt={ch.title}
+                          width={600}
+                          height={340}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        {/* Top Left Track Badge */}
+                        <div className="absolute top-3 left-3 z-20">
+                          <span className="bg-black/80 backdrop-blur-md text-emerald-400 border border-emerald-500/40 text-[10px] font-mono px-2.5 py-1 rounded-md tracking-wider uppercase font-bold shadow-lg">
+                            Track 0{ch.phase}
+                          </span>
+                        </div>
+
+                        {/* Top Right Solved Badge */}
+                        {isAllSolved && (
+                          <div className="absolute top-3 right-3 z-20">
+                            <span className="bg-emerald-950/90 backdrop-blur-md text-emerald-300 border border-emerald-500 text-[10px] font-mono px-2.5 py-1 rounded-md tracking-wider uppercase font-bold shadow-lg">
+                              SOLVED
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    ) : null}
+
+                    {/* Card Body - Clean Centered Layout */}
+                    <div className="p-5 sm:p-6 flex flex-col flex-grow text-center">
+                      <div className="flex justify-center items-center gap-2 mb-2">
+                        <p className="text-zinc-500 group-hover:text-zinc-400 transition-colors text-[11px] font-mono tracking-[0.25em] uppercase font-bold">
+                          {ch.phaseName ? ch.phaseName.toUpperCase() : "FUNDAMENTALS"} {ch.points ? `• ${ch.points} PTS` : ""}
+                        </p>
+                      </div>
+
+                      <h2 className="text-xl sm:text-2xl font-bold mb-2 transition-colors duration-300 text-zinc-100 group-hover:text-white text-center font-[family-name:var(--font-share-tech)] tracking-wide">
+                        {ch.title}
+                      </h2>
+
+                      <p className="text-zinc-400 text-xs sm:text-sm font-sans leading-relaxed text-center line-clamp-2 mb-4">
+                        {ch.category} — {ch.scenario}
+                      </p>
+
+                      {/* Clean Centered Minimalist Tags */}
+                      <div className="mt-auto pt-3.5 border-t border-zinc-800/80 flex flex-wrap justify-center gap-1.5 mb-4">
+                        {ch.tools && ch.tools.slice(0, 3).map((tool) => (
+                          <span key={tool} className="bg-zinc-900/90 text-zinc-400 border border-zinc-800/90 text-[10px] font-mono px-2.5 py-0.5 rounded tracking-wider uppercase group-hover:border-zinc-700 transition-colors">
+                            {tool}
+                          </span>
+                        ))}
+                        <span className="bg-zinc-900/90 text-zinc-400 border border-zinc-800/90 text-[10px] font-mono px-2.5 py-0.5 rounded tracking-wider uppercase">
+                          {ch.difficulty}
+                        </span>
+                      </div>
+
+                      {/* Card Footer: Progress & Launch */}
+                      <div className="pt-3 border-t border-zinc-800/80 flex justify-between items-center text-xs font-mono">
+                        <span className={isAllSolved ? "text-emerald-400 font-bold" : "text-zinc-500"}>
+                          {isAllSolved ? "Completed (100%)" : `${chSolvedCount} / ${ch.questions.length} Solved`}
+                        </span>
+                        <span className="text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-bold">
+                          Start Lab <span className="text-base leading-none">→</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
