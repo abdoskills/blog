@@ -159,7 +159,7 @@ export default function CVPage() {
         {/* MODE 1: FLOWCV AUTHENTIC A4 PAPER LAYOUT                         */}
         {/* ================================================================= */}
         {layoutMode === "flowcv" && (
-          <div className="bg-white text-zinc-900 rounded-none sm:rounded-lg shadow-2xl p-7 sm:p-12 md:p-16 space-y-6 border border-zinc-200/80 print:shadow-none print:border-none print:p-0 print:m-0 font-sans">
+          <div className="flowcv-paper bg-white text-zinc-900 rounded-none sm:rounded-lg shadow-2xl p-7 sm:p-12 md:p-16 space-y-6 border border-zinc-200/80 print:shadow-none print:border-none print:p-0 print:m-0 font-sans">
             
             {/* FlowCV Centered Header */}
             <div className="text-center space-y-1.5 pb-2">
@@ -172,42 +172,63 @@ export default function CVPage() {
 
               {/* Centered FlowCV Contact Strip with SVGs */}
               <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-1.5 text-xs text-zinc-700 pt-1 font-sans">
-                <a href="mailto:AbdelrahmanMHasssan@gmail.com" className="flex items-center gap-1.5 hover:text-black transition-colors">
-                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19.68 20c1.414 0 2.56-1.194 2.56-2.667V10.5l-9.765 4.072a1.005 1.005 0 01-.475.095c-.232 0-.392-.034-.472-.099L1.76 10.5v6.833C1.76 18.806 2.906 20 4.32 20h15.36zM12 11.9l10.24-4.267v-.966C22.24 5.194 21.094 4 19.68 4H4.32C2.906 4 1.76 5.194 1.76 6.667v.966L12 11.9z"/></svg>
+                <a 
+                  href="mailto:AbdelrahmanMHasssan@gmail.com" 
+                  className="flowcv-link-email flex items-center gap-1.5 text-[#3f3f46] hover:text-black transition-colors"
+                >
+                  <svg className="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M19.68 20c1.414 0 2.56-1.194 2.56-2.667V10.5l-9.765 4.072a1.005 1.005 0 01-.475.095c-.232 0-.392-.034-.472-.099L1.76 10.5v6.833C1.76 18.806 2.906 20 4.32 20h15.36zM12 11.9l10.24-4.267v-.966C22.24 5.194 21.094 4 19.68 4H4.32C2.906 4 1.76 5.194 1.76 6.667v.966L12 11.9z"/></svg>
                   <span>AbdelrahmanMHasssan@gmail.com</span>
                 </a>
 
                 <span className="text-zinc-300">•</span>
 
-                <a href="tel:01098857028" className="flex items-center gap-1.5 hover:text-black transition-colors">
-                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M22.964 17.632l-.999 4.33a1.336 1.336 0 01-1.31 1.04c-10.834 0-19.65-8.816-19.65-19.66 0-.629.428-1.167 1.04-1.307l4.33-.998a1.352 1.352 0 011.54.778L9.912 6.48c.233.55.076 1.188-.386 1.565L7.214 9.942a15.021 15.021 0 006.854 6.852l1.892-2.312a1.337 1.337 0 011.567-.385l4.66 1.997c.596.258.923.91.777 1.538z"/></svg>
+                <a 
+                  href="tel:01098857028" 
+                  className="flowcv-link-phone flex items-center gap-1.5 text-[#3f3f46] hover:text-black transition-colors"
+                >
+                  <svg className="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M22.964 17.632l-.999 4.33a1.336 1.336 0 01-1.31 1.04c-10.834 0-19.65-8.816-19.65-19.66 0-.629.428-1.167 1.04-1.307l4.33-.998a1.352 1.352 0 011.54.778L9.912 6.48c.233.55.076 1.188-.386 1.565L7.214 9.942a15.021 15.021 0 006.854 6.852l1.892-2.312a1.337 1.337 0 011.567-.385l4.66 1.997c.596.258.923.91.777 1.538z"/></svg>
                   <span>01098857028</span>
                 </a>
 
                 <span className="text-zinc-300">•</span>
 
-                <span className="flex items-center gap-1.5">
-                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.3 24a39.034 39.034 0 01-4.5-4.707c-2.057-2.547-4.5-6.341-4.5-9.957-.002-3.775 2.191-7.18 5.556-8.625 3.364-1.445 7.237-.646 9.81 2.025 1.693 1.748 2.642 4.124 2.634 6.6 0 3.616-2.443 7.41-4.5 9.957A39.041 39.041 0 0112.3 24zm0-18.663c-1.378 0-2.651.762-3.34 2a4.127 4.127 0 000 3.999c.689 1.237 1.962 2 3.34 2 2.13 0 3.857-1.791 3.857-4 0-2.208-1.727-3.999-3.857-3.999z"/></svg>
+                <span className="flex items-center gap-1.5 text-[#3f3f46]">
+                  <svg className="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12.3 24a39.034 39.034 0 01-4.5-4.707c-2.057-2.547-4.5-6.341-4.5-9.957-.002-3.775 2.191-7.18 5.556-8.625 3.364-1.445 7.237-.646 9.81 2.025 1.693 1.748 2.642 4.124 2.634 6.6 0 3.616-2.443 7.41-4.5 9.957A39.041 39.041 0 0112.3 24zm0-18.663c-1.378 0-2.651.762-3.34 2a4.127 4.127 0 000 3.999c.689 1.237 1.962 2 3.34 2 2.13 0 3.857-1.791 3.857-4 0-2.208-1.727-3.999-3.857-3.999z"/></svg>
                   <span>Cairo, Egypt</span>
                 </span>
 
                 <span className="text-zinc-300">•</span>
 
-                <a href="https://abdoskills.me" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-emerald-700 hover:text-emerald-900 transition-colors">
-                  <span className="font-mono font-bold text-xs">abdoskills.me</span>
+                <a 
+                  href="https://abdoskills.me" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="flowcv-link-website flex items-center gap-1.5 text-[#047857] hover:text-[#065f46] hover:underline transition-colors font-semibold"
+                >
+                  <span className="text-xs">abdoskills.me</span>
                 </a>
 
                 <span className="text-zinc-300">•</span>
 
-                <a href="https://linkedin.com/in/abdoskills" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-blue-700 hover:text-blue-900 transition-colors">
-                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                <a 
+                  href="https://linkedin.com/in/abdoskills" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="flowcv-link-linkedin flex items-center gap-1.5 text-[#0a66c2] hover:text-[#004182] hover:underline transition-colors font-medium"
+                >
+                  <svg className="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
                   <span>linkedin.com/in/abdoskills</span>
                 </a>
 
                 <span className="text-zinc-300">•</span>
 
-                <a href="https://github.com/abdoskills" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-blue-700 hover:text-blue-900 transition-colors">
-                  <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                <a 
+                  href="https://github.com/abdoskills" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="flowcv-link-github flex items-center gap-1.5 text-[#181717] hover:text-black hover:underline transition-colors font-medium"
+                >
+                  <svg className="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
                   <span>github.com/abdoskills</span>
                 </a>
               </div>
@@ -310,7 +331,7 @@ export default function CVPage() {
                   <div>
                     <span className="font-bold text-black">NahamCon CTF 2026</span>
                     <span className="text-zinc-700"> — </span>
-                    <span className="font-semibold text-emerald-800">5th Place</span>
+                    <span className="achievement-badge font-semibold text-[#047857]">5th Place</span>
                     <span className="text-zinc-600"> | Team 0xL4GH</span>
                   </div>
                   <span className="text-[11px] font-mono text-zinc-500 shrink-0">2026</span>
@@ -320,7 +341,7 @@ export default function CVPage() {
                   <div>
                     <span className="font-bold text-black">IEEE CTF 2026</span>
                     <span className="text-zinc-700"> — </span>
-                    <span className="font-semibold text-emerald-800">6th Place</span>
+                    <span className="achievement-badge font-semibold text-[#047857]">6th Place</span>
                     <span className="text-zinc-600"> | Team Bitx</span>
                   </div>
                   <span className="text-[11px] font-mono text-zinc-500 shrink-0">2026</span>
@@ -342,7 +363,7 @@ export default function CVPage() {
                     <div>
                       <span 
                         onClick={() => cert.file && setSelectedCert(cert)}
-                        className={`font-bold text-black ${cert.file ? "hover:underline cursor-pointer text-blue-900" : ""}`}
+                        className={`font-bold text-black ${cert.file ? "hover:underline cursor-pointer text-[#1d4ed8]" : ""}`}
                       >
                         {cert.title}
                       </span>

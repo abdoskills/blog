@@ -830,6 +830,69 @@ main section[class*="from-"] span {
   overflow-wrap: anywhere !important;
 }
 
+/* ========================================================================= */
+/* FlowCV Paper Resume Isolation (Fixes washed out text in Dark Mode)         */
+/* ========================================================================= */
+.flowcv-paper {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+}
+
+html:not([data-theme="light"]) main .flowcv-paper,
+html:not([data-theme="light"]) main .flowcv-paper *,
+.flowcv-paper,
+.flowcv-paper * {
+  text-shadow: none !important;
+}
+
+/* Ensure all links and text in FlowCV paper remain dark and crisp */
+html:not([data-theme="light"]) main .flowcv-paper a,
+.flowcv-paper a {
+  color: inherit;
+}
+
+html:not([data-theme="light"]) main .flowcv-paper a.flowcv-link-email,
+html:not([data-theme="light"]) main .flowcv-paper a.flowcv-link-phone,
+.flowcv-paper a.flowcv-link-email,
+.flowcv-paper a.flowcv-link-phone {
+  color: #3f3f46 !important;
+}
+
+html:not([data-theme="light"]) main .flowcv-paper a.flowcv-link-website,
+.flowcv-paper a.flowcv-link-website {
+  color: #047857 !important;
+}
+
+html:not([data-theme="light"]) main .flowcv-paper a.flowcv-link-linkedin,
+.flowcv-paper a.flowcv-link-linkedin {
+  color: #0a66c2 !important;
+}
+
+html:not([data-theme="light"]) main .flowcv-paper a.flowcv-link-github,
+.flowcv-paper a.flowcv-link-github {
+  color: #181717 !important;
+}
+
+html:not([data-theme="light"]) main .flowcv-paper a:hover,
+.flowcv-paper a:hover {
+  filter: brightness(0.8);
+}
+
+html:not([data-theme="light"]) main .flowcv-paper svg,
+.flowcv-paper svg {
+  fill: currentColor !important;
+}
+
+html:not([data-theme="light"]) main .flowcv-paper span.font-mono,
+.flowcv-paper span.font-mono {
+  color: #52525b !important;
+}
+
+html:not([data-theme="light"]) main .flowcv-paper .achievement-badge,
+.flowcv-paper .achievement-badge {
+  color: #047857 !important;
+}
+
 /* Mobile Screens Adjustments (<= 640px) */
 @media (max-width: 640px) {
   /* Prevent header pill badges from overflowing the screen */
