@@ -189,7 +189,7 @@ END OF FILE`
           size: "66 B",
           path: "/evidence/challenge-01/known_good_hash.txt",
           desc: "Lab baseline SHA256 computed at initial evidence intake",
-          preview: `44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD`
+          preview: `44E29324... (Baseline SHA-256 intake hash - verify against evidence files)`
         },
         {
           name: "WORKSHEET.txt",
@@ -881,10 +881,10 @@ Official download: https://www.exterro.com/ftk-imager`
           size: "98 KB",
           path: "/evidence/challenge-03/WORKSTATION-FIN04.zip",
           desc: "Extracted triage filesystem from suspect accounting workstation WKSTN-FIN-04",
-          preview: `Triage filesystem extraction from WKSTN-FIN-04:
-- $MFT (Master File Table, 26,214,400 bytes)
+          preview: `Triage filesystem extraction from WKSTN-FIN04:
+- $MFT (NTFS Master File Table)
 - $LogFile
-- Users/mhaddad/...
+- Users/... (User profiles)
 - Windows/Prefetch/*.pf
 - Startup folder artifacts`
         },
@@ -3067,7 +3067,7 @@ export default function LearnPage() {
                   <span className="text-zinc-600">•</span>
                   <span className="text-zinc-400">Track 01 of 06</span>
                   <span className="text-zinc-600">•</span>
-                  <span className="text-cyan-400 font-bold">150 PTS TOTAL</span>
+                  <span className="text-cyan-400 font-bold">170 PTS TOTAL</span>
                 </div>
 
                 <button
@@ -3407,11 +3407,8 @@ export default function LearnPage() {
                       CASE #001 INTAKE // WORKSTATION WKSTN-FIN-04
                     </span>
                     <p>
-                      Before you analyze physical drives or memory, you receive two digital copies of the incident intake record: <code className="text-cyan-300 bg-black/40 px-1.5 py-0.5 rounded font-mono">case-record-alpha.txt</code> and <code className="text-cyan-300 bg-black/40 px-1.5 py-0.5 rounded font-mono">case-record-bravo.txt</code>. The reference intake SHA-256 hash stored in the central ticketing vault is:
+                      Before you analyze physical drives or memory, you receive two digital copies of the incident intake record: <code className="text-cyan-300 bg-black/40 px-1.5 py-0.5 rounded font-mono">sample_evidence_original.txt</code> and <code className="text-cyan-300 bg-black/40 px-1.5 py-0.5 rounded font-mono">sample_evidence_submitted.txt</code>. The reference intake SHA-256 hash recorded by the central ticketing vault is preserved in your evidence package in <code className="text-cyan-300 bg-black/40 px-1.5 py-0.5 rounded font-mono">known_good_hash.txt</code>.
                     </p>
-                    <code className="block p-2 rounded bg-black/70 border border-cyan-500/30 font-mono text-cyan-400 text-[11px] break-all select-all font-bold">
-                      44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD
-                    </code>
                     <p>
                       One of these files has been altered to misrepresent key incident facts. Your job is to verify which record is pristine and identify what changed.
                     </p>
@@ -3583,7 +3580,7 @@ export default function LearnPage() {
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono text-xs font-bold">Part 02</span>
                       <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
-                        Tools — Forensic Software &amp; Terminal Arsenal
+                        Tools you&apos;ll use
                       </h3>
                     </div>
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
@@ -3621,15 +3618,33 @@ export default function LearnPage() {
                   </div>
 
                   {/* PART 3: GUIDED PRACTICE (GENERIC SAMPLE EVIDENCE) */}
-                  <div className="space-y-3 pt-4 border-t border-zinc-800/80">
+                  <div className="space-y-4 pt-4 border-t border-zinc-800/80">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">Part 03</span>
                       <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
-                        Guided Practice — Verification Workflow
+                        How Do We Do It? — The Verification Scenario
                       </h3>
                     </div>
+
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      Windows already has built-in tools for hashing. You don&apos;t even need to install third-party utilities. Open PowerShell and run:
+                      Let&apos;s walk through a concrete scenario you will encounter constantly in real casework:
+                    </p>
+
+                    <div className="p-4 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-3 text-xs text-zinc-300 font-sans leading-relaxed">
+                      <p className="font-semibold text-white">
+                        Imagine you have two files:
+                      </p>
+                      <ul className="list-disc list-inside space-y-1 text-zinc-300 font-mono text-xs">
+                        <li><code className="text-emerald-400 font-bold">original.txt</code> — the original evidence file seized at the scene.</li>
+                        <li><code className="text-cyan-400 font-bold">copy.txt</code> — the file delivered to your forensics lab or transferred over the network.</li>
+                      </ul>
+                      <p>
+                        Someone claims: <em>&quot;Don&apos;t worry, it&apos;s the exact same file, nothing was changed.&quot;</em> As a forensic examiner, you can never take anyone&apos;s word for it. You need mathematical proof.
+                      </p>
+                    </div>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Windows already has built-in tools for hashing. You don&apos;t even need to install third-party utilities to get started. Open PowerShell and calculate the hash of a single evidence file:
                     </p>
 
                     <div className="relative bg-black/90 p-3.5 rounded-xl border border-zinc-800 font-mono text-emerald-400 text-xs">
@@ -3639,8 +3654,12 @@ export default function LearnPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      To compare two files:
+                    <p className="text-xs text-zinc-400 font-mono">
+                      PowerShell reads every single byte in the file and computes a unique 64-character hexadecimal fingerprint. If even one character, space, or byte changes, the resulting hash changes completely (known as the <strong>avalanche effect</strong>).
+                    </p>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans pt-1">
+                      Now, calculate the hashes for both files to compare them:
                     </p>
 
                     <div className="relative bg-black/90 p-3.5 rounded-xl border border-zinc-800 font-mono text-emerald-400 text-xs space-y-1">
@@ -3651,14 +3670,77 @@ export default function LearnPage() {
                       </div>
                     </div>
 
-                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      If the hashes are different, you know the contents are different. But the hash won&apos;t tell you what changed. For two simple text files, you can start comparing their contents using:
-                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-sans">
+                      <div className="p-3 rounded-lg bg-emerald-950/20 border border-emerald-500/30">
+                        <span className="text-emerald-400 font-bold block mb-1">If the hashes match:</span>
+                        <p className="text-zinc-300">You have mathematical proof that the copy is byte-for-byte identical to the original baseline.</p>
+                      </div>
+                      <div className="p-3 rounded-lg bg-rose-950/20 border border-rose-500/30">
+                        <span className="text-rose-400 font-bold block mb-1">If the hashes differ:</span>
+                        <p className="text-zinc-300">You know with 100% certainty that the contents were altered, corrupted, or tampered with.</p>
+                      </div>
+                    </div>
 
-                    <div className="relative bg-black/90 p-3.5 rounded-xl border border-zinc-800 font-mono text-emerald-400 text-xs">
-                      <code>Compare-Object (Get-Content .\original.txt) (Get-Content .\copy.txt)</code>
-                      <div className="absolute right-2 top-2">
-                        <CopyButton text="Compare-Object (Get-Content .\original.txt) (Get-Content .\copy.txt)" />
+                    <div className="space-y-3 pt-2">
+                      <h4 className="text-sm font-bold text-white font-mono uppercase tracking-wider flex items-center gap-2">
+                        <span className="text-amber-400">⚠</span> The Critical Limitation of Hashing
+                      </h4>
+                      <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                        If the hashes are different, you know the contents are different. <strong>But the hash won&apos;t tell you what changed.</strong> It is a one-way mathematical summary: it tells you <em>that</em> a file changed, but never <em>what</em> changed, where it changed, or who changed it.
+                      </p>
+                      <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                        For two simple text files, you don&apos;t need to read hundreds of lines with your eyes. You can start comparing their contents directly in PowerShell using:
+                      </p>
+
+                      <div className="relative bg-black/90 p-3.5 rounded-xl border border-zinc-800 font-mono text-emerald-400 text-xs">
+                        <code>Compare-Object (Get-Content .\original.txt) (Get-Content .\copy.txt)</code>
+                        <div className="absolute right-2 top-2">
+                          <CopyButton text="Compare-Object (Get-Content .\original.txt) (Get-Content .\copy.txt)" />
+                        </div>
+                      </div>
+
+                      <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                        PowerShell will analyze the files line by line and display only the differences with side indicators:
+                      </p>
+
+                      <div className="p-3.5 rounded-xl bg-black/80 border border-zinc-800 font-mono text-xs space-y-1.5">
+                        <div className="text-zinc-500 text-[11px] pb-1 border-b border-zinc-800 flex justify-between">
+                          <span>Output: Line-by-Line Discrepancy</span>
+                          <span className="text-amber-400">SideIndicator</span>
+                        </div>
+                        <div className="text-zinc-400 flex justify-between py-0.5">
+                          <span>09:41  Transported to evidence locker B, shelf 5 - Reyes</span>
+                          <span className="text-rose-400 font-bold">=&gt;</span>
+                        </div>
+                        <div className="text-zinc-400 flex justify-between py-0.5">
+                          <span>09:41  Transported to evidence locker B, shelf 4 - Reyes</span>
+                          <span className="text-emerald-400 font-bold">&lt;=</span>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-800 text-xs text-zinc-300 font-sans space-y-2">
+                        <span className="font-mono text-[11px] text-cyan-400 font-bold block uppercase tracking-wider">
+                          How to Read the SideIndicator Arrows:
+                        </span>
+                        <ul className="list-disc list-inside space-y-1 text-zinc-300">
+                          <li><code className="text-emerald-400 font-mono font-bold">&lt;=</code> (pointing left): The line exists <strong>only in the original file</strong> (the first argument).</li>
+                          <li><code className="text-rose-400 font-mono font-bold">=&gt;</code> (pointing right): The line exists <strong>only in the copy file</strong> (the second argument).</li>
+                        </ul>
+                        <p className="text-zinc-400 pt-1">
+                          In seconds, you&apos;ve proven that someone changed <em>&quot;shelf 4&quot;</em> to <em>&quot;shelf 5&quot;</em>. That is the essence of evidence integrity verification.
+                        </p>
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-zinc-900/40 border border-zinc-800 text-xs text-zinc-300 font-sans space-y-1.5">
+                        <span className="font-mono text-[11px] text-purple-400 font-bold block uppercase tracking-wider">
+                          Why We Teach Both GUI Tools and PowerShell:
+                        </span>
+                        <p>
+                          PowerShell commands are fast, scriptable across thousands of files, and always available on any Windows system without installing anything.
+                        </p>
+                        <p>
+                          Meanwhile, dedicated GUI tools like <strong>HashMyFiles</strong> (NirSoft) calculate hashes for entire directories at once with color-coded mismatch alerts, and <strong>WinMerge</strong> lets you view the two files side-by-side with color-highlighted differences. Real-world DFIR practitioners use both!
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -3692,7 +3774,7 @@ export default function LearnPage() {
                       Your mission — The Tampered Case File
                     </h3>
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      As lead DFIR investigator on <strong>CASE #001</strong>, verify the conflicting evidence intake files for workstation <code>WKSTN-FIN-04</code>. Calculate their hashes against the master ticket hash (<code className="text-cyan-400 font-mono">44e29324...</code>), determine which file is pristine, and find the exact discrepancy.
+                      As lead DFIR investigator on <strong>CASE #001</strong>, verify the conflicting evidence intake files for workstation <code>WKSTN-FIN-04</code>. Calculate their hashes against the master ticket hash recorded in <code className="text-cyan-400 font-mono">known_good_hash.txt</code>, determine which file is pristine, and find the exact discrepancy.
                     </p>
                     <p className="text-sm font-bold text-amber-300 font-sans">
                       Never accept evidence without verifying its cryptographic fingerprint.
@@ -3777,7 +3859,7 @@ export default function LearnPage() {
                       </h2>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-mono text-xs font-bold">
-                      40 PTS · {ch2?.questions.length || 4} Questions
+                      50 PTS · {ch2?.questions.length || 5} Questions
                     </span>
                   </div>
 
@@ -3790,7 +3872,10 @@ export default function LearnPage() {
                       Corporate security collected an unencrypted SanDisk Cruzer 16GB USB drive from suspect M. Haddad&apos;s desk drawer. Before performing any forensic examination or file recovery, you must preserve the physical storage media bit-for-bit without modifying a single sector.
                     </p>
                     <p>
-                      You will connect the device to a hardware write-blocker (Tableau T8u), acquire duplicate images in both Raw (<code className="text-emerald-300 bg-black/40 px-1 font-mono">.dd</code>) and Expert Witness (<code className="text-emerald-300 bg-black/40 px-1 font-mono">.E01</code>) format, and verify acquisition hash parity.
+                      <strong>Lab Environment Note:</strong> In a live case, you would connect the physical 16GB USB drive to a hardware write-blocker (such as a Tableau T8u). In this lab, the seized USB is simulated using a downloadable 64MB Virtual Hard Disk (<code className="text-emerald-300 bg-black/40 px-1 font-mono">USB-EVIDENCE.vhd</code>) that Windows mounts as a physical drive.
+                    </p>
+                    <p>
+                      You will attach the virtual disk in read-only mode, acquire duplicate images in both Raw (<code className="text-emerald-300 bg-black/40 px-1 font-mono">.dd</code>) and Expert Witness (<code className="text-emerald-300 bg-black/40 px-1 font-mono">.E01</code>) format, and verify acquisition hash parity.
                     </p>
                   </div>
 
@@ -3853,11 +3938,11 @@ export default function LearnPage() {
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">Part 02</span>
                       <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
-                        Tools — Forensic Acquisition &amp; Device Identification
+                        Tools you&apos;ll use
                       </h3>
                     </div>
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      Forensic acquisition requires identifying physical drives correctly before touching imaging wizards, preserving bit-for-bit accuracy, and verifying mathematical hash parity:
+                      Before creating an image, make sure you&apos;ve selected the right drive, understand the acquisition format, and verify the hashes when it finishes:
                     </p>
 
                     <div className="overflow-x-auto">
@@ -3988,24 +4073,70 @@ export default function LearnPage() {
                         </span>
                       </div>
 
+                      {/* Step 0: Attach Evidence VHD in Read-Only Mode */}
+                      <div className="p-4 rounded-xl bg-zinc-900/60 border border-emerald-500/30 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-white text-sm font-sans flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">Step 00</span>
+                            Attach Evidence VHD in Read-Only Mode
+                          </span>
+                          <span className="text-[10px] font-mono text-emerald-400 uppercase font-bold">Write-Protection</span>
+                        </div>
+                        
+                        <div className="space-y-2 text-xs font-sans text-zinc-300 leading-relaxed">
+                          <p>
+                            <strong>Why:</strong> Windows automatically writes hidden metadata, volume identifiers, and System Volume Information folders to newly attached drives. In forensics, you must protect evidence integrity by attaching virtual disks in <strong>Read-Only</strong> mode before doing anything else.
+                          </p>
+                          <p>
+                            <strong>How to attach in Read-Only mode (choose one method):</strong>
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div className="p-3 rounded-lg bg-black/60 border border-zinc-800 space-y-1">
+                              <span className="text-emerald-400 font-bold block font-mono">Method A: Disk Management GUI</span>
+                              <p className="text-[11px] text-zinc-400">
+                                Press <code className="text-zinc-200">Win+X</code> → select <strong>Disk Management</strong> (or run <code className="text-zinc-200">diskmgmt.msc</code>). Click <strong>Action &gt; Attach VHD</strong>, browse to <code className="text-emerald-300">USB-EVIDENCE.vhd</code>, and check the <strong>&quot;Read-only&quot;</strong> checkbox.
+                              </p>
+                            </div>
+                            <div className="p-3 rounded-lg bg-black/60 border border-zinc-800 space-y-1">
+                              <span className="text-cyan-400 font-bold block font-mono">Method B: DiskPart / PowerShell</span>
+                              <p className="text-[11px] text-zinc-400 font-mono">
+                                # In Admin PowerShell:<br />
+                                Mount-VHD -Path &quot;.\USB-EVIDENCE.vhd&quot; -ReadOnly<br />
+                                # Or via DiskPart CLI:<br />
+                                select vdisk file=&quot;C:\path\to\USB-EVIDENCE.vhd&quot;<br />
+                                attach vdisk readonly
+                              </p>
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-zinc-400 italic pt-1">
+                            Once attached, note which PhysicalDrive number (e.g., PhysicalDrive1) was assigned in Disk Management. You will select this number inside FTK Imager.
+                          </p>
+                        </div>
+                      </div>
+
                       {/* Step 1: Select Evidence Source */}
                       <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-white text-sm font-sans flex items-center gap-2">
                             <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">Step 01</span>
-                            Select Evidence Source
+                            Select Evidence Source &amp; Acquisition Level
                           </span>
-                          <span className="text-[10px] font-mono text-zinc-500 uppercase">Physical vs Logical</span>
+                          <span className="text-[10px] font-mono text-zinc-500 uppercase">Physical vs Volume vs Logical</span>
                         </div>
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-2 text-xs font-sans text-zinc-300 leading-relaxed">
                             <p>
-                              <strong>How:</strong> Launch FTK Imager. Go to <code className="text-emerald-400 font-mono">File &gt; Create Disk Image...</code>. In the modal dialog, select <strong>Physical Drive</strong> rather than Logical Drive.
+                              <strong>How:</strong> Launch FTK Imager. Go to <code className="text-emerald-400 font-mono">File &gt; Create Disk Image...</code>. In the modal dialog, select <strong>Physical Drive</strong>.
                             </p>
                             <p>
-                              <strong>Why:</strong> A physical drive acquisition captures the entire device from sector 0 through the end of the media, including partition tables, volume boot records, unallocated slack space, and deleted files. A logical drive acquisition only captures what the operating system filesystem recognizes, omitting deleted clusters.
+                              <strong>Understanding the Three Acquisition Levels:</strong>
                             </p>
+                            <ul className="list-disc list-inside space-y-1 text-zinc-400">
+                              <li><strong className="text-zinc-200">Physical Disk Imaging:</strong> Bit-stream clone of the entire physical device (sector 0 to end). Captures partition tables, boot records, unpartitioned space, volume slack, and unallocated clusters across the entire disk.</li>
+                              <li><strong className="text-zinc-200">Volume-level (Logical Drive) Imaging:</strong> Acquires a single volume or partition. Crucially, volume imaging <em>can</em> include the unallocated space within that specific volume, but omits other partitions or unpartitioned space on the physical drive.</li>
+                              <li><strong className="text-zinc-200">File-level (Logical / Triage) Acquisition:</strong> Acquires only active files and directories visible to the operating system or filesystem. Does not capture unallocated space or deleted file remnants.</li>
+                            </ul>
                           </div>
                           <div
                             onClick={() => setSelectedImage({
@@ -4248,20 +4379,20 @@ export default function LearnPage() {
                       </h2>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/30 font-mono text-xs font-bold">
-                      50 PTS · {ch3?.questions.length || 5} Questions
+                      60 PTS · {ch3?.questions.length || 6} Questions
                     </span>
                   </div>
 
                   {/* Case Context Banner */}
                   <div className="p-4 rounded-xl bg-purple-950/20 border border-purple-500/30 space-y-2 font-sans text-xs text-purple-200 leading-relaxed">
                     <span className="font-mono text-[10px] text-purple-400 font-bold uppercase tracking-widest block">
-                      CASE #001 RECONNAISSANCE // WORKSTATION DISK IMAGE: WKSTN-FIN-04.E01
+                      CASE #001 RECONNAISSANCE // TRIAGE EVIDENCE FOLDER: WORKSTATION-FIN04
                     </span>
                     <p>
-                      While the suspect&apos;s seized USB is queued in the laboratory, Security Operations provides the primary bit-stream forensic image of M. Haddad&apos;s desktop computer (<code className="text-purple-300 bg-black/40 px-1 font-mono">WKSTN-FIN-04.E01</code>). The employee asserts they never accessed or exfiltrated the sensitive Q3 forecast model and only ran legitimate finance applications.
+                      While the suspect&apos;s seized USB is queued in the laboratory, Security Operations provides an extracted triage evidence folder from the accounting workstation (<code className="text-purple-300 bg-black/40 px-1 font-mono">WORKSTATION-FIN04</code>). The employee asserts they never accessed or exfiltrated the sensitive Q3 forecast model and only ran legitimate finance applications.
                     </p>
                     <p>
-                      Before attempting data carving or file recovery, you must conduct initial reconnaissance: load the image read-only in FTK Imager, inspect filesystem partitions, locate user profiles (<code className="text-purple-300 bg-black/40 px-1 font-mono">C:\Users\mhaddad</code>), and locate key forensic artifacts like <code className="text-purple-300 bg-black/40 px-1 font-mono">$MFT</code> and <code className="text-purple-300 bg-black/40 px-1 font-mono">Prefetch</code>.
+                      Before attempting deep artifact parsing, you must conduct initial reconnaissance: explore the filesystem structure, inspect user profiles in the <code className="text-purple-300 bg-black/40 px-1 font-mono">Users\</code> directory, and locate key forensic artifacts like <code className="text-purple-300 bg-black/40 px-1 font-mono">$MFT</code> and <code className="text-purple-300 bg-black/40 px-1 font-mono">Prefetch</code>.
                     </p>
                   </div>
 
@@ -4342,7 +4473,7 @@ export default function LearnPage() {
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 font-mono text-xs font-bold">Part 02</span>
                       <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
-                        Tools — Filesystem &amp; Artifact Arsenal
+                        Tools you&apos;ll use
                       </h3>
                     </div>
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
@@ -4711,7 +4842,7 @@ export default function LearnPage() {
                       <li><strong>Execution Evidence:</strong> Prefetch provides strong evidence of execution, but is not conclusive proof by itself (subject to prefetch limitations, disabled services, or anti-forensic timestomping).</li>
                       <li><strong>Correlation vs Exfiltration:</strong> Hash correlation confirms identical file contents, not how they were transferred. Direction of exfiltration requires timeline and event log correlation.</li>
                       <li><strong>Malware Attribution:</strong> Hash lookup and signature verification provide additional evidence, not necessarily conclusive proof of malware. Separate observations from suspicions.</li>
-                      <li><strong>The $MFT Record:</strong> Recording $MFT size (26,214,400 bytes) captures allocated record capacity; detailed record parsing via MFTExplorer isolates parent structures and historical directory paths.</li>
+                      <li><strong>The $MFT Record:</strong> Recording the exact $MFT byte size captures allocated record capacity; detailed record parsing via MFTExplorer isolates parent structures and historical directory paths.</li>
                     </ul>
                   </div>
                 </section>
@@ -4735,7 +4866,7 @@ export default function LearnPage() {
                       </h2>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-emerald-500 text-black font-mono font-bold text-xs shadow-lg">
-                      150 PTS COMPLETED
+                      170 PTS COMPLETED
                     </span>
                   </div>
 
