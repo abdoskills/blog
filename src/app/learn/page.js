@@ -2329,7 +2329,7 @@ const TRACKS = [
 ];
 
 export default function LearnPage() {
-  const [activeTab, setActiveTab] = useState("challenges"); // "challenges" (Individual CTF Cards - default) | "course" (THM Continuous Room) | "roadmap" (All 6 Tracks Grid)
+  const [activeTab, setActiveTab] = useState("course"); // "course" (THM Continuous Course Room - default) | "roadmap" (All 6 Tracks Roadmap)
   const [activeChallenge, setActiveChallenge] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTrack, setSelectedTrack] = useState("ALL");
@@ -2917,25 +2917,10 @@ export default function LearnPage() {
           </div>
         </header>
 
-        {/* Navigation Switcher: Individual Challenges vs Course Room vs Full 6-Track Roadmap */}
+        {/* Navigation Switcher: Course Room (Fundamentals) vs Full 6-Track Roadmap */}
         {!activeChallenge && (
           <div className="flex flex-wrap items-center justify-between gap-4 p-2 rounded-2xl bg-[#0a0a0f] border border-zinc-800/80 font-mono text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                onClick={() => {
-                  setActiveTab("challenges");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 font-bold cursor-pointer ${
-                  activeTab === "challenges"
-                    ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/20"
-                    : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
-                }`}
-              >
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>INDIVIDUAL CHALLENGES</span>
-              </button>
-
               <button
                 onClick={() => {
                   setActiveTab("course");
@@ -2947,7 +2932,8 @@ export default function LearnPage() {
                     : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
                 }`}
               >
-                <span>CONTINUOUS COURSE ROOM (PHASE 1)</span>
+                <span className="w-2 h-2 rounded-full bg-black/70 animate-pulse" />
+                <span>COURSE ROOM: FUNDAMENTALS (PHASE 1)</span>
               </button>
 
               <button
@@ -2961,12 +2947,12 @@ export default function LearnPage() {
                     : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
                 }`}
               >
-                <span>6-TRACK SYLLABUS ROADMAP</span>
+                <span>DFIR ROADMAP // ALL 6 TRACKS</span>
               </button>
             </div>
 
             <div className="flex items-center gap-2 text-[11px] text-zinc-400 pr-2">
-              <span className="text-emerald-400 font-bold uppercase tracking-wider">// CyberDefenders &bull; CTF Style</span>
+              <span className="text-emerald-400 font-bold uppercase tracking-wider">// TryHackMe Style Learning Path</span>
             </div>
           </div>
         )}
@@ -4503,272 +4489,24 @@ export default function LearnPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* VIEW 1B: INDIVIDUAL CHALLENGE LABS (DEFAULT // CYBERDEFENDERS STYLE)     */}
-        {/* ========================================================================= */}
-        {!activeChallenge && activeTab === "challenges" && (
-          <div className="space-y-8 animate-fadeIn">
-
-            {/* CASE #001 DOSSIER BANNER */}
-            <div className="bg-[#0b0c10] border border-zinc-800 rounded-2xl p-6 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-              <div className="relative z-10 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold tracking-wider uppercase">
-                      ACTIVE INVESTIGATION // CASE #001
-                    </span>
-                    <span className="text-zinc-500 font-mono text-xs">•</span>
-                    <span className="text-zinc-300 font-mono text-xs font-bold">The Missing Documents</span>
-                  </div>
-                  <div className="flex items-center gap-2 font-mono text-xs">
-                    <span className="px-2.5 py-1 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">
-                      17 Operations • 170 Points
-                    </span>
-                    <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-bold">
-                      {phase1SolvedCount} / 17 Solved
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
-                  <div className="bg-zinc-900/60 p-3 rounded-xl border border-zinc-800/80">
-                    <span className="text-zinc-500 block text-[10px] uppercase font-bold">Incident</span>
-                    <span className="text-zinc-200 font-bold">Suspected Insider Exfiltration</span>
-                  </div>
-                  <div className="bg-zinc-900/60 p-3 rounded-xl border border-zinc-800/80">
-                    <span className="text-zinc-500 block text-[10px] uppercase font-bold">Primary Suspect</span>
-                    <span className="text-emerald-400 font-bold">M. Haddad (Accounting)</span>
-                  </div>
-                  <div className="bg-zinc-900/60 p-3 rounded-xl border border-zinc-800/80">
-                    <span className="text-zinc-500 block text-[10px] uppercase font-bold">Target Workstation</span>
-                    <span className="text-zinc-200 font-bold">WKSTN-FIN-04 (Latitude 5520)</span>
-                  </div>
-                  <div className="bg-zinc-900/60 p-3 rounded-xl border border-zinc-800/80">
-                    <span className="text-zinc-500 block text-[10px] uppercase font-bold">Seized Physical Media</span>
-                    <span className="text-cyan-400 font-bold">SanDisk Cruzer (64MB VHD)</span>
-                  </div>
-                </div>
-
-                <p className="text-xs text-zinc-400 font-sans leading-relaxed">
-                  Acme Logistics: confidential corporate forecasts vanished from the accounting file share; days later a competitor launched a suspiciously similar portfolio. You are the assigned forensic analyst. Each challenge card below is an independent laboratory investigation room. Click any room to download evidence, solve operations, and submit cryptographically verified flags.
-                </p>
-              </div>
-            </div>
-
-            {/* Search & Track Filter Toolbar (matching /ctfs style) */}
-            <div className="max-w-7xl mx-auto flex flex-col gap-3">
-              <div className="bg-[#0d0d12]/90 border border-zinc-800/90 p-4 rounded-2xl backdrop-blur-xl flex flex-col md:flex-row gap-3 items-center justify-between theme-card">
-                {/* Search Input */}
-                <div className="relative w-full md:w-80">
-                  <input
-                    type="text"
-                    placeholder="Search labs, tools, concepts..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-zinc-900/80 border border-zinc-800/80 rounded-xl px-4 py-2.5 pl-10 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500/80 transition-colors"
-                  />
-                  <svg className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                  {searchQuery && (
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      className="absolute right-3 top-3 text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-
-                {/* Track Filter Pills */}
-                <div className="flex flex-wrap gap-1.5 w-full md:w-auto justify-start md:justify-end">
-                  {tracksList.map((t) => (
-                    <button
-                      key={t.id}
-                      onClick={() => setSelectedTrack(t.id)}
-                      className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold transition-all border cursor-pointer ${
-                        selectedTrack === t.id
-                          ? "theme-filter-active scale-105"
-                          : "theme-filter-inactive"
-                      }`}
-                    >
-                      {t.id === "ALL" ? "All Tracks" : `Track 0${t.id}`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Difficulty Chips Bar */}
-              <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
-                <span className="text-zinc-500 mr-1 text-[11px] uppercase tracking-wider font-bold">Difficulty:</span>
-                {difficulties.map((d) => (
-                  <button
-                    key={d}
-                    onClick={() => setSelectedDifficulty(d)}
-                    className={`px-2.5 py-1 rounded-lg transition-all font-mono text-xs border cursor-pointer ${
-                      selectedDifficulty === d
-                        ? "theme-filter-active font-bold scale-105"
-                        : "theme-filter-inactive"
-                    }`}
-                  >
-                    {d}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Results Count Header */}
-            <div className="max-w-7xl mx-auto flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono theme-badge px-3 py-1 rounded-full border">
-                  Showing {filteredChallenges.length} of {CHALLENGES.length} Labs
-                </span>
-              </div>
-              {(searchQuery || selectedTrack !== "ALL" || selectedDifficulty !== "ALL") && (
-                <button
-                  onClick={() => {
-                    setSearchQuery("");
-                    setSelectedTrack("ALL");
-                    setSelectedDifficulty("ALL");
-                  }}
-                  className="text-xs font-mono theme-text hover:underline cursor-pointer"
-                >
-                  Reset All Filters
-                </button>
-              )}
-            </div>
-
-            {/* Empty State */}
-            {filteredChallenges.length === 0 && (
-              <div className="max-w-xl mx-auto p-12 text-center border border-zinc-800 rounded-2xl bg-[#0d0d12]/80 space-y-4">
-                <p className="font-mono text-sm text-zinc-400">
-                  No forensic challenges found matching your filters.
-                </p>
-                <button
-                  onClick={() => {
-                    setSearchQuery("");
-                    setSelectedTrack("ALL");
-                    setSelectedDifficulty("ALL");
-                  }}
-                  className="font-mono text-xs px-4 py-2 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30 transition-all font-bold cursor-pointer"
-                >
-                  Clear All Filters
-                </button>
-              </div>
-            )}
-
-            {/* All Challenge Cards Grid (Standalone cards matching /ctfs design) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto w-full pb-12">
-              {filteredChallenges.map((ch) => {
-                const chSolvedCount = ch.questions.filter((q) => progress.solved && progress.solved[q.id]).length;
-                const isAllSolved = chSolvedCount === ch.questions.length;
-
-                return (
-                  <div
-                    key={ch.id}
-                    onClick={() => {
-                      setActiveChallenge(ch);
-                      setChallengeMode("challenge");
-                      setExpandedWalkthroughs({});
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="bg-[#111114] rounded-xl flex flex-col border border-zinc-800/80 transition-all duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.015] hover:shadow-[0_20px_45px_rgba(0,0,0,0.7)] hover:border-zinc-500/80 group overflow-hidden theme-card relative cursor-pointer"
-                  >
-                    {/* Vintage CRT Phosphor Top Glow Line */}
-                    <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-30 pointer-events-none" />
-
-                    {/* Banner Image */}
-                    {ch.image ? (
-                      <div className="relative w-full h-44 sm:h-48 overflow-hidden bg-black/60 border-b border-zinc-800/80">
-                        <Image
-                          src={ch.image}
-                          alt={ch.title}
-                          width={600}
-                          height={340}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        {/* Top Left Track Badge */}
-                        <div className="absolute top-3 left-3 z-20">
-                          <span className="bg-black/80 backdrop-blur-md text-emerald-400 border border-emerald-500/40 text-[10px] font-mono px-2.5 py-1 rounded-md tracking-wider uppercase font-bold shadow-lg">
-                            Track 0{ch.phase}
-                          </span>
-                        </div>
-
-                        {/* Top Right Solved Badge */}
-                        {isAllSolved && (
-                          <div className="absolute top-3 right-3 z-20">
-                            <span className="bg-emerald-950/90 backdrop-blur-md text-emerald-300 border border-emerald-500 text-[10px] font-mono px-2.5 py-1 rounded-md tracking-wider uppercase font-bold shadow-lg">
-                              SOLVED
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    ) : null}
-
-                    {/* Card Body - Clean Centered Layout */}
-                    <div className="p-5 sm:p-6 flex flex-col flex-grow text-center">
-                      <div className="flex justify-center items-center gap-2 mb-2">
-                        <p className="text-zinc-500 group-hover:text-zinc-400 transition-colors text-[11px] font-mono tracking-[0.25em] uppercase font-bold">
-                          {ch.phaseName ? ch.phaseName.toUpperCase() : "FUNDAMENTALS"} {ch.points ? `• ${ch.points} PTS` : ""}
-                        </p>
-                      </div>
-
-                      <h2 className="text-xl sm:text-2xl font-bold mb-2 transition-colors duration-300 text-zinc-100 group-hover:text-white text-center font-[family-name:var(--font-share-tech)] tracking-wide">
-                        {ch.title}
-                      </h2>
-
-                      <p className="text-zinc-400 text-xs sm:text-sm font-sans leading-relaxed text-center line-clamp-2 mb-4">
-                        {ch.category} — {ch.scenario}
-                      </p>
-
-                      {/* Clean Centered Minimalist Tags */}
-                      <div className="mt-auto pt-3.5 border-t border-zinc-800/80 flex flex-wrap justify-center gap-1.5 mb-4">
-                        {ch.tools && ch.tools.slice(0, 3).map((tool) => (
-                          <span key={tool} className="bg-zinc-900/90 text-zinc-400 border border-zinc-800/90 text-[10px] font-mono px-2.5 py-0.5 rounded tracking-wider uppercase group-hover:border-zinc-700 transition-colors">
-                            {tool}
-                          </span>
-                        ))}
-                        <span className="bg-zinc-900/90 text-zinc-400 border border-zinc-800/90 text-[10px] font-mono px-2.5 py-0.5 rounded tracking-wider uppercase">
-                          {ch.difficulty}
-                        </span>
-                      </div>
-
-                      {/* Card Footer: Progress & Launch */}
-                      <div className="pt-3 border-t border-zinc-800/80 flex justify-between items-center text-xs font-mono">
-                        <span className={isAllSolved ? "text-emerald-400 font-bold" : "text-zinc-500"}>
-                          {isAllSolved ? "Completed (100%)" : `${chSolvedCount} / ${ch.questions.length} Solved`}
-                        </span>
-                        <span className="text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-bold">
-                          Start Lab <span className="text-base leading-none">→</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================================= */}
-        {/* VIEW 1C: 6-TRACK SYLLABUS ROADMAP                                         */}
+        {/* VIEW 1B: DFIR ROADMAP (ALL 6 TRACKS & PHASE LABS)                         */}
         {/* ========================================================================= */}
         {!activeChallenge && activeTab === "roadmap" && (
-          <div className="space-y-8 animate-fadeIn">
+          <div className="space-y-12 animate-fadeIn">
+            {/* Roadmap Header */}
             <div className="border-b border-zinc-800/80 pb-6 space-y-2">
               <span className="text-xs font-mono text-emerald-400 font-bold uppercase tracking-widest block">
-                // COMPREHENSIVE DFIR CURRICULUM
+                // COMPREHENSIVE DFIR ROADMAP
               </span>
               <h2 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)]">
                 DFIR Specialization Tracks
               </h2>
               <p className="text-sm text-zinc-400 max-w-3xl font-sans">
-                Six structured learning paths covering the full lifecycle of modern digital forensics and incident response. Select any track to inspect its syllabus or launch its associated practice labs.
+                Six structured learning paths covering the full lifecycle of modern digital forensics and incident response. Track 01 is active in the Course Room; subsequent tracks follow the specialized roadmap below.
               </p>
             </div>
 
+            {/* 6 Specialization Tracks Cards Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {TRACKS.map((t) => {
                 const trackLabs = CHALLENGES.filter((c) => c.phase === t.phase);
@@ -4803,7 +4541,7 @@ export default function LearnPage() {
 
                     <div className="pt-4 border-t border-zinc-800 space-y-3">
                       <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-                        <span>Lab Operations:</span>
+                        <span>Operations Progress:</span>
                         <span className="text-emerald-400 font-bold">
                           {trackSolved} / {trackTotal} Solved
                         </span>
@@ -4811,18 +4549,217 @@ export default function LearnPage() {
 
                       <button
                         onClick={() => {
-                          setSelectedTrack(t.phase.toString());
-                          setActiveTab("challenges");
-                          window.scrollTo({ top: 0, behavior: "smooth" });
+                          if (t.phase === 1) {
+                            setActiveTab("course");
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          } else {
+                            setSelectedTrack(t.phase.toString());
+                            const el = document.getElementById("roadmap-challenges");
+                            if (el) el.scrollIntoView({ behavior: "smooth" });
+                          }
                         }}
                         className="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-emerald-500 hover:text-black text-emerald-400 border border-zinc-800 hover:border-emerald-500 text-xs font-mono font-bold transition-all text-center cursor-pointer"
                       >
-                        Explore Track Labs ({trackLabs.length}) &rarr;
+                        {t.phase === 1 ? "Open Fundamentals Course Room →" : `View Track Labs (${trackLabs.length}) →`}
                       </button>
                     </div>
                   </div>
                 );
               })}
+            </div>
+
+            {/* Roadmap Labs & Challenges Section */}
+            <div id="roadmap-challenges" className="pt-8 border-t border-zinc-800/80 space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                  <span className="text-xs font-mono text-emerald-400 font-bold uppercase tracking-wider block">
+                    // ROADMAP PRACTICE LABS
+                  </span>
+                  <h3 className="text-xl font-bold text-white font-[family-name:var(--font-share-tech)]">
+                    Hands-On Investigation Labs
+                  </h3>
+                </div>
+                <span className="text-xs font-mono theme-badge px-3 py-1 rounded-full border">
+                  Showing {filteredChallenges.length} of {CHALLENGES.length} Labs
+                </span>
+              </div>
+
+              {/* Search & Track Filter Toolbar */}
+              <div className="flex flex-col gap-3">
+                <div className="bg-[#0d0d12]/90 border border-zinc-800/90 p-4 rounded-2xl backdrop-blur-xl flex flex-col md:flex-row gap-3 items-center justify-between theme-card">
+                  {/* Search Input */}
+                  <div className="relative w-full md:w-80">
+                    <input
+                      type="text"
+                      placeholder="Search labs, tools, concepts..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full bg-zinc-900/80 border border-zinc-800/80 rounded-xl px-4 py-2.5 pl-10 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500/80 transition-colors"
+                    />
+                    <svg className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    {searchQuery && (
+                      <button
+                        onClick={() => setSearchQuery("")}
+                        className="absolute right-3 top-3 text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Track Filter Pills */}
+                  <div className="flex flex-wrap gap-1.5 w-full md:w-auto justify-start md:justify-end">
+                    {tracksList.map((t) => (
+                      <button
+                        key={t.id}
+                        onClick={() => setSelectedTrack(t.id)}
+                        className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold transition-all border cursor-pointer ${
+                          selectedTrack === t.id
+                            ? "theme-filter-active scale-105"
+                            : "theme-filter-inactive"
+                        }`}
+                      >
+                        {t.id === "ALL" ? "All Tracks" : `Track 0${t.id}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Difficulty Chips Bar */}
+                <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+                  <span className="text-zinc-500 mr-1 text-[11px] uppercase tracking-wider font-bold">Difficulty:</span>
+                  {difficulties.map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => setSelectedDifficulty(d)}
+                      className={`px-2.5 py-1 rounded-lg transition-all font-mono text-xs border cursor-pointer ${
+                        selectedDifficulty === d
+                          ? "theme-filter-active font-bold scale-105"
+                          : "theme-filter-inactive"
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Empty State */}
+              {filteredChallenges.length === 0 && (
+                <div className="max-w-xl mx-auto p-12 text-center border border-zinc-800 rounded-2xl bg-[#0d0d12]/80 space-y-4">
+                  <p className="font-mono text-sm text-zinc-400">
+                    No forensic challenges found matching your filters.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSelectedTrack("ALL");
+                      setSelectedDifficulty("ALL");
+                    }}
+                    className="font-mono text-xs px-4 py-2 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30 transition-all font-bold cursor-pointer"
+                  >
+                    Clear All Filters
+                  </button>
+                </div>
+              )}
+
+              {/* Roadmap Challenge Cards Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full pb-12">
+                {filteredChallenges.map((ch) => {
+                  const chSolvedCount = ch.questions.filter((q) => progress.solved && progress.solved[q.id]).length;
+                  const isAllSolved = chSolvedCount === ch.questions.length;
+
+                  return (
+                    <div
+                      key={ch.id}
+                      onClick={() => {
+                        if (ch.phase === 1) {
+                          setActiveTab("course");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        } else {
+                          setActiveChallenge(ch);
+                          setChallengeMode("challenge");
+                          setExpandedWalkthroughs({});
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }
+                      }}
+                      className="bg-[#111114] rounded-xl flex flex-col border border-zinc-800/80 transition-all duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.015] hover:shadow-[0_20px_45px_rgba(0,0,0,0.7)] hover:border-zinc-500/80 group overflow-hidden theme-card relative cursor-pointer"
+                    >
+                      {/* Phosphor Top Glow Line */}
+                      <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-30 pointer-events-none" />
+
+                      {/* Banner Image */}
+                      {ch.image ? (
+                        <div className="relative w-full h-44 sm:h-48 overflow-hidden bg-black/60 border-b border-zinc-800/80">
+                          <Image
+                            src={ch.image}
+                            alt={ch.title}
+                            width={600}
+                            height={340}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <div className="absolute top-3 left-3 z-20">
+                            <span className="bg-black/80 backdrop-blur-md text-emerald-400 border border-emerald-500/40 text-[10px] font-mono px-2.5 py-1 rounded-md tracking-wider uppercase font-bold shadow-lg">
+                              Track 0{ch.phase}
+                            </span>
+                          </div>
+
+                          {isAllSolved && (
+                            <div className="absolute top-3 right-3 z-20">
+                              <span className="bg-emerald-950/90 backdrop-blur-md text-emerald-300 border border-emerald-500 text-[10px] font-mono px-2.5 py-1 rounded-md tracking-wider uppercase font-bold shadow-lg">
+                                SOLVED
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      ) : null}
+
+                      {/* Card Body */}
+                      <div className="p-5 sm:p-6 flex flex-col flex-grow text-center">
+                        <div className="flex justify-center items-center gap-2 mb-2">
+                          <p className="text-zinc-500 group-hover:text-zinc-400 transition-colors text-[11px] font-mono tracking-[0.25em] uppercase font-bold">
+                            {ch.phaseName ? ch.phaseName.toUpperCase() : "FUNDAMENTALS"} {ch.points ? `• ${ch.points} PTS` : ""}
+                          </p>
+                        </div>
+
+                        <h2 className="text-xl sm:text-2xl font-bold mb-2 transition-colors duration-300 text-zinc-100 group-hover:text-white text-center font-[family-name:var(--font-share-tech)] tracking-wide">
+                          {ch.title}
+                        </h2>
+
+                        <p className="text-zinc-400 text-xs sm:text-sm font-sans leading-relaxed text-center line-clamp-2 mb-4">
+                          {ch.category} — {ch.scenario}
+                        </p>
+
+                        {/* Minimalist Tags */}
+                        <div className="mt-auto pt-3.5 border-t border-zinc-800/80 flex flex-wrap justify-center gap-1.5 mb-4">
+                          {ch.tools && ch.tools.slice(0, 3).map((tool) => (
+                            <span key={tool} className="bg-zinc-900/90 text-zinc-400 border border-zinc-800/90 text-[10px] font-mono px-2.5 py-0.5 rounded tracking-wider uppercase group-hover:border-zinc-700 transition-colors">
+                              {tool}
+                            </span>
+                          ))}
+                          <span className="bg-zinc-900/90 text-zinc-400 border border-zinc-800/90 text-[10px] font-mono px-2.5 py-0.5 rounded tracking-wider uppercase">
+                            {ch.difficulty}
+                          </span>
+                        </div>
+
+                        {/* Card Footer */}
+                        <div className="pt-3 border-t border-zinc-800/80 flex justify-between items-center text-xs font-mono">
+                          <span className={isAllSolved ? "text-emerald-400 font-bold" : "text-zinc-500"}>
+                            {isAllSolved ? "Completed (100%)" : `${chSolvedCount} / ${ch.questions.length} Solved`}
+                          </span>
+                          <span className="text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-bold">
+                            {ch.phase === 1 ? "Open in Course →" : "Start Lab →"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
