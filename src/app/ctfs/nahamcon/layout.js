@@ -8,7 +8,7 @@ export const metadata = {
     siteName: "abdoskills",
     images: [
       {
-        url: "/images/nahamcon_ctf_banner.jpg",
+        url: "https://www.abdoskills.me/images/nahamcon_ctf_banner.jpg",
         width: 1200,
         height: 630,
         alt: "NahamCon CTF Forensics Walkthroughs",
@@ -18,10 +18,10 @@ export const metadata = {
     type: "article",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "NahamCon CTF Forensics Walkthroughs // abdoskills",
     description: "Exhaustive DFIR walkthroughs for NahamCon CTF: AI agent telemetry, audio stego, MP4 freelist carving, and NEETRhythm game reversing & RDP bitmap cache forensics.",
-    images: ["/images/nahamcon_ctf_banner.jpg"],
+    images: ["https://www.abdoskills.me/images/nahamcon_ctf_banner.jpg"],
     creator: "@abdoskills",
   },
 };

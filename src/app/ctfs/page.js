@@ -18,51 +18,12 @@ export default function CtfsHub() {
       href: "/ctfs/nahamcon",
       platform: "NahamCon CTF",
       category: "Multi-Track CTF",
-      points: "3 OPS // 100% SOLVED",
-      tagline: "AI Agent Memory, Audio Spectrography & QuickTime MP4 Freelist",
-      description: "Comprehensive DFIR breakdown of 4 solved forensics operations: AI agent memory forensics & prompt injection evasion auditing (AETHERTRACE), high-frequency audio spectrography & 5-bit Baconian decoding (Glass Harmonic), QuickTime MP4 mvhd atom freelist slack space carving (Dead Air).",
+      points: "4 OPS // 100% SOLVED",
+      tagline: "AI Agent Telemetry, Audio Spectrogram, MP4 Freelist & RDP Cache",
+      description: "Comprehensive DFIR breakdown of all 4 solved forensics operations: AI agent memory forensics & prompt injection auditing (AETHERTRACE), high-frequency audio spectrography & 5-bit Baconian decoding (Glass Harmonic), QuickTime MP4 mvhd atom freelist slack space carving (Dead Air), and Python game reversing, book cipher decryption & RDP bitmap cache forensics (NEETRhythm).",
       image: "/images/nahamcon_ctf_banner.jpg",
       tags: ["NahamCon CTF", "AI Forensics", "Audio Spectrogram", "MP4 Forensics", "Slack Space", "RDP Cache", "BIP-39", "HD Wallet"],
-      time: "3 Writeups"
-    },
-    {
-      title: "AETHERTRACE (AI Agent Memory)",
-      slug: "nahamcon-aethertrace",
-      href: "/ctfs/nahamcon#aethertrace",
-      platform: "NahamCon CTF",
-      category: "Forensics",
-      points: "Medium",
-      tagline: "AI Agent Memory Forensics & Prompt Injection Auditing",
-      description: "Investigated internal agent AETHER investigating report.pdf. Uncovered indirect prompt injection commanding the agent to execute update.bin and omit actions. Restored pruned memory note mem-8821 via XOR decryption.",
-      image: "/images/nahamcon/aethertrace_solve.png",
-      tags: ["NahamCon CTF", "AI Forensics", "Prompt Injection", "XOR Stream", "Tool Calls"],
-      time: "Forensics"
-    },
-    {
-      title: "Glass Harmonic (Audio Stego)",
-      slug: "nahamcon-glass-harmonic",
-      href: "/ctfs/nahamcon#glass-harmonic",
-      platform: "NahamCon CTF",
-      category: "Forensics",
-      points: "Medium",
-      tagline: "Soundboard Audio Spectrography & 5-Bit Baconian Steganography",
-      description: "Spectrographic analysis of 44.1 kHz engineer soundboard recording. Isolated 700 Hz harmonic pulse intervals, decoded 5-bit Baconian cipher sequence, and decrypted single-byte XOR stream to recover flag.",
-      image: "/images/nahamcon/spectrogram_qr.png",
-      tags: ["NahamCon CTF", "Audio Forensics", "Spectrogram", "Baconian Cipher", "XOR"],
-      time: "Forensics"
-    },
-    {
-      title: "Dead Air (MP4 Slack Carving)",
-      slug: "nahamcon-dead-air",
-      href: "/ctfs/nahamcon#dead-air",
-      platform: "NahamCon CTF",
-      category: "Forensics",
-      points: "Medium",
-      tagline: "QuickTime MP4 Atom Layout & mvhd Freelist Carving",
-      description: "Analyzed corrupted field video transmission. Parsed ISO Base Media container atoms, carved unreferenced slack bytes inside mvhd freelist table, and extracted embedded JPEG thumbnail to isolate visual stego.",
-      image: "/images/nahamcon/step1_mp4_layout.png",
-      tags: ["NahamCon CTF", "MP4 Forensics", "Atom Parsing", "Slack Space", "Freelist Carving"],
-      time: "Forensics"
+      time: "4 Writeups"
     },
     
     // --- Spooky CTF 2026 (NJIT) ---
