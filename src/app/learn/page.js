@@ -2329,7 +2329,7 @@ const TRACKS = [
 ];
 
 export default function LearnPage() {
-  const [activeTab, setActiveTab] = useState("course"); // "course" (THM Continuous Course Room - default) | "roadmap" (All 6 Tracks Roadmap)
+  const [activeTab, setActiveTab] = useState("roadmap"); // "roadmap" (All 6 Tracks Roadmap - default) | "course" (THM Continuous Course Room)
   const [activeChallenge, setActiveChallenge] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTrack, setSelectedTrack] = useState("ALL");
@@ -2917,46 +2917,6 @@ export default function LearnPage() {
           </div>
         </header>
 
-        {/* Navigation Switcher: Course Room (Fundamentals) vs Full 6-Track Roadmap */}
-        {!activeChallenge && (
-          <div className="flex flex-wrap items-center justify-between gap-4 p-2 rounded-2xl bg-[#0a0a0f] border border-zinc-800/80 font-mono text-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                onClick={() => {
-                  setActiveTab("course");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 font-bold cursor-pointer ${
-                  activeTab === "course"
-                    ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/20"
-                    : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
-                }`}
-              >
-                <span className="w-2 h-2 rounded-full bg-black/70 animate-pulse" />
-                <span>COURSE ROOM: FUNDAMENTALS (PHASE 1)</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setActiveTab("roadmap");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 font-bold cursor-pointer ${
-                  activeTab === "roadmap"
-                    ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/20"
-                    : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
-                }`}
-              >
-                <span>DFIR ROADMAP // ALL 6 TRACKS</span>
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2 text-[11px] text-zinc-400 pr-2">
-              <span className="text-emerald-400 font-bold uppercase tracking-wider">// TryHackMe Style Learning Path</span>
-            </div>
-          </div>
-        )}
-
         {/* ========================================================================= */}
         {/* VIEW 1A: TRYHACKME STYLE COURSE ROOM (FUNDAMENTALS / PHASE 1)             */}
         {/* ========================================================================= */}
@@ -2991,14 +2951,26 @@ export default function LearnPage() {
             <div className="bg-gradient-to-r from-emerald-950/30 via-[#0e0e14] to-[#0a0a0f] border border-emerald-500/40 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-4 shadow-xl relative overflow-hidden theme-card">
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent pointer-events-none" />
               
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold uppercase tracking-wider">
-                  LEARNING PATH // FORENSIC FOUNDATIONS
-                </span>
-                <span className="text-zinc-600">•</span>
-                <span className="text-zinc-400">Track 01 of 06</span>
-                <span className="text-zinc-600">•</span>
-                <span className="text-cyan-400 font-bold">150 PTS TOTAL</span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                  <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold uppercase tracking-wider">
+                    LEARNING PATH // FORENSIC FOUNDATIONS
+                  </span>
+                  <span className="text-zinc-600">•</span>
+                  <span className="text-zinc-400">Track 01 of 06</span>
+                  <span className="text-zinc-600">•</span>
+                  <span className="text-cyan-400 font-bold">150 PTS TOTAL</span>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setActiveTab("roadmap");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="px-3.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-emerald-500 hover:text-black text-emerald-400 border border-zinc-800 hover:border-emerald-500 font-mono text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow"
+                >
+                  <span>← Back to 6-Track Roadmap</span>
+                </button>
               </div>
 
               <div>
@@ -3032,11 +3004,11 @@ export default function LearnPage() {
             </div>
 
             {/* Main Course Layout: 1 Col Left Progress Line + 3 Col TryHackMe Task Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
               
               {/* STICKY LEFT PROGRESS LINE SIDEBAR */}
               <aside className="hidden lg:block lg:col-span-1">
-                <div className="sticky top-24 bg-[#0a0a0f]/90 border border-zinc-800/80 rounded-2xl p-5 backdrop-blur-xl space-y-5 font-mono text-xs shadow-xl theme-card">
+                <div className="sticky top-6 z-20 max-h-[calc(100vh-2rem)] overflow-y-auto bg-[#0a0a0f]/95 border border-zinc-800/80 rounded-2xl p-5 backdrop-blur-xl space-y-5 font-mono text-xs shadow-xl theme-card">
                   
                   {/* Course Progress Gauge */}
                   <div>
@@ -4516,7 +4488,17 @@ export default function LearnPage() {
                 return (
                   <div
                     key={t.id}
-                    className="p-6 rounded-2xl bg-[#0e0e14]/90 border border-zinc-800/90 hover:border-emerald-500/40 transition-all flex flex-col justify-between space-y-4"
+                    onClick={() => {
+                      if (t.phase === 1) {
+                        setActiveTab("course");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      } else {
+                        setSelectedTrack(t.phase.toString());
+                        const el = document.getElementById("roadmap-challenges");
+                        if (el) el.scrollIntoView({ behavior: "smooth" });
+                      }
+                    }}
+                    className="p-6 rounded-2xl bg-[#0e0e14]/90 border border-zinc-800/90 hover:border-emerald-500/50 hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-all flex flex-col justify-between space-y-4 cursor-pointer group theme-card relative"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
