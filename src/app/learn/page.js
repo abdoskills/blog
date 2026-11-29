@@ -2173,6 +2173,7 @@ const TRACKS = [
 ];
 
 export default function LearnPage() {
+  const [activeTab, setActiveTab] = useState("course"); // "course" (THM Room for Fundamentals) | "roadmap" (All 6 Tracks Grid)
   const [activeChallenge, setActiveChallenge] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTrack, setSelectedTrack] = useState("ALL");
@@ -2188,7 +2189,36 @@ export default function LearnPage() {
   // Active question scroll indicator for sidebar
   const [activeQuestionId, setActiveQuestionId] = useState(null);
 
-  // Filterable tracks list & difficulties
+  // Scroll tracking and active section spy for left progress bar
+  const [scrollPercent, setScrollPercent] = useState(0);
+  const [activeSection, setActiveSection] = useState("intro");
+
+  // Chapter 03 Interactive Recon Checklist state
+  const [checklist, setChecklist] = useState({
+    0: false,
+    1: false,
+    2: false,
+    3: false,
+    4: false,
+    5: false,
+    6: false,
+  });
+
+  const toggleChecklist = (idx) => {
+    setChecklist((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+  const completedChecklistCount = Object.values(checklist).filter(Boolean).length;
+
+  // Memoized Phase 1 Chapters
+  const ch1 = useMemo(() => CHALLENGES.find((c) => c.id === 1), []);
+  const ch2 = useMemo(() => CHALLENGES.find((c) => c.id === 2), []);
+  const ch3 = useMemo(() => CHALLENGES.find((c) => c.id === 3), []);
+
+  const phase1Questions = useMemo(() => {
+    return [...(ch1?.questions || []), ...(ch2?.questions || []), ...(ch3?.questions || [])];
+  }, [ch1, ch2, ch3]);
+
+  // Filterable tracks list & difficulties for the Roadmap Grid
   const tracksList = useMemo(() => [
     { id: "ALL", label: "All Tracks" },
     ...TRACKS.map((t) => ({ id: t.phase.toString(), label: `Track 0${t.phase}: ${t.title}` }))
@@ -2237,6 +2267,36 @@ export default function LearnPage() {
     }
   }, []);
 
+  // Scroll tracking effect for reading progress line and active chapter spy
+  useEffect(() => {
+    if (activeTab !== "course" || activeChallenge) return;
+
+    const handleScroll = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight > 0) {
+        const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / docHeight) * 100)));
+        setScrollPercent(pct);
+      }
+
+      const sections = ["intro", "chapter-1", "chapter-2", "chapter-3", "debrief"];
+      let current = "intro";
+      for (const s of sections) {
+        const el = document.getElementById(s);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 260) {
+            current = s;
+          }
+        }
+      }
+      setActiveSection(current);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [activeTab, activeChallenge]);
+
   const saveProgress = (newSolved) => {
     let earned = 0;
     CHALLENGES.forEach((c) => {
@@ -2284,7 +2344,8 @@ export default function LearnPage() {
     }
 
     const computed = sha256(normalized);
-    const targetQ = activeChallenge?.questions.find((q) => q.id === qId);
+    // Find target question across all curriculum challenges
+    const targetQ = CHALLENGES.flatMap((c) => c.questions).find((q) => q.id === qId);
 
     if (!targetQ) return;
 
@@ -2307,6 +2368,10 @@ export default function LearnPage() {
       }));
     }
   };
+
+  const phase1SolvedCount = useMemo(() => {
+    return phase1Questions.filter((q) => progress.solved && progress.solved[q.id]).length;
+  }, [phase1Questions, progress.solved]);
 
   const toggleQuestionWalkthrough = (qId) => {
     setExpandedWalkthroughs((prev) => ({
@@ -2334,6 +2399,259 @@ export default function LearnPage() {
     }
   };
 
+  // Helper renderer for TryHackMe question cards
+  const renderQuestionCard = (q, ch) => {
+    const isSolved = progress.solved && progress.solved[q.id];
+    const fb = feedback[q.id];
+    const isWalkthroughOpen = expandedWalkthroughs[q.id];
+    const isHintOpen = visibleHints[q.id];
+
+    return (
+      <div
+        key={q.id}
+        id={`q-${q.id}`}
+        className={`p-4 sm:p-5 rounded-xl border transition-all ${
+          isSolved
+            ? "bg-emerald-950/20 border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.1)]"
+            : "bg-[#0b0c10]/90 border-zinc-800/80 hover:border-zinc-700"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2 font-mono text-xs">
+          <div className="flex items-center gap-2">
+            <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-bold">
+              Question {q.num}
+            </span>
+            <span className="text-zinc-500">•</span>
+            <span className="text-emerald-400 font-bold uppercase">{q.tag}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-cyan-400 font-bold">+{q.points} PTS</span>
+            {isSolved && (
+              <span className="px-2 py-0.5 rounded bg-emerald-500 text-black font-bold uppercase text-[10px]">
+                SOLVED
+              </span>
+            )}
+          </div>
+        </div>
+
+        <h4 className="font-sans font-bold text-sm text-white mb-2">{q.title}</h4>
+        <p className="font-mono text-xs text-zinc-300 leading-relaxed mb-4">{q.text}</p>
+
+        {/* Answer Submission Form */}
+        <div className="space-y-2">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              placeholder={isSolved ? "Solved! Flag captured." : "Enter answer or hash flag..."}
+              value={inputValues[q.id] || ""}
+              onChange={(e) => setInputValues({ ...inputValues, [q.id]: e.target.value })}
+              disabled={isSolved}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !isSolved) handleAnswerSubmit(q.id);
+              }}
+              className="flex-grow bg-zinc-900/90 border border-zinc-800 rounded-lg px-3.5 py-2 font-mono text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 disabled:opacity-60"
+            />
+            <button
+              onClick={() => handleAnswerSubmit(q.id)}
+              disabled={isSolved}
+              className={`px-4 py-2 rounded-lg font-mono text-xs font-bold transition-all shrink-0 ${
+                isSolved
+                  ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 cursor-default"
+                  : "bg-emerald-500 hover:bg-emerald-400 text-black shadow-lg shadow-emerald-500/20 cursor-pointer"
+              }`}
+            >
+              {isSolved ? "Completed ✓" : "Submit Flag"}
+            </button>
+          </div>
+
+          {fb && (
+            <div
+              className={`p-2.5 rounded font-mono text-xs border ${
+                fb.type === "success"
+                  ? "bg-emerald-950/40 border-emerald-500/50 text-emerald-300"
+                  : "bg-red-950/40 border-red-500/50 text-red-300"
+              }`}
+            >
+              {fb.msg}
+            </div>
+          )}
+        </div>
+
+        {/* Hint & Walkthrough Bar */}
+        <div className="pt-3 mt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <div className="flex items-center gap-2">
+            {q.hint && (
+              <button
+                onClick={() => setVisibleHints({ ...visibleHints, [q.id]: !isHintOpen })}
+                className="text-amber-400 hover:text-amber-300 hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <span>💡</span> {isHintOpen ? "Hide Hint" : "Need Hint?"}
+              </button>
+            )}
+          </div>
+
+          {q.walkthrough && (
+            <button
+              onClick={() => toggleQuestionWalkthrough(q.id)}
+              className="text-cyan-400 hover:text-cyan-300 hover:underline flex items-center gap-1 font-bold cursor-pointer"
+            >
+              <span>{isWalkthroughOpen ? "▲ Hide Walkthrough" : "▼ Detailed Walkthrough"}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Hint Content */}
+        {isHintOpen && q.hint && (
+          <div className="mt-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-xs leading-relaxed">
+            <span className="font-bold uppercase tracking-wider block mb-1">// Forensic Hint:</span>
+            {q.hint}
+          </div>
+        )}
+
+        {/* Detailed Walkthrough Content */}
+        {isWalkthroughOpen && q.walkthrough && (
+          <div className="mt-4 pt-4 border-t border-zinc-800/80 space-y-4 font-mono text-xs text-zinc-300">
+            <div className="p-4 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-3">
+              <span className="text-[10px] text-cyan-400 uppercase tracking-widest font-bold block">
+                // Step-by-Step Investigation Walkthrough
+              </span>
+              <h5 className="font-sans font-bold text-sm text-white">{q.walkthrough.heading}</h5>
+
+              {q.walkthrough.paragraphs?.map((p, pIdx) => (
+                <p key={pIdx} className="text-zinc-300 font-sans leading-relaxed text-xs">
+                  {p}
+                </p>
+              ))}
+
+              {q.walkthrough.cmd && (
+                <div className="space-y-1">
+                  <span className="text-[10px] text-zinc-500 uppercase font-mono">Execute Command:</span>
+                  <div className="relative bg-black/90 p-3 rounded-lg border border-zinc-800 font-mono text-emerald-400 text-xs overflow-x-auto">
+                    <code>{q.walkthrough.cmd}</code>
+                    <div className="absolute right-2 top-2">
+                      <CopyButton text={q.walkthrough.cmd} />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {q.walkthrough.output && (
+                <div className="space-y-1">
+                  <span className="text-[10px] text-zinc-500 uppercase font-mono">Console Output:</span>
+                  <pre className="bg-[#050508] p-3 rounded-lg border border-zinc-800/80 text-zinc-400 text-[11px] overflow-x-auto whitespace-pre font-mono">
+                    {q.walkthrough.output}
+                  </pre>
+                </div>
+              )}
+
+              {q.walkthrough.forensicInsight && (
+                <div className="p-3 rounded bg-cyan-950/30 border border-cyan-500/30 text-cyan-300 font-sans text-xs">
+                  <span className="font-mono font-bold uppercase tracking-wider block mb-1">Forensic Insight:</span>
+                  {q.walkthrough.forensicInsight}
+                </div>
+              )}
+
+              {q.walkthrough.keyFinding && (
+                <div className="p-2.5 rounded bg-emerald-950/30 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold">
+                  Key Finding: {q.walkthrough.keyFinding}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Helper renderer for Lab Evidence Package Box
+  const renderEvidencePackageBox = (ch) => {
+    if (!ch?.evidencePackage) return null;
+    const pkg = ch.evidencePackage;
+
+    return (
+      <div className="p-4 sm:p-5 rounded-xl bg-[#090a0f] border border-zinc-800/90 space-y-3 font-mono text-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+          <div>
+            <span className="text-[10px] text-emerald-400 uppercase tracking-widest font-bold block">
+              Lab Evidence Package
+            </span>
+            <span className="font-sans font-bold text-white text-sm">
+              {pkg.title} ({pkg.size})
+            </span>
+          </div>
+          <div>
+            {pkg.zipPath?.startsWith("http") ? (
+              <a
+                href={pkg.zipPath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-colors"
+              >
+                <span>Download / Access Official Resource ↗</span>
+              </a>
+            ) : (
+              <a
+                href={pkg.zipPath}
+                download
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-colors"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Download Evidence (.zip)</span>
+              </a>
+            )}
+          </div>
+        </div>
+
+        {pkg.files && (
+          <div className="space-y-1.5">
+            <span className="text-[10px] text-zinc-500 uppercase tracking-wider block font-bold">
+              Included Files / Tool References:
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {pkg.files.map((f, fIdx) => (
+                <div
+                  key={fIdx}
+                  className="p-2.5 rounded-lg bg-zinc-900/60 border border-zinc-800 flex items-center justify-between gap-2"
+                >
+                  <div className="truncate">
+                    <span className="text-zinc-200 font-bold block truncate text-[11px]">{f.name}</span>
+                    <span className="text-zinc-500 text-[10px] block truncate">{f.desc}</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {f.preview && (
+                      <button
+                        onClick={() => setPreviewFile(f)}
+                        className="text-[10px] text-cyan-400 hover:underline cursor-pointer"
+                      >
+                        Preview
+                      </button>
+                    )}
+                    {f.path.startsWith("http") ? (
+                      <a
+                        href={f.path}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[10px] text-emerald-400 hover:underline"
+                      >
+                        Open ↗
+                      </a>
+                    ) : (
+                      <a href={f.path} download className="text-[10px] text-emerald-400 hover:underline">
+                        Get
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const totalPoints = CHALLENGES.reduce((acc, c) => acc + c.points, 0);
   const earnedPoints = progress.points || 0;
   const totalQuestions = CHALLENGES.reduce((acc, c) => acc + c.questions.length, 0);
@@ -2344,7 +2662,7 @@ export default function LearnPage() {
     <div className="flex flex-col min-h-screen relative z-10 text-zinc-200 selection:bg-emerald-500/30 selection:text-emerald-200">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-8 flex-grow">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-8 flex-grow">
         
         {/* ========================================================================= */}
         {/* TOP STATUS BAR & GAMIFICATION WIDGET                                      */}
@@ -2353,15 +2671,15 @@ export default function LearnPage() {
           <div>
             <div className="flex items-center gap-2 font-mono text-xs text-emerald-400 mb-1">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-bold uppercase tracking-widest">DFIR TRAINING GROUND // CYBERDEFENDERS STYLE</span>
+              <span className="font-bold uppercase tracking-widest">DFIR TRAINING GROUND // TRYHACKME STYLE</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)] tracking-wide">
-              {activeChallenge ? activeChallenge.title : "Learn & Practice"}
+              {activeChallenge ? activeChallenge.title : "DFIR Learning Path"}
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl font-sans">
               {activeChallenge 
                 ? `${activeChallenge.phaseName} • ${activeChallenge.category} • ${activeChallenge.points} PTS`
-                : "Hands-on browser-based digital forensics lab with downloadable challenge evidence, incident scenarios, CTF questions, and on-demand walkthrough writeups."
+                : "A structured digital forensics course with interactive task cards, left progress tracking, evidence integrity exercises, disk acquisition, and triage reconnaissance."
               }
             </p>
           </div>
@@ -2394,7 +2712,7 @@ export default function LearnPage() {
 
             <button
               onClick={handleResetProgress}
-              className="text-[11px] font-mono text-zinc-500 hover:text-red-400 border border-zinc-800 hover:border-red-500/40 px-2.5 py-1.5 rounded transition-all"
+              className="text-[11px] font-mono text-zinc-500 hover:text-red-400 border border-zinc-800 hover:border-red-500/40 px-2.5 py-1.5 rounded transition-all cursor-pointer"
               title="Reset progress stored in localStorage"
             >
               Reset
@@ -2402,10 +2720,1219 @@ export default function LearnPage() {
           </div>
         </header>
 
-        {/* ========================================================================= */}
-        {/* VIEW 1: HUB / CHALLENGE SELECTION                                        */}
-        {/* ========================================================================= */}
+        {/* Navigation Switcher: Course Room (Fundamentals) vs Full 6-Track Roadmap */}
         {!activeChallenge && (
+          <div className="flex flex-wrap items-center justify-between gap-4 p-2 rounded-2xl bg-[#0a0a0f] border border-zinc-800/80 font-mono text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => {
+                  setActiveTab("course");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 font-bold cursor-pointer ${
+                  activeTab === "course"
+                    ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/20"
+                    : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
+                }`}
+              >
+                <span className="w-2 h-2 rounded-full bg-black/70 animate-pulse" />
+                <span>COURSE ROOM: FUNDAMENTALS (PHASE 1)</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setActiveTab("roadmap");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 font-bold cursor-pointer ${
+                  activeTab === "roadmap"
+                    ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/20"
+                    : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
+                }`}
+              >
+                <span>DFIR ROADMAP // ALL 6 TRACKS</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 text-[11px] text-zinc-400 pr-2">
+              <span className="text-emerald-400 font-bold uppercase tracking-wider">// TryHackMe Style Learning Path</span>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* VIEW 1A: TRYHACKME STYLE COURSE ROOM (FUNDAMENTALS / PHASE 1)             */}
+        {/* ========================================================================= */}
+        {!activeChallenge && activeTab === "course" && (
+          <div className="space-y-8 animate-fadeIn">
+            
+            {/* Mobile Progress Bar (Visible on mobile/tablet) */}
+            <div className="lg:hidden sticky top-0 z-30 bg-[#0d0d12]/95 border-b border-zinc-800/90 px-4 py-2.5 backdrop-blur-xl flex items-center justify-between font-mono text-xs">
+              <div className="flex items-center gap-2 truncate">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span className="text-emerald-400 font-bold truncate">
+                  {activeSection === "intro"
+                    ? "00. Foundations Intro"
+                    : activeSection === "chapter-1"
+                    ? "01. The Tampered File"
+                    : activeSection === "chapter-2"
+                    ? "02. First Image"
+                    : activeSection === "chapter-3"
+                    ? "03. Recon the Drive"
+                    : "04. Course Summary"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-zinc-400 text-[10px]">{scrollPercent}% read</span>
+                <div className="w-16 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-emerald-400 transition-all duration-150" style={{ width: `${scrollPercent}%` }} />
+                </div>
+              </div>
+            </div>
+
+            {/* Course Path Overview Banner */}
+            <div className="bg-gradient-to-r from-emerald-950/30 via-[#0e0e14] to-[#0a0a0f] border border-emerald-500/40 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-4 shadow-xl relative overflow-hidden theme-card">
+              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent pointer-events-none" />
+              
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold uppercase tracking-wider">
+                  LEARNING PATH // FORENSIC FOUNDATIONS
+                </span>
+                <span className="text-zinc-600">•</span>
+                <span className="text-zinc-400">Track 01 of 06</span>
+                <span className="text-zinc-600">•</span>
+                <span className="text-cyan-400 font-bold">150 PTS TOTAL</span>
+              </div>
+
+              <div>
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)] tracking-wide">
+                  Path: Fundamentals (Phase 1 — Foundations)
+                </h1>
+                <p className="text-xs sm:text-sm text-zinc-300 font-sans mt-2 max-w-4xl leading-relaxed">
+                  An interactive, hands-on operational course covering evidence integrity, cryptographic hashing, physical disk imaging with FTK Imager, and initial filesystem reconnaissance before deep-dive incident response.
+                </p>
+              </div>
+
+              {/* Path Metadata Pill Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 font-mono text-xs">
+                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                  <span className="text-zinc-500 block text-[10px] uppercase">Difficulty</span>
+                  <span className="text-emerald-400 font-bold">Beginner / Foundations</span>
+                </div>
+                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                  <span className="text-zinc-500 block text-[10px] uppercase">Estimated Time</span>
+                  <span className="text-zinc-200 font-bold">~3-4 Hours</span>
+                </div>
+                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                  <span className="text-zinc-500 block text-[10px] uppercase">Curriculum</span>
+                  <span className="text-zinc-200 font-bold">3 Chapters · 11 Labs</span>
+                </div>
+                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                  <span className="text-zinc-500 block text-[10px] uppercase">Questions Solved</span>
+                  <span className="text-cyan-400 font-bold">{phase1SolvedCount} / 11 Solved</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Main Course Layout: 1 Col Left Progress Line + 3 Col TryHackMe Task Content */}
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+              
+              {/* STICKY LEFT PROGRESS LINE SIDEBAR */}
+              <aside className="hidden lg:block lg:col-span-1">
+                <div className="sticky top-24 bg-[#0a0a0f]/90 border border-zinc-800/80 rounded-2xl p-5 backdrop-blur-xl space-y-5 font-mono text-xs shadow-xl theme-card">
+                  
+                  {/* Course Progress Gauge */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-bold">Course Progress</span>
+                      <span className="text-emerald-400 font-bold text-xs">{scrollPercent}%</span>
+                    </div>
+                    <div className="w-full h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                      <div
+                        className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-150"
+                        style={{ width: `${scrollPercent}%` }}
+                      />
+                    </div>
+                    <div className="flex justify-between items-center text-[10px] text-zinc-500 mt-1">
+                      <span>{scrollPercent}% read</span>
+                      <span>{100 - scrollPercent}% left</span>
+                    </div>
+                  </div>
+
+                  {/* Section Stepper with Continuous Vertical Progress Rail */}
+                  <div className="pt-3 border-t border-zinc-800/80 space-y-3">
+                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest block font-bold">
+                      // Roadmap Navigation
+                    </span>
+
+                    <div className="relative pl-6 space-y-4">
+                      {/* Background Rail */}
+                      <div className="absolute left-[9px] top-2 bottom-2 w-[2px] bg-zinc-800" />
+                      
+                      {/* Active Fill Rail */}
+                      <div
+                        className="absolute left-[9px] top-2 w-[2px] bg-gradient-to-b from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-150"
+                        style={{ height: `${Math.min(100, Math.max(8, scrollPercent))}%` }}
+                      />
+
+                      {/* Step Items */}
+                      {[
+                        { id: "intro", num: "00", title: "Introduction", sub: "Phase 1 Foundations" },
+                        { id: "chapter-1", num: "01", title: "The Tampered File", sub: "Evidence Integrity · Hashing" },
+                        { id: "chapter-2", num: "02", title: "First Image", sub: "FTK Imager · Disk Imaging" },
+                        { id: "chapter-3", num: "03", title: "Recon the Drive", sub: "Filesystem & Artifacts" },
+                        { id: "debrief", num: "04", title: "Course Debrief", sub: "What You've Learned" },
+                      ].map((step) => {
+                        const isActive = activeSection === step.id;
+                        return (
+                          <button
+                            key={step.id}
+                            onClick={() => {
+                              document.getElementById(step.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }}
+                            className="group text-left flex items-start gap-3 w-full relative cursor-pointer"
+                          >
+                            {/* Stepper Dot on Rail */}
+                            <div
+                              className={`absolute -left-6 top-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center text-[9px] font-bold transition-all ${
+                                isActive
+                                  ? "bg-emerald-500 border-emerald-400 text-black shadow-[0_0_12px_rgba(16,185,129,0.5)] scale-110"
+                                  : "bg-[#0a0a0f] border-zinc-700 text-zinc-500 group-hover:border-zinc-500"
+                              }`}
+                            >
+                              {step.num}
+                            </div>
+
+                            <div>
+                              <span
+                                className={`block font-bold text-xs transition-colors ${
+                                  isActive ? "text-emerald-400 font-sans" : "text-zinc-300 group-hover:text-white font-sans"
+                                }`}
+                              >
+                                {step.title}
+                              </span>
+                              <span className="block text-[10px] text-zinc-500 truncate">{step.sub}</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Lab Questions Progress */}
+                  <div className="pt-3 border-t border-zinc-800/80 space-y-2">
+                    <div className="flex justify-between items-center text-[10px]">
+                      <span className="text-zinc-400 uppercase tracking-widest font-bold">Phase 1 Questions</span>
+                      <span className="text-cyan-400 font-bold">{phase1SolvedCount} / 11 Solved</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                      <div
+                        className="h-full bg-cyan-400 transition-all duration-300"
+                        style={{ width: `${(phase1SolvedCount / 11) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Quick View Switcher */}
+                  <div className="pt-3 border-t border-zinc-800/80">
+                    <button
+                      onClick={() => {
+                        setActiveTab("roadmap");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="w-full py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-[11px] font-mono transition-all text-center block cursor-pointer"
+                    >
+                      View Full 6-Track Roadmap ↗
+                    </button>
+                  </div>
+
+                </div>
+              </aside>
+
+              {/* MAIN TRYHACKME TASK STREAM */}
+              <div className="lg:col-span-3 space-y-10">
+
+                {/* ========================================================================= */}
+                {/* TASK 00: PHASE 1 — FOUNDATIONS INTRODUCTION                              */}
+                {/* ========================================================================= */}
+                <section
+                  id="intro"
+                  className="bg-[#0e0e14]/95 border border-zinc-800/90 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl theme-card relative overflow-hidden"
+                >
+                  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent pointer-events-none" />
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
+                    <div>
+                      <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-widest block">
+                        TASK 00 // INTRODUCTION
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide mt-1">
+                        PHASE 1 — Foundations
+                      </h2>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800 font-mono text-xs">
+                      Reading Time: 3 min
+                    </span>
+                  </div>
+
+                  <div className="space-y-4 font-sans text-sm text-zinc-300 leading-relaxed">
+                    <p>
+                      Before we start investigating hackers, recovering deleted files, or figuring out how malware got into a system, we need to learn a few things first.
+                    </p>
+                    <p>
+                      Imagine someone gives you a laptop and says, &quot;Someone hacked this. Find out what happened.&quot;
+                    </p>
+                    <p>
+                      Where do you start? Do you turn it on? Open some files? Run an antivirus? Look for malware?
+                    </p>
+                    <p className="font-bold text-amber-300">
+                      What if something you do accidentally deletes the evidence you were supposed to find?
+                    </p>
+                    <p>
+                      That&apos;s why we&apos;re starting with the foundations. They&apos;re not the most exciting part of DFIR, but they&apos;re the reason we can trust everything we find later.
+                    </p>
+                  </div>
+
+                  {/* Visual Callout */}
+                  <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/30 flex items-start gap-3">
+                    <span className="text-emerald-400 font-mono font-bold text-sm shrink-0">[i]</span>
+                    <p className="font-sans text-xs text-emerald-300 leading-relaxed">
+                      <strong>The Golden Rule of DFIR:</strong> Digital evidence is fragile. If you alter the evidence during examination, you invalidate the entire chain of custody and make your findings inadmissible in court.
+                    </p>
+                  </div>
+
+                  <div className="pt-2 flex justify-end">
+                    <button
+                      onClick={() => {
+                        document.getElementById("chapter-1")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                      className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono text-xs font-bold transition-all flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>Start Chapter 01: The Tampered Case File</span>
+                      <span>↓</span>
+                    </button>
+                  </div>
+                </section>
+
+                {/* ========================================================================= */}
+                {/* TASK 01: CHAPTER 01 — THE TAMPERED CASE FILE                             */}
+                {/* ========================================================================= */}
+                <section
+                  id="chapter-1"
+                  className="bg-[#0e0e14]/95 border border-zinc-800/90 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl theme-card relative overflow-hidden"
+                >
+                  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent pointer-events-none" />
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
+                    <div>
+                      <span className="text-[10px] font-mono text-cyan-400 font-bold uppercase tracking-widest block">
+                        TASK 01 // EVIDENCE INTEGRITY · HASHING
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide mt-1">
+                        Chapter 01 — The Tampered Case File
+                      </h2>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-mono text-xs font-bold">
+                      60 PTS · 5 Questions
+                    </span>
+                  </div>
+
+                  {/* Subsection: What's the problem? */}
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      What&apos;s the problem?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Imagine you&apos;re investigating a crime and someone gives you a file containing important evidence.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      You save it on your computer, go home, and come back the next morning.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      The file is still there. Same name, same size, same everything.
+                    </p>
+                    <p className="text-sm font-bold text-amber-300 leading-relaxed font-sans">
+                      But how do you know nobody changed anything inside it?
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Someone could have changed a single letter, an IP address, a date, or even a username without you noticing.
+                    </p>
+                    <p className="text-sm font-bold text-emerald-400 leading-relaxed font-sans">
+                      This is where hashing comes in.
+                    </p>
+                  </div>
+
+                  {/* Subsection: What is a hash? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      What is a hash?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Think of a hash as a digital fingerprint of a file&apos;s contents.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      You give a file to a hashing algorithm, and it gives you back a string of characters.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Even the smallest change inside that file will almost certainly produce a completely different hash.
+                    </p>
+
+                    {/* Interactive Hash Comparison Demonstration */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs pt-2">
+                      <div className="p-3.5 rounded-xl bg-[#090a0f] border border-zinc-800 space-y-2">
+                        <span className="text-[10px] text-zinc-400 uppercase tracking-wider block font-bold">Original evidence</span>
+                        <div className="p-2 rounded bg-black/60 border border-zinc-800/80 text-emerald-400">
+                          Access granted to user: <span className="font-bold underline">admin</span>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[10px] text-zinc-500 uppercase block">SHA-256 (shortened):</span>
+                          <code className="text-[11px] text-cyan-400 break-all font-bold">7a92b4f18c03e821...</code>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-[#090a0f] border border-emerald-500/40 space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-[10px] text-emerald-400 uppercase tracking-wider block font-bold">Evidence copy</span>
+                          <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-bold">MATCHES</span>
+                        </div>
+                        <div className="p-2 rounded bg-black/60 border border-zinc-800/80 text-emerald-400">
+                          Access granted to user: <span className="font-bold underline">admin</span>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[10px] text-zinc-500 uppercase block">SHA-256 (Identical):</span>
+                          <code className="text-[11px] text-cyan-400 break-all font-bold">7a92b4f18c03e821...</code>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-[#090a0f] border border-red-500/40 space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-[10px] text-red-400 uppercase tracking-wider block font-bold">Change 1 character</span>
+                          <span className="text-[10px] bg-red-500/20 text-red-300 px-1.5 py-0.5 rounded font-bold">MISMATCH</span>
+                        </div>
+                        <div className="p-2 rounded bg-black/60 border border-red-500/30 text-red-400">
+                          Access granted to user: <span className="font-bold underline text-amber-300">Admin</span>
+                        </div>
+                        <div className="space-y-0.5">
+                          <span className="text-[10px] text-zinc-500 uppercase block">SHA-256 (Avalanche):</span>
+                          <code className="text-[11px] text-red-400 break-all font-bold">c830f576e1919d3f...</code>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-zinc-400 font-mono italic">
+                      Notice that we only changed a lowercase letter to an uppercase one. The hash changed completely. That&apos;s what makes hashing so useful.
+                    </p>
+                  </div>
+
+                  {/* Subsection: Why should you care as a DFIR analyst? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      Why should you care as a DFIR analyst?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Imagine spending three days investigating a computer, finding evidence, and writing an entire report.
+                    </p>
+                    <p className="text-sm font-mono text-zinc-200 pl-3 border-l-2 border-emerald-500">
+                      Then someone asks you: &quot;How do we know you didn&apos;t modify the evidence yourself?&quot;
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Without a previously recorded hash and proper evidence handling, answering that question becomes much harder.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Hashing helps you demonstrate that the evidence you&apos;re analyzing matches the evidence you originally collected.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      It doesn&apos;t tell you who changed a file, when they changed it, or whether it was already modified before you collected it. It tells you whether the contents match a known fingerprint.
+                    </p>
+                  </div>
+
+                  {/* Subsection: When would you actually use this? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      When would you actually use this?
+                    </h3>
+                    
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left font-mono text-xs border border-zinc-800 rounded-xl overflow-hidden">
+                        <thead className="bg-zinc-900/90 text-zinc-300 border-b border-zinc-800">
+                          <tr>
+                            <th className="p-3 font-bold uppercase">Situation</th>
+                            <th className="p-3 font-bold uppercase">Why hash it?</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800/80 text-zinc-300">
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-emerald-400 font-bold">Collecting evidence</td>
+                            <td className="p-3">Record its original fingerprint</td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-cyan-400 font-bold">Copying evidence</td>
+                            <td className="p-3">Verify the copy matches byte-for-byte</td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-purple-400 font-bold">Receiving evidence from another analyst</td>
+                            <td className="p-3">Check its integrity before analysis</td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-amber-400 font-bold">Finding malware</td>
+                            <td className="p-3">Identify and compare suspicious files against known samples</td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-rose-400 font-bold">Finishing an investigation</td>
+                            <td className="p-3">Verify preserved evidence hasn&apos;t changed during storage</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="p-3 rounded-lg bg-zinc-900/80 border border-zinc-800 text-xs text-zinc-400 font-mono">
+                      Tip: You might also use a suspicious file&apos;s hash to search threat intelligence platforms such as VirusTotal, without uploading the actual file.
+                    </div>
+                  </div>
+
+                  {/* Subsection: How do we do it? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      How do we do it?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Windows already has a tool for this. You don&apos;t even need to install anything. Open PowerShell and run:
+                    </p>
+
+                    <div className="relative bg-black/90 p-3.5 rounded-xl border border-zinc-800 font-mono text-emerald-400 text-xs">
+                      <code>Get-FileHash .\evidence.txt -Algorithm SHA256</code>
+                      <div className="absolute right-2 top-2">
+                        <CopyButton text="Get-FileHash .\evidence.txt -Algorithm SHA256" />
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      To compare two files:
+                    </p>
+
+                    <div className="relative bg-black/90 p-3.5 rounded-xl border border-zinc-800 font-mono text-emerald-400 text-xs space-y-1">
+                      <code>Get-FileHash .\original.txt -Algorithm SHA256</code><br />
+                      <code>Get-FileHash .\copy.txt -Algorithm SHA256</code>
+                      <div className="absolute right-2 top-2">
+                        <CopyButton text={"Get-FileHash .\\original.txt -Algorithm SHA256\nGet-FileHash .\\copy.txt -Algorithm SHA256"} />
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      If the hashes are different, you know the contents are different. But the hash won&apos;t tell you what changed. For two simple text files, you can start comparing their contents using:
+                    </p>
+
+                    <div className="relative bg-black/90 p-3.5 rounded-xl border border-zinc-800 font-mono text-emerald-400 text-xs">
+                      <code>Compare-Object (Get-Content .\original.txt) (Get-Content .\copy.txt)</code>
+                      <div className="absolute right-2 top-2">
+                        <CopyButton text="Compare-Object (Get-Content .\original.txt) (Get-Content .\copy.txt)" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Subsection: Your mission */}
+                  <div className="space-y-3 pt-2 border-t border-zinc-800/80">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      Your mission — The Tampered Case File
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      You&apos;ve been given two case files that are supposed to be identical. Your job is to verify that claim. Calculate their hashes, compare the results, and figure out exactly what changed.
+                    </p>
+                    <p className="text-sm font-bold text-amber-300 font-sans">
+                      Don&apos;t trust a file just because it looks normal.
+                    </p>
+
+                    {/* Evidence Package Box */}
+                    {ch1 && renderEvidencePackageBox(ch1)}
+                  </div>
+
+                  {/* Interactive Questions for Chapter 01 */}
+                  {ch1 && (
+                    <div className="space-y-4 pt-4 border-t border-zinc-800/80">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs text-zinc-400 uppercase tracking-widest font-bold">
+                          // Chapter 01 Interactive Lab Questions
+                        </span>
+                        <span className="font-mono text-xs text-emerald-400 font-bold">
+                          {ch1.questions.filter((q) => progress.solved && progress.solved[q.id]).length} / {ch1.questions.length} Solved
+                        </span>
+                      </div>
+
+                      <div className="space-y-4">
+                        {ch1.questions.map((q) => renderQuestionCard(q, ch1))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Remember this callout */}
+                  <div className="p-4 rounded-xl bg-[#090a0f] border border-cyan-500/30 space-y-1.5 font-mono text-xs">
+                    <span className="text-[10px] text-cyan-400 uppercase tracking-widest font-bold block">
+                      // Remember this
+                    </span>
+                    <p className="text-zinc-200 font-sans leading-relaxed">
+                      Hashing answers &quot;Has the content changed compared to what I previously recorded?&quot;
+                    </p>
+                    <p className="text-zinc-400 font-sans leading-relaxed">
+                      It doesn&apos;t answer &quot;What happened?&quot; or &quot;Who did it?&quot; That&apos;s your job as an investigator.
+                    </p>
+                  </div>
+                </section>
+
+                {/* ========================================================================= */}
+                {/* TASK 02: CHAPTER 02 — FIRST IMAGE                                        */}
+                {/* ========================================================================= */}
+                <section
+                  id="chapter-2"
+                  className="bg-[#0e0e14]/95 border border-zinc-800/90 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl theme-card relative overflow-hidden"
+                >
+                  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent pointer-events-none" />
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
+                    <div>
+                      <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-widest block">
+                        TASK 02 // EVIDENCE ACQUISITION · FTK IMAGER · DISK IMAGING
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide mt-1">
+                        Chapter 02 — First Image
+                      </h2>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-mono text-xs font-bold">
+                      40 PTS · 3 Questions
+                    </span>
+                  </div>
+
+                  {/* Subsection: Why can't we just open the USB? */}
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      Why can&apos;t we just open the USB?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Someone hands you a USB drive that might contain evidence of an incident. Your first instinct is probably to plug it in, open File Explorer, and start looking around.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Makes sense, right?
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      The problem is that operating systems can interact with storage devices in the background. They might create files, update filesystem information, or perform other automatic operations.
+                    </p>
+                    <p className="text-sm font-bold text-amber-300 leading-relaxed font-sans">
+                      You could change evidence without even realizing it.
+                    </p>
+                    <p className="text-sm font-bold text-emerald-400 leading-relaxed font-sans">
+                      So instead of investigating the original drive directly, we create a forensic image and investigate that.
+                    </p>
+                  </div>
+
+                  {/* Subsection: What's a forensic image? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      What&apos;s a forensic image?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      You probably already know how to copy files from a USB. But a forensic image is different.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      A normal copy usually copies the files you can see. A physical forensic image captures the readable sectors of the storage device, including areas where deleted files or other hidden information might still exist.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Imagine someone deletes a suspicious document before giving you their USB. If you just copy the visible files, you&apos;ll probably miss it.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      But with a forensic image, you might be able to recover parts of that deleted document, provided the underlying data hasn&apos;t already been erased or overwritten.
+                    </p>
+                  </div>
+
+                  {/* Subsection: Meet FTK Imager */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      Meet FTK Imager
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      FTK Imager is a tool that helps you collect and examine digital evidence. It allows you to create forensic images, explore filesystems, inspect file contents, export files, and verify acquired evidence.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Think of it as one of the first tools you&apos;ll encounter in a digital forensics investigation.
+                    </p>
+                  </div>
+
+                  {/* Subsection: What's the difference between DD and E01? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      What&apos;s the difference between DD and E01?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      You&apos;ll encounter these two formats a lot:
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-xs pt-1">
+                      <div className="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-white text-sm font-sans">Raw Image (.dd)</span>
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-bold uppercase">Sector Clone</span>
+                        </div>
+                        <p className="text-zinc-300 font-sans text-xs leading-relaxed">
+                          A straightforward sector-by-sector copy. Imagine photocopying every page of a notebook. Nothing fancy, just a copy of what&apos;s there. It&apos;s simple, widely supported, and typically takes up as much space as the data range you&apos;re imaging when uncompressed.
+                        </p>
+                      </div>
+
+                      <div className="p-4 rounded-xl bg-zinc-900/80 border border-emerald-500/40 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-emerald-400 text-sm font-sans">E01 Image (.E01)</span>
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold uppercase">Expert Witness</span>
+                        </div>
+                        <p className="text-zinc-300 font-sans text-xs leading-relaxed">
+                          A dedicated forensic evidence format. Imagine photocopying that same notebook, but also putting it inside a documented evidence package. It supports compression, case information, examiner details, integrity verification, and splitting large images into smaller files.
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-zinc-400 font-mono italic">
+                      Both formats can preserve the same underlying disk data. E01 isn&apos;t automatically more accurate just because it contains more features.
+                    </p>
+                  </div>
+
+                  {/* Subsection: When would you use disk imaging? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      When would you use disk imaging?
+                    </h3>
+                    <ul className="list-disc list-inside space-y-1.5 text-sm text-zinc-300 font-sans">
+                      <li>A company suspects an employee stole confidential documents using a USB.</li>
+                      <li>A ransomware infection occurred, and you need to investigate the affected hard drive.</li>
+                      <li>Someone deleted important files and claims they never existed.</li>
+                    </ul>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      In these situations, preserving the storage device before investigating it can be extremely important.
+                    </p>
+                    <p className="text-xs text-amber-300/90 font-mono">
+                      Note: Not every investigation starts with disk imaging. Sometimes you need to collect volatile evidence, such as RAM, running processes, or network connections, before shutting down a computer. You&apos;ll learn more about that later.
+                    </p>
+                  </div>
+
+                  {/* Subsection: How does the acquisition process work? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      How does the acquisition process work?
+                    </h3>
+
+                    <div className="p-4 rounded-xl bg-black/60 border border-zinc-800 space-y-3 font-mono text-xs">
+                      <span className="text-[10px] text-zinc-500 uppercase tracking-widest block font-bold">
+                        // Acquisition Flowchart
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="p-2 rounded bg-zinc-900 border border-zinc-800 text-zinc-200">
+                          1. Original evidence (USB/drive)
+                        </span>
+                        <span className="text-emerald-400 font-bold">→</span>
+                        <span className="p-2 rounded bg-zinc-900 border border-zinc-800 text-amber-300">
+                          2. Write protection
+                        </span>
+                        <span className="text-emerald-400 font-bold">→</span>
+                        <span className="p-2 rounded bg-zinc-900 border border-zinc-800 text-cyan-300">
+                          3. FTK Imager (.dd or .E01)
+                        </span>
+                        <span className="text-emerald-400 font-bold">→</span>
+                        <span className="p-2 rounded bg-zinc-900 border border-zinc-800 text-emerald-300">
+                          4. Verify integrity (hashes)
+                        </span>
+                        <span className="text-emerald-400 font-bold">→</span>
+                        <span className="p-2 rounded bg-emerald-500 text-black font-bold">
+                          5. Start investigation
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      In real investigations, you&apos;d also document who collected the evidence, when it was collected, where it was stored, and who accessed it.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans font-bold text-emerald-400">
+                      This is called chain of custody. Basically, keeping track of what happened to the evidence while it was in your possession.
+                    </p>
+                  </div>
+
+                  {/* Subsection: Your mission */}
+                  <div className="space-y-3 pt-2 border-t border-zinc-800/80">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      Your mission — First Image
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      You&apos;ve received a USB drive as evidence. Using FTK Imager, create two forensic images of the device: one in raw DD format and another in E01 format. Explore the differences between them and verify the acquisitions.
+                    </p>
+                    <p className="text-xs text-zinc-400 font-mono italic">
+                      Something interesting to think about: the hash of the E01 container file itself won&apos;t necessarily match the DD file&apos;s hash. The E01 contains additional metadata and case notes. What matters is verifying the underlying acquired raw data.
+                    </p>
+
+                    {/* Evidence Package Box */}
+                    {ch2 && renderEvidencePackageBox(ch2)}
+                  </div>
+
+                  {/* Interactive Questions for Chapter 02 */}
+                  {ch2 && (
+                    <div className="space-y-4 pt-4 border-t border-zinc-800/80">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs text-zinc-400 uppercase tracking-widest font-bold">
+                          // Chapter 02 Interactive Lab Questions
+                        </span>
+                        <span className="font-mono text-xs text-emerald-400 font-bold">
+                          {ch2.questions.filter((q) => progress.solved && progress.solved[q.id]).length} / {ch2.questions.length} Solved
+                        </span>
+                      </div>
+
+                      <div className="space-y-4">
+                        {ch2.questions.map((q) => renderQuestionCard(q, ch2))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Remember this callout */}
+                  <div className="p-4 rounded-xl bg-[#090a0f] border border-emerald-500/30 space-y-1.5 font-mono text-xs">
+                    <span className="text-[10px] text-emerald-400 uppercase tracking-widest font-bold block">
+                      // Remember this
+                    </span>
+                    <p className="text-zinc-200 font-sans leading-relaxed">
+                      You&apos;re an investigator, not just someone browsing through files.
+                    </p>
+                    <p className="text-zinc-400 font-sans leading-relaxed">
+                      Preserve the evidence first. Investigate the verified copy.
+                    </p>
+                  </div>
+                </section>
+
+                {/* ========================================================================= */}
+                {/* TASK 03: CHAPTER 03 — RECON THE DRIVE                                    */}
+                {/* ========================================================================= */}
+                <section
+                  id="chapter-3"
+                  className="bg-[#0e0e14]/95 border border-zinc-800/90 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl theme-card relative overflow-hidden"
+                >
+                  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-400 to-transparent pointer-events-none" />
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
+                    <div>
+                      <span className="text-[10px] font-mono text-purple-400 font-bold uppercase tracking-widest block">
+                        TASK 03 // FILESYSTEM ANALYSIS · ARTIFACT DISCOVERY · METHODOLOGY
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide mt-1">
+                        Chapter 03 — Recon the Drive
+                      </h2>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/30 font-mono text-xs font-bold">
+                      50 PTS · 3 Questions
+                    </span>
+                  </div>
+
+                  {/* Subsection: Okay, we've got an image. Now what? */}
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      Okay, we&apos;ve got an image. Now what?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      You&apos;ve successfully acquired a forensic image. You open it and find thousands of files, hundreds of folders, weird extensions, system files, and things you&apos;ve never seen before.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Where do you even start?
+                    </p>
+                    <p className="text-sm font-bold text-red-400 leading-relaxed font-sans">
+                      One of the biggest mistakes beginners make is immediately looking for malware.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      You don&apos;t even know what this computer was used for yet.
+                    </p>
+                    <p className="text-sm font-bold text-emerald-400 leading-relaxed font-sans">
+                      Before finding something suspicious, you need to understand what you&apos;re looking at.
+                    </p>
+                  </div>
+
+                  {/* Subsection: What is a filesystem? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      What is a filesystem?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      A filesystem is how an operating system organizes and keeps track of everything stored on a drive.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Imagine a library. The books are your files. The shelves are your folders. The library&apos;s catalogue keeps track of where everything is located and information about each book. A filesystem does something similar.
+                    </p>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left font-mono text-xs border border-zinc-800 rounded-xl overflow-hidden">
+                        <thead className="bg-zinc-900/90 text-zinc-300 border-b border-zinc-800">
+                          <tr>
+                            <th className="p-3 font-bold uppercase">Filesystem</th>
+                            <th className="p-3 font-bold uppercase">Commonly found on</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800/80 text-zinc-300">
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-cyan-400 font-bold">NTFS</td>
+                            <td className="p-3">Windows computers</td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-emerald-400 font-bold">FAT32</td>
+                            <td className="p-3">USB drives and older devices</td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-purple-400 font-bold">exFAT</td>
+                            <td className="p-3">External storage and large USB drives</td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-amber-400 font-bold">ext4</td>
+                            <td className="p-3">Linux computers</td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-rose-400 font-bold">APFS</td>
+                            <td className="p-3">Modern Apple macOS &amp; iOS computers</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <p className="text-xs text-zinc-400 font-mono italic">
+                      Knowing the filesystem helps you understand what kind of evidence might be available and which tools you should use to analyze it.
+                    </p>
+                  </div>
+
+                  {/* Subsection: Getting familiar with a Windows drive */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      Getting familiar with a Windows drive
+                    </h3>
+
+                    {/* Directory Tree Structure */}
+                    <div className="p-4 rounded-xl bg-[#08090d] border border-zinc-800 font-mono text-xs space-y-2">
+                      <span className="text-[10px] text-zinc-500 uppercase tracking-widest block font-bold">
+                        // Windows Drive Recon Map (C:\)
+                      </span>
+                      <div className="pl-2 space-y-2 text-zinc-300 border-l border-zinc-800">
+                        <div>
+                          <span className="text-emerald-400 font-bold">C:\Users\</span>
+                          <span className="text-zinc-400 text-[11px] ml-2 block sm:inline">User activity (Desktop, Documents, Downloads, AppData)</span>
+                        </div>
+                        <div>
+                          <span className="text-cyan-400 font-bold">C:\Windows\</span>
+                          <span className="text-zinc-400 text-[11px] ml-2 block sm:inline">System artifacts (Prefetch, System32\config Registry, winevt\Logs)</span>
+                        </div>
+                        <div>
+                          <span className="text-amber-400 font-bold">C:\Program Files\ &amp; ProgramData\</span>
+                          <span className="text-zinc-400 text-[11px] ml-2 block sm:inline">Installed software, background services, and persistence</span>
+                        </div>
+                        <div>
+                          <span className="text-purple-400 font-bold">C:\$Recycle.Bin\</span>
+                          <span className="text-zinc-400 text-[11px] ml-2 block sm:inline">Deleted files, original timestamps, and deletion logs</span>
+                        </div>
+                        <div>
+                          <span className="text-rose-400 font-bold">C:\$MFT</span>
+                          <span className="text-zinc-400 text-[11px] ml-2 block sm:inline">Master File Table (NTFS records of every file and folder)</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Each of these locations can tell you something different about the computer. You don&apos;t need to memorize everything right now. Just understand that different types of evidence live in different places.
+                    </p>
+                  </div>
+
+                  {/* Subsection: What is a forensic artifact? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      What is a forensic artifact?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Computers leave traces behind when things happen. When you open an application, download a document, connect a USB, or log into Windows, the system may record information about that activity.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      These traces are called forensic artifacts. Think of them as footprints. Even when someone leaves the room, their footprints might still be there.
+                    </p>
+                    <p className="text-sm font-bold text-zinc-200 font-sans">
+                      Let&apos;s meet some of the most important ones:
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 font-mono text-xs">
+                      <div className="p-4 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-1.5">
+                        <span className="text-emerald-400 font-bold block text-sm font-sans">$MFT — Master File Table</span>
+                        <p className="text-zinc-400 font-sans text-xs leading-relaxed">
+                          The NTFS filesystem&apos;s catalogue of files and folders. Records file names, locations, timestamps, and deleted file entries.
+                        </p>
+                        <span className="text-[10px] text-zinc-500 block uppercase">Useful: file creation / deletion triage</span>
+                      </div>
+
+                      <div className="p-4 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-1.5">
+                        <span className="text-cyan-400 font-bold block text-sm font-sans">Prefetch (.pf)</span>
+                        <p className="text-zinc-400 font-sans text-xs leading-relaxed">
+                          Windows pre-loads application memory for faster launches. Proves program execution, run counts, and execution timestamps.
+                        </p>
+                        <span className="text-[10px] text-zinc-500 block uppercase">Location: C:\Windows\Prefetch</span>
+                      </div>
+
+                      <div className="p-4 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-1.5">
+                        <span className="text-purple-400 font-bold block text-sm font-sans">Windows Registry</span>
+                        <p className="text-zinc-400 font-sans text-xs leading-relaxed">
+                          Database of configuration settings. Stores traces of connected USB devices, user activity, startup keys, and system info.
+                        </p>
+                        <span className="text-[10px] text-zinc-500 block uppercase">Location: C:\Windows\System32\config</span>
+                      </div>
+
+                      <div className="p-4 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-1.5">
+                        <span className="text-amber-400 font-bold block text-sm font-sans">Recycle Bin</span>
+                        <p className="text-zinc-400 font-sans text-xs leading-relaxed">
+                          Deleting a file doesn&apos;t mean evidence disappears. Holds records of deleted files, original paths, and deletion dates.
+                        </p>
+                        <span className="text-[10px] text-zinc-500 block uppercase">Location: C:\$Recycle.Bin</span>
+                      </div>
+
+                      <div className="p-4 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-1.5 md:col-span-2 lg:col-span-2">
+                        <span className="text-rose-400 font-bold block text-sm font-sans">Windows Event Logs (.evtx)</span>
+                        <p className="text-zinc-400 font-sans text-xs leading-relaxed">
+                          Records system events: user logons (Event ID 4624/4625), service installations (7045), errors, and security audits for timeline building.
+                        </p>
+                        <span className="text-[10px] text-zinc-500 block uppercase">Location: C:\Windows\System32\winevt\Logs</span>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-zinc-400 font-mono italic">
+                      Don&apos;t worry about analyzing all of these yet. For now, you just need to know they exist, where to find them, and why they matter.
+                    </p>
+                  </div>
+
+                  {/* Subsection: Why are timestamps important? */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      Why are timestamps important?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Finding a suspicious file is useful. Knowing when it appeared is even more useful.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Imagine finding these three pieces of evidence during an investigation:
+                    </p>
+
+                    <div className="p-4 rounded-xl bg-black/60 border border-zinc-800 font-mono text-xs space-y-2.5">
+                      <span className="text-[10px] text-zinc-500 uppercase tracking-widest block font-bold">
+                        // Example Investigation Timeline
+                      </span>
+                      <div className="space-y-2">
+                        <div className="flex items-start gap-3 p-2 rounded bg-zinc-900/60 border border-zinc-800">
+                          <span className="text-emerald-400 font-bold shrink-0">1. 10:00 AM</span>
+                          <div>
+                            <span className="text-white font-bold block">File Created</span>
+                            <span className="text-zinc-400 text-xs">A suspicious executable appears in the Downloads folder.</span>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-3 p-2 rounded bg-zinc-900/60 border border-zinc-800">
+                          <span className="text-cyan-400 font-bold shrink-0">2. 10:03 AM</span>
+                          <div>
+                            <span className="text-white font-bold block">Execution Artifact</span>
+                            <span className="text-zinc-400 text-xs">Prefetch evidence indicates that the executable ran.</span>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-3 p-2 rounded bg-zinc-900/60 border border-zinc-800">
+                          <span className="text-purple-400 font-bold shrink-0">3. 10:05 AM</span>
+                          <div>
+                            <span className="text-white font-bold block">Service Installed</span>
+                            <span className="text-zinc-400 text-xs">An event log records the installation of a new service.</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Individually, these are just pieces of information. Together, they give you a possible story of what happened. This is called timeline analysis, and you&apos;ll be doing a lot of it in DFIR.
+                    </p>
+                    <p className="text-xs text-zinc-400 font-mono italic">
+                      Just remember that timestamps can be modified, affected by system clock settings, or interpreted incorrectly because of time zones. One artifact alone doesn&apos;t necessarily prove your theory.
+                    </p>
+                  </div>
+
+                  {/* Subsection: What should you look for first? Checklist */}
+                  <div className="space-y-3 pt-2">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      What should you look for first?
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      When you receive an unfamiliar forensic image, try to answer some basic questions before diving deeper:
+                    </p>
+
+                    {/* Interactive Checklist Widget */}
+                    <div className="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-3 font-mono text-xs">
+                      <div className="flex justify-between items-center border-b border-zinc-800 pb-2">
+                        <span className="font-bold text-zinc-200 uppercase tracking-wider">
+                          Initial Investigation Checklist
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold">
+                          {completedChecklistCount} / 7 Completed
+                        </span>
+                      </div>
+                      <div className="space-y-2">
+                        {[
+                          "What operating system was installed?",
+                          "What filesystem is being used?",
+                          "Which user profiles exist?",
+                          "What applications are present?",
+                          "When were interesting files created or modified?",
+                          "Which forensic artifacts are available?",
+                          "Is anything obviously unusual?",
+                        ].map((item, idx) => (
+                          <label
+                            key={idx}
+                            onClick={() => toggleChecklist(idx)}
+                            className="flex items-center gap-3 p-2 rounded hover:bg-zinc-800/60 cursor-pointer transition-colors"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={!!checklist[idx]}
+                              onChange={() => {}}
+                              className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-emerald-500 focus:ring-0 cursor-pointer"
+                            />
+                            <span className={checklist[idx] ? "line-through text-zinc-500 font-sans" : "text-zinc-200 font-sans"}>
+                              {item}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      These questions give you context. For example, finding a penetration testing tool on a security engineer&apos;s computer might be completely normal. Finding the same tool on an accountant&apos;s computer might deserve further investigation.
+                    </p>
+                    <p className="text-sm font-bold text-emerald-400 leading-relaxed font-sans">
+                      Context changes how you interpret evidence.
+                    </p>
+                  </div>
+
+                  {/* Subsection: Your mission */}
+                  <div className="space-y-3 pt-2 border-t border-zinc-800/80">
+                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                      Your mission — Recon the Drive
+                    </h3>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      You&apos;ve received an unfamiliar forensic image. Nobody told you who used this computer, what operating system it runs, or what happened to it.
+                    </p>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Open the image in FTK Imager without modifying the evidence and start exploring. Identify the operating system, discover the user profiles, examine file timestamps, and locate the forensic artifacts we&apos;ve discussed.
+                    </p>
+                    <p className="text-sm font-bold text-amber-300 font-sans">
+                      You&apos;re not hunting an attacker yet. You&apos;re getting to know the environment where your investigation will take place.
+                    </p>
+
+                    {/* Evidence Package Box */}
+                    {ch3 && renderEvidencePackageBox(ch3)}
+                  </div>
+
+                  {/* Interactive Questions for Chapter 03 */}
+                  {ch3 && (
+                    <div className="space-y-4 pt-4 border-t border-zinc-800/80">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs text-zinc-400 uppercase tracking-widest font-bold">
+                          // Chapter 03 Interactive Lab Questions
+                        </span>
+                        <span className="font-mono text-xs text-emerald-400 font-bold">
+                          {ch3.questions.filter((q) => progress.solved && progress.solved[q.id]).length} / {ch3.questions.length} Solved
+                        </span>
+                      </div>
+
+                      <div className="space-y-4">
+                        {ch3.questions.map((q) => renderQuestionCard(q, ch3))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Remember this callout */}
+                  <div className="p-4 rounded-xl bg-[#090a0f] border border-purple-500/30 space-y-1.5 font-mono text-xs">
+                    <span className="text-[10px] text-purple-400 uppercase tracking-widest font-bold block">
+                      // Remember this
+                    </span>
+                    <p className="text-zinc-200 font-sans leading-relaxed">
+                      Don&apos;t jump to conclusions just because something looks suspicious.
+                    </p>
+                    <p className="text-zinc-400 font-sans leading-relaxed">
+                      Finding evidence and understanding evidence are two completely different skills.
+                    </p>
+                  </div>
+                </section>
+
+                {/* ========================================================================= */}
+                {/* TASK 04: PHASE 1 — WHAT YOU'VE ACTUALLY LEARNED                          */}
+                {/* ========================================================================= */}
+                <section
+                  id="debrief"
+                  className="bg-[#0e0e14]/95 border border-emerald-500/40 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-2xl relative overflow-hidden theme-card"
+                >
+                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent pointer-events-none" />
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
+                    <div>
+                      <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-widest block">
+                        COURSE MILESTONE // PHASE 1 DEBRIEF
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-silkscreen)] tracking-wide mt-1">
+                        Phase 1 — What you&apos;ve actually learned
+                      </h2>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-emerald-500 text-black font-mono font-bold text-xs shadow-lg">
+                      150 PTS COMPLETED
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
+                    <div className="p-4 rounded-xl bg-black/60 border border-emerald-500/30 space-y-2">
+                      <span className="text-emerald-400 font-bold block text-sm font-sans">Chapter 01 — Trust the evidence</span>
+                      <p className="text-zinc-300 font-sans leading-relaxed text-xs">
+                        Verify that its contents haven&apos;t changed. Hashing proves evidentiary integrity before judicial authorities.
+                      </p>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-black/60 border border-cyan-500/30 space-y-2">
+                      <span className="text-cyan-400 font-bold block text-sm font-sans">Chapter 02 — Preserve the evidence</span>
+                      <p className="text-zinc-300 font-sans leading-relaxed text-xs">
+                        Collect it without unnecessarily modifying the original. Master hardware write-blocking and E01 bit-stream containers.
+                      </p>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-black/60 border border-purple-500/30 space-y-2">
+                      <span className="text-purple-400 font-bold block text-sm font-sans">Chapter 03 — Understand the evidence</span>
+                      <p className="text-zinc-300 font-sans leading-relaxed text-xs">
+                        Know what you&apos;re looking at before investigating it. Audit filesystems, user profiles, and high-value artifacts.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-5 rounded-xl bg-zinc-900/80 border border-zinc-800 font-sans text-sm text-zinc-300 leading-relaxed space-y-2">
+                    <p>
+                      You haven&apos;t caught a hacker yet. You haven&apos;t analyzed malware or solved a complicated incident.
+                    </p>
+                    <p className="font-bold text-white">
+                      But you&apos;ve learned something that every good forensic investigator needs to know: how to start an investigation properly.
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
+                    <span className="text-zinc-400">
+                      Ready to dive into NTFS filesystem carving and Windows artifacts?
+                    </span>
+                    <button
+                      onClick={() => {
+                        setActiveTab("roadmap");
+                        setSelectedTrack("2");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-black font-bold hover:opacity-90 transition-all shadow-lg shadow-emerald-500/20 cursor-pointer"
+                    >
+                      Proceed to Phase 2: Disk Forensics →
+                    </button>
+                  </div>
+                </section>
+
+              </div>
+            </div>
+
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* VIEW 1B: ROADMAP GRID (ALL 6 TRACKS // COMPACT CARDS)                    */}
+        {/* ========================================================================= */}
+        {!activeChallenge && activeTab === "roadmap" && (
           <div className="space-y-8 animate-fadeIn">
             {/* Search & Track Filter Toolbar (matching /ctfs style) */}
             <div className="max-w-7xl mx-auto flex flex-col gap-3">
@@ -2425,7 +3952,7 @@ export default function LearnPage() {
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-3 top-3 text-zinc-500 hover:text-zinc-300 transition-colors"
+                      className="absolute right-3 top-3 text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -2440,7 +3967,7 @@ export default function LearnPage() {
                     <button
                       key={t.id}
                       onClick={() => setSelectedTrack(t.id)}
-                      className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold transition-all border ${
+                      className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold transition-all border cursor-pointer ${
                         selectedTrack === t.id
                           ? "theme-filter-active scale-105"
                           : "theme-filter-inactive"
@@ -2459,7 +3986,7 @@ export default function LearnPage() {
                   <button
                     key={d}
                     onClick={() => setSelectedDifficulty(d)}
-                    className={`px-2.5 py-1 rounded-lg transition-all font-mono text-xs border ${
+                    className={`px-2.5 py-1 rounded-lg transition-all font-mono text-xs border cursor-pointer ${
                       selectedDifficulty === d
                         ? "theme-filter-active font-bold scale-105"
                         : "theme-filter-inactive"
@@ -2485,7 +4012,7 @@ export default function LearnPage() {
                     setSelectedTrack("ALL");
                     setSelectedDifficulty("ALL");
                   }}
-                  className="text-xs font-mono theme-text hover:underline"
+                  className="text-xs font-mono theme-text hover:underline cursor-pointer"
                 >
                   Reset All Filters
                 </button>
@@ -2504,7 +4031,7 @@ export default function LearnPage() {
                     setSelectedTrack("ALL");
                     setSelectedDifficulty("ALL");
                   }}
-                  className="font-mono text-xs px-4 py-2 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30 transition-all font-bold"
+                  className="font-mono text-xs px-4 py-2 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30 transition-all font-bold cursor-pointer"
                 >
                   Clear All Filters
                 </button>
