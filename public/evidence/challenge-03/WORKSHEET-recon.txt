@@ -1,34 +1,32 @@
-# WORKSHEET — Challenge 03 (your first recon report)
+# WORKSHEET — Chapter 03 (your Case #001 recon report)
 
-## System overview
-- Filesystem type:        __________
-- OS version:             __________
-- Computer name (if found): __________
-- Timezone/timestamp notes: __________
+## User analysis
+- Q3.1 Primary username: __________
+- How did you rule out the other profile folders (which were templates)?
+  ________________________________________________________________
 
-## Users
-List all user profiles found:
-1. __________
-2. __________
-3. __________
+## Execution evidence
+- Q3.2 Prefetch file count: ______
+- Q3.3 Masquerading process name: ______________________________
+- Why is this masquerade effective against a casual reviewer?
+  ________________________________________________________________
 
-## Activity
-- 5 most recently modified files:
-  1. ______________________________ (timestamp: __________)
-  2. ______________________________ (timestamp: __________)
-  3. ______________________________ (timestamp: __________)
-  4. ______________________________ (timestamp: __________)
-  5. ______________________________ (timestamp: __________)
+## Persistence hunting
+- Q3.4 Startup folder file: ______________________________
+- Path where you found it: __________________________________________
 
-## Suspicious spots checklist
-- [ ] Startup folder contents (anything unusual? list)
-- [ ] Prefetch exists? Count of files: ______
-- [ ] Registry hives present: SAM / SECURITY / SOFTWARE / SYSTEM?
-- [ ] Weird recent files in System32: ______
-- [ ] $MFT / $LogFile visible: ______
+## Filesystem metadata
+- Q3.5 $MFT size (bytes): __________
 
-## Your recon summary (3-5 sentences)
-What kind of machine is this, who used it, and did anything stand out?
-________________________________________________________________
-________________________________________________________________
-________________________________________________________________
+## Cross-drive correlation (the Chapter 2 connection)
+- Q3.6 Workstation Q3-forecast.xlsx hash vs USB copy: same / different?
+  ______
+- Workstation hash: ________________________________________
+- If identical — what does that suggest about how the USB got that file?
+  ________________________________________________________________
+
+## Analyst flag list (for Phase 2 deep-dive)
+Flag anything suspicious you noticed beyond the questions (paths!):
+1. ________________________________________________________________
+2. ________________________________________________________________
+3. ________________________________________________________________

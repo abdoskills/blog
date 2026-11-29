@@ -217,6 +217,12 @@ Conclusion:      [ ] authentic   [ ] tampered`
         answer: "be20e8fe15e8fa4c3bdd739f692b6473",
         answerHash: ["6aba44ffef3f47b26be9b0ae32fcedb476cf3fb19910e97757eb2b672fef51ec"],
         hint: "Run: certutil -hashfile sample_evidence_original.txt MD5",
+        hints: [
+          "Use certutil -hashfile <file> MD5 or Get-FileHash -Algorithm MD5.",
+          "Make sure to hash the original file, not the submitted copy.",
+          "The result is 32 hexadecimal characters starting with be20... and ending with ...6473"
+        ],
+        analystNote: "Observation: Recorded hash of the original file establishes the cryptographic baseline.",
         walkthrough: {
           stepNum: "01",
           heading: "Step 1: Get the Original File's Stamp (MD5)",
@@ -253,6 +259,12 @@ CertUtil: -hashfile command completed successfully.`,
         answer: "4c1fdac5dd391dadb29b7e9592ce4f2a",
         answerHash: ["eabcf068e40fbf2766e64244089fed65349663095d14510457200b7881861e59"],
         hint: "Run certutil on sample_evidence_submitted.txt MD5",
+        hints: [
+          "Run the same hashing tool against sample_evidence_submitted.txt.",
+          "Compare this result against the hash from question 1.1.",
+          "The result is 32 hexadecimal characters starting with 4c1f... and ending with ...4f2a"
+        ],
+        analystNote: "Different MD5 proves that the submitted file content differs from the original record.",
         walkthrough: {
           stepNum: "02",
           heading: "Step 2: Hash the Submitted Copy (Did it change?)",
@@ -287,6 +299,12 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
         answer: "44e29324b8fa8092f03f5b810d88e853b70511181cee68821c2477051eb091fd",
         answerHash: ["9d554c8a58f35864c499b60281dbf0c5e3ad609227e668db6063af32f0270629"],
         hint: "(Get-FileHash sample_evidence_original.txt -Algorithm SHA256).Hash",
+        hints: [
+          "Run: Get-FileHash -LiteralPath sample_evidence_original.txt -Algorithm SHA256",
+          "The hash output is exactly 64 hexadecimal characters.",
+          "Matches the reference string recorded in known_good_hash.txt."
+        ],
+        analystNote: "SHA-256 is the recommended modern algorithm. A single altered character causes an avalanche effect producing a completely different hash.",
         walkthrough: {
           stepNum: "03",
           heading: "Step 3: Calculating SHA-256 (The Recommended Modern Standard)",
@@ -322,6 +340,12 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
         answer: "no",
         answerHash: ["9390298f3fb0c5b160498935d79cb139aef28e1c47358b4bbba61862b9c26e59"],
         hint: "Compare the computed hashes or check known_good_hash.txt",
+        hints: [
+          "Compare the hashes from question 1.1 and 1.2.",
+          "A single character or bit difference means they are not identical.",
+          "Answer with either yes or no."
+        ],
+        analystNote: "Confirmed: The submitted copy is not the same data.",
         walkthrough: {
           stepNum: "04",
           heading: "Step 4: Putting the Three Codes Side-by-Side",
@@ -349,6 +373,12 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
         answer: "5",
         answerHash: ["ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"],
         hint: "Compare-Object (Get-Content file1) (Get-Content file2)",
+        hints: [
+          "Diff the two files using Compare-Object or a text editor.",
+          "Inspect line 26 under the CHAIN OF CUSTODY section.",
+          "In the original it was shelf 4; what single digit does submitted say?"
+        ],
+        analystNote: "Observation: Shelf 4 became Shelf 5. Someone modified the physical evidence custody record.",
         walkthrough: {
           stepNum: "05",
           heading: "Step 5: Find Exactly What Changed (PowerShell Diff)",
@@ -383,6 +413,12 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
         answer: "tampered",
         answerHash: ["d121be3103007b41edf96f8262925f8c7d61894afe9a041843b631f69445bc57"],
         hint: "The cryptographic mismatch and altered shelf prove tampering.",
+        hints: [
+          "The cryptographic hashes have rendered the verdict: mismatch.",
+          "Enter either authentic or tampered.",
+          "One word: tampered."
+        ],
+        analystNote: "Confirmed finding: Tampered. Chain of custody is broken; only the original with recorded hash stands.",
         walkthrough: {
           stepNum: "06",
           heading: "Step 6: Render Your Official Verdict",
@@ -513,23 +549,54 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
     title: "First Image",
     category: "Forensic Imaging & Verification",
     difficulty: "Beginner",
-    points: 40,
+    points: 50,
     time: "1-2 hours",
     tools: ["FTK Imager", "PowerShell", "Get-FileHash"],
     image: "/images/learn/IMG-06.png",
-    scenario: "You are handed a physical USB storage drive seized from a suspect. The cardinal rule of digital forensics: analysts NEVER examine original physical media directly. The original drive is bagged in an anti-static tamper-evident container, while a bit-stream forensic clone is captured using write-blocking technology. You will master raw bit-stream acquisition (dd) versus Expert Witness Format (E01) containers.",
+    scenario: "You are handed a physical USB storage drive seized from suspect M. Haddad. The cardinal rule of digital forensics: analysts NEVER examine original physical media directly. The original drive is bagged in an anti-static tamper-evident container, while a bit-stream forensic clone is captured using write-blocking technology. You will acquire the seized 64MB FAT32 VHD as a physical drive in FTK Imager, understand dd vs E01 containers, and verify acquisition integrity.",
     caseDetails: {
-      caseNum: "2026-1152",
-      target: "SanDisk Cruzer 16GB USB Flash Drive",
-      officer: "Digital Forensics Unit Intake",
+      caseNum: "2026-1148",
+      target: "SanDisk Cruzer 16GB USB (Seized Personal Media)",
+      officer: "Ofc. J. Reyes, badge #2207",
       date: "2026-11-20 11:30 UTC",
-      witness: "Seized from workstation during search warrant execution."
+      witness: "Seized from M. Haddad's desk during search warrant execution."
     },
     evidencePackage: {
-      title: "FTK-Imager-Reference-Package.zip",
-      size: "External Tool",
-      zipPath: "https://www.exterro.com/ftk-imager",
+      title: "CASE-001-USB-Evidence.zip",
+      size: "216 KB",
+      zipPath: "/evidence/challenge-02/USB-EVIDENCE.zip",
       files: [
+        {
+          name: "USB-EVIDENCE.zip",
+          size: "216 KB",
+          path: "/evidence/challenge-02/USB-EVIDENCE.zip",
+          desc: "Seized physical USB media virtual disk archive (extracts 64MB FAT32 USB-EVIDENCE.vhd)",
+          preview: `Virtual Hard Disk (VHD) forensic evidence container inside ZIP.
+Extracts to 64MB FAT32 VHD that mounts as a physical drive on Windows.
+Contains the direct seized drive contents from suspect M. Haddad.`
+        },
+        {
+          name: "USB-EVIDENCE-folder.zip",
+          size: "27 KB",
+          path: "/evidence/challenge-02/USB-EVIDENCE-folder.zip",
+          desc: "Extracted folder archive of USB files for quick access without VHD mounting",
+          preview: `Folder extraction of seized USB media:
+- Q3-forecast.xlsx
+- backups/client_data.7z
+- backups/payroll_2026.7z
+- backups/diagrams.rar`
+        },
+        {
+          name: "WORKSHEET-acquisition.txt",
+          size: "1.2 KB",
+          path: "/evidence/challenge-02/WORKSHEET-acquisition.txt",
+          desc: "Official physical media acquisition worksheet with verification methods",
+          preview: `# WORKSHEET — Challenge 02: Evidence Acquisition (CASE #001)
+CASE FILE: #2026-1148
+TARGET ASSET: SanDisk Cruzer USB Flash Drive
+SUSPECT: M. Haddad (Accounting / WKSTN-FIN-04)
+DATE: 2026-11-20 11:30 UTC`
+        },
         {
           name: "FTK-Imager-Lite.url",
           size: "Official Download",
@@ -537,47 +604,6 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
           desc: "Official Exterro FTK Imager Lite download link (free registration)",
           preview: `FTK Imager Lite - Industry Standard Forensic Imaging Tool
 Official download: https://www.exterro.com/ftk-imager`
-        },
-        {
-          name: "WORKSHEET-acquisition.txt",
-          size: "1.4 KB",
-          path: "/evidence/challenge-02/WORKSHEET-acquisition.txt",
-          desc: "Official physical media acquisition worksheet with hardware write-blocker log and dual hash parity",
-          preview: `# WORKSHEET — Challenge 02: Evidence Acquisition (CASE #001)
-
-CASE FILE: #2026-1152
-TARGET ASSET: SanDisk Cruzer 16GB USB Flash Drive
-SUSPECT: M. Haddad (Accounting / WKSTN-FIN-04)
-DATE: 2026-11-20 11:30 UTC
-
-## 1. Physical Media Identification
-- Device Description: SanDisk Cruzer 16GB USB 3.0
-- Serial Number: 4C531001551119301355
-- Media Capacity: 16,008,609,792 Bytes (14.9 GB)
-- Sector Size: 512 Bytes
-- Total Sectors: 31,266,816 sectors
-
-## 2. Host Contamination Safeguards
-- Hardware Write-Blocker: Tableau T8u Forensic USB 3.0 Bridge
-- Write Protection Status: [X] ENGAGED (Read-Only)
-- Registry StorageDevicePolicies: WriteProtect = 1
-
-## 3. Acquisition Parameters (FTK Imager Lite)
-- Source Media: PhysicalDrive1 (SanDisk Cruzer)
-- Container Format: E01 (Expert Witness Format)
-- Case Number: 2026-1152
-- Evidence Item: ITEM-02
-- Examiner: Digital Forensics Specialist
-- Compression Level: 6
-- Fragment Size: 2048 MB
-
-## 4. Hash Verification & Integrity Log
-- Acquisition MD5:    5d41402abc4b2a76b9719d911017c592
-- Verification MD5:   5d41402abc4b2a76b9719d911017c592
-- Acquisition SHA-1:  2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
-- Verification SHA-1: 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
-- Reported Bad Sectors: 0
-- Dual Hash Match Verdict: [X] VERIFIED MATCH (100% BIT-STREAM INTEGRITY)`
         }
       ]
     },
@@ -585,102 +611,135 @@ DATE: 2026-11-20 11:30 UTC
       {
         id: "2.1",
         num: "01",
-        tag: "E01 FORMAT",
-        title: "Forensic Container Format Selection",
-        text: "Which image format embeds case metadata + compression + CRC? (dd or e01)",
+        tag: "EVIDENCE INVENTORY",
+        title: "Archive Files on Seized Drive",
+        text: "How many archive files (.7z/.rar) are on the seized drive?",
         points: 10,
-        answer: "e01",
-        answerHash: ["5680c373a7a51a8e887876c4b0eea411c3e8b6a04b9b613d17150f3cfa2ae9ae"],
-        hint: "The forensic standard Expert Witness Format.",
+        answer: "3",
+        answerHash: ["4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"],
+        hint: "Archive extensions include .7z and .rar. Check all subdirectories.",
+        hints: [
+          "Archive extensions include .7z, .rar, and .zip. Check every folder on the mounted drive.",
+          "Check inside the backups directory as well as the root.",
+          "There are 3 archive files in total inside the backups directory."
+        ],
+        analystNote: "Observation: 3 archives identified. Suspicious in context and warrants examination, but not proof of theft on its own.",
         walkthrough: {
           stepNum: "01",
-          heading: "Step 1: Choosing Image Format (dd vs E01)",
+          heading: "Step 1: Enumerate Compressed Archives on Seized Media",
           paragraphs: [
-            "Think of copying a suspect's flash drive like photocopying a diary:",
-            "  - Raw 'dd' format: Just the loose copied pages. Nothing on the cover, no notes, and no compression.",
-            "  - 'E01' (Expert Witness Format): Puts those copied pages inside a sealed binder. On the cover, it bakes your name, the case number, and acquisition date right into the file. It also zips it so it takes less space, and adds CRC error-checks to prevent corruption."
+            "Mount USB-EVIDENCE.vhd by double-clicking it in Windows, or extract USB-EVIDENCE-folder.zip.",
+            "Inspect all directories for archive formats (.7z, .rar, .zip). In the backups folder, you will find client_data.7z, payroll_2026.7z, and diagrams.rar."
           ],
-          forensicInsight: "Because E01 keeps all case notes and proof inside the file, professional forensic labs and courts prefer E01.",
-          image: {
-            file: "IMG-09.png",
-            title: "dd vs E01 Architectural Comparison",
-            caption: "Raw bit-stream vs Expert Witness Format (E01) container features."
-          },
-          keyFinding: "The format that includes case metadata, compression, and CRC is 'e01'."
+          cmd: "Get-ChildItem -Path D:\\ -Recurse -Include *.7z,*.rar",
+          keyFinding: "There are exactly 3 archive files on the seized drive."
         }
       },
       {
         id: "2.2",
         num: "02",
-        tag: "RAW DD",
-        title: "Bit-for-Bit Raw Clone Format",
-        text: "Which format is a raw bit-for-bit copy with no metadata? (dd or e01)",
+        tag: "CAPACITY RECON",
+        title: "Largest File Identification",
+        text: "What is the file name of the largest file on the drive?",
         points: 10,
-        answer: "dd",
-        answerHash: ["9b7ecc6eeb83abf9ade10fe38865df4499be3568dcc507ae2ec3b44989cb0093"],
-        hint: "The classic Unix clone utility format (two letters).",
+        answer: "client_data.7z",
+        answerHash: ["d68d160a2735262e5aabe5ad662de6fb0393a6736dd458926026cd4c437a2b2b"],
+        hint: "Sort all files across the drive by size descending.",
+        hints: [
+          "Sort files by size descending across all directories recursively.",
+          "The largest file is located in a subfolder, not the drive root.",
+          "It is an archive file starting with 'client' and ending with '.7z'."
+        ],
+        analystNote: "Observation: largest file identified. Filenames alone do not prove data theft; Phase 2 performs deep content analysis.",
         walkthrough: {
           stepNum: "02",
-          heading: "Step 2: Understanding the Raw (dd) Clone",
+          heading: "Step 2: Sorting Files by Length to Identify Data Payloads",
           paragraphs: [
-            "The simplest disk image format is 'dd' (named after the old Unix command 'dataset definition').",
-            "It copies every single sector from sector 0 to the very last sector with zero extra wrappers, no case notes, and no compression. It is simple and works everywhere, but has no metadata inside."
+            "In PowerShell, list all files recursively and sort by Length descending to locate high-capacity payloads.",
+            "client_data.7z is ~15 MB, making it significantly larger than all other files combined."
           ],
-          keyFinding: "The raw bit-for-bit format without any metadata is 'dd'."
+          cmd: "Get-ChildItem -Path D:\\ -Recurse -File | Sort-Object Length -Descending | Select-Object Name, Length -First 1",
+          keyFinding: "The largest file is client_data.7z."
         }
       },
       {
         id: "2.3",
         num: "03",
-        tag: "TOOL",
-        title: "Primary Forensic Acquisition Software",
-        text: "What free tool did you use to create the image? (two words)",
+        tag: "INTEGRITY HASH",
+        title: "Forecast Document Checksum",
+        text: "What is the SHA256 of Q3-forecast.xlsx on the seized drive?",
         points: 10,
-        answer: "ftk imager",
-        answerHash: [
-          "885e37788239ae954a458d23bb2dc0da35a33f71fccc05812af015e72230ac8c",
-          "885e37788239ae954a458d23bb2dc0da35a33f71fccc05812af015e72230ac8"
+        answer: "8c0a31939409f76cf40a06f8542e9843e833e9efaf26f607821025208d13c91a",
+        answerHash: ["878fa223133336d5d0b299c796de24673085b755c81744373d32512f3a464d2d"],
+        hint: "Get-FileHash -Algorithm SHA256 on Q3-forecast.xlsx in the root of the drive.",
+        hints: [
+          "Locate Q3-forecast.xlsx at the root of the seized drive.",
+          "Run Get-FileHash with Algorithm SHA256 in PowerShell.",
+          "The hash begins with 8c0a... and ends with ...c91a (64 hex characters)."
         ],
-        hint: "Exterro makes this free industry-standard tool.",
+        analystNote: "Record this hash: Chapter 3 correlates it against the copy found on WKSTN-FIN-04.",
         walkthrough: {
           stepNum: "03",
-          heading: "Step 3: The Golden Free Tool (FTK Imager)",
+          heading: "Step 3: Calculating Document Baseline SHA-256",
           paragraphs: [
-            "If you plug a suspect's USB drive into Windows normally, Windows secretly touches the drive, updating file timestamps and writing hidden files! That can ruin your evidence.",
-            "To prevent that, investigators use FTK Imager by Exterro. It is free, trusted worldwide, and opens drives in strict read-only mode so the original drive stays 100% clean."
+            "Compute the SHA-256 checksum of Q3-forecast.xlsx at the root of the seized USB.",
+            "Record this fingerprint in your Case #001 worksheet for correlation in Chapter 3."
           ],
-          image: {
-            file: "IMG-06.png",
-            title: "FTK Imager Main Interface",
-            caption: "Navigating the Evidence Tree, File List, and Hexadecimal Viewer."
-          },
-          keyFinding: "The free acquisition software is 'ftk imager'."
+          cmd: "Get-FileHash -Path D:\\Q3-forecast.xlsx -Algorithm SHA256",
+          keyFinding: "The SHA256 hash is 8c0a31939409f76cf40a06f8542e9843e833e9efaf26f607821025208d13c91a."
         }
       },
       {
         id: "2.4",
         num: "04",
-        tag: "INTEGRITY",
-        title: "Forensic Admissibility Proof",
-        text: "What must match between acquisition and your own verification to prove integrity? (one word)",
+        tag: "FILE COUNT",
+        title: "Total Recursive File Count",
+        text: "What is the total number of files on the drive (recursive)?",
         points: 10,
-        answer: "hash",
-        answerHash: ["d04b98f48e8f8bcc15c6ae5ac050801cd6dcfd428fb5f9e65c4e16e7807340fa"],
-        hint: "The central cryptographic checksum theme.",
+        answer: "4",
+        answerHash: ["4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"],
+        hint: "Count total files recursively, excluding directories.",
+        hints: [
+          "Count files only, excluding folders.",
+          "Use recursive search: Get-ChildItem -Recurse -File.",
+          "The count is more than 3 and fewer than 5."
+        ],
+        analystNote: "Observation only. Small capacity usage with commercial naming conventions.",
         walkthrough: {
           stepNum: "04",
-          heading: "Step 4: Proving Your Copy is 100% Perfect",
+          heading: "Step 4: Recursive File Enumeration Across Seized Volume",
           paragraphs: [
-            "How do you prove in court that your digital copy is a faithful replica of the suspect's USB drive?",
-            "FTK Imager calculates a hash when it reads the physical drive (Acquisition Hash). Then it calculates the hash of the image file on your computer (Verification Hash).",
-            "If both hashes match, you have mathematical proof that not a single bit was lost or altered."
+            "Use PowerShell to count files across all directories on the mounted drive.",
+            "The drive contains 1 spreadsheet at root plus 3 archives in backups, totaling 4 files."
           ],
-          image: {
-            file: "IMG-08.png",
-            title: "End-of-Imaging Hash Report",
-            caption: "FTK Imager verification report displaying matching acquisition and verification hashes."
-          },
-          keyFinding: "What must match between acquisition and verification is the 'hash'."
+          cmd: "(Get-ChildItem -Path D:\\ -Recurse -File).Count",
+          keyFinding: "The total file count on the seized drive is 4."
+        }
+      },
+      {
+        id: "2.5",
+        num: "05",
+        tag: "INTEGRITY PRINCIPLE",
+        title: "Post-Acquisition Verification Failure",
+        text: "A week later, image verification no longer matches the acquisition hash. One word: what happened?",
+        points: 10,
+        answer: "tampered",
+        answerHash: ["d121be3103007b41edf96f8262925f8c7d61894afe9a041843b631f69445bc57"],
+        hint: "What does an acquisition hash guarantee about stored forensic copies?",
+        hints: [
+          "The acquisition hash represents the mathematical state of evidence when imaged.",
+          "If verification fails, the evidence file was altered, corrupted, or modified.",
+          "The verdict is the exact same one-word finding from Chapter 1 (starts with t)."
+        ],
+        analystNote: "The forensic image data was modified or corrupted after acquisition. Immediate documentation and incident escalation are required.",
+        walkthrough: {
+          stepNum: "05",
+          heading: "Step 5: Chain of Custody & Hash Discrepancies",
+          paragraphs: [
+            "If an evidence image hash no longer matches its acquisition record, the data has been altered, contaminated, or damaged.",
+            "In digital forensics and court testimony, the status of such evidence is 'tampered'."
+          ],
+          keyFinding: "The single-word status is 'tampered'."
         }
       }
     ],
@@ -784,23 +843,45 @@ DATE: 2026-11-20 11:30 UTC
     title: "Recon the Drive",
     category: "Filesystem Reconnaissance",
     difficulty: "Beginner",
-    points: 50,
+    points: 60,
     time: "1-2 hours",
-    tools: ["FTK Imager", "Autopsy", "The Sleuth Kit"],
+    tools: ["FTK Imager", "Autopsy", "PowerShell", "Get-FileHash"],
     image: "/images/learn/IMG-10.png",
-    scenario: "You have acquired a seized disk image. Before hunting for advanced persistence or parsing complex memory structures, your first duty is initial triage reconnaissance: identifying the filesystem, OS build version, user accounts, timestamp conventions, and high-value persistence locations. Cardinal rule: all operations must mount and inspect evidence in strict read-only mode.",
+    scenario: "IT captured a rapid triage extraction of suspect M. Haddad's workstation (WKSTN-FIN-04) before legal sealed the machine. Your assignment: perform structured filesystem reconnaissance. Who operated this system, what applications were executed, what persistence mechanisms were planted, and does the evidence correlate with the documents found on the seized USB drive? Cardinal rule: all operations must mount and inspect evidence in strict read-only mode.",
     caseDetails: {
-      caseNum: "2026-1160",
-      target: "NIST CFReDs Hacking Case Disk Image",
-      officer: "DFIR Forensic Triage Specialist",
+      caseNum: "2026-1148",
+      target: "WKSTN-FIN-04 (Accounting Department Workstation)",
+      officer: "Ofc. J. Reyes, badge #2207",
       date: "2026-11-21 14:00 UTC",
-      witness: "Seized Windows system disk subject to unauthorized access investigation."
+      witness: "Accounting workstation extraction following suspected insider data movement."
     },
     evidencePackage: {
-      title: "NIST-CFReDs-Archive-Reference.zip",
-      size: "Public Repository",
-      zipPath: "https://cfreds.nist.gov/",
+      title: "WORKSTATION-FIN04-Triage.zip",
+      size: "98 KB",
+      zipPath: "/evidence/challenge-03/WORKSTATION-FIN04.zip",
       files: [
+        {
+          name: "WORKSTATION-FIN04.zip",
+          size: "98 KB",
+          path: "/evidence/challenge-03/WORKSTATION-FIN04.zip",
+          desc: "Extracted triage filesystem from suspect accounting workstation WKSTN-FIN-04",
+          preview: `Triage filesystem extraction from WKSTN-FIN-04:
+- $MFT (Master File Table, 26,214,400 bytes)
+- $LogFile
+- Users/mhaddad/...
+- Windows/Prefetch/*.pf
+- Startup folder artifacts`
+        },
+        {
+          name: "WORKSHEET-recon.txt",
+          size: "1.4 KB",
+          path: "/evidence/challenge-03/WORKSHEET-recon.txt",
+          desc: "Official reconnaissance and anomaly report worksheet for Case #001",
+          preview: `# WORKSHEET — Chapter 03 (your Case #001 recon report)
+Primary username: ...
+Prefetch count: ...
+Masquerading process: ...`
+        },
         {
           name: "CFReDs-Archive.url",
           size: "Public Image",
@@ -808,16 +889,6 @@ DATE: 2026-11-20 11:30 UTC
           desc: "NIST Computer Forensic Reference Datasets repository",
           preview: `NIST CFReDs: https://cfreds.nist.gov/
 Public repository of benchmark forensic disk images.`
-        },
-        {
-          name: "WORKSHEET-recon.txt",
-          size: "1.2 KB",
-          path: "/evidence/challenge-03/WORKSHEET-recon.txt",
-          desc: "Triage recon worksheet covering filesystem, users, and persistence spots",
-          preview: `# WORKSHEET - Challenge 03: Filesystem Recon
-Filesystem type: NTFS
-User profiles: ...
-Startup folder artifacts: ...`
         }
       ]
     },
@@ -825,106 +896,163 @@ Startup folder artifacts: ...`
       {
         id: "3.1",
         num: "01",
-        tag: "NTFS $MFT",
-        title: "Master File Table Root Metadata File",
-        text: "Master File Table - what is the exact name of this NTFS metadata file at disk root?",
+        tag: "PRIMARY USER",
+        title: "Workstation Primary Username",
+        text: "What is the username of the workstation's primary user?",
         points: 10,
-        answer: "$mft",
-        answerHash: ["74f81ce967f0c27fadd10260f59b41ca5f7b91e62b0c9efa848cfec149286d0c"],
-        hint: "Starts with a dollar sign symbol ($...).",
+        answer: "mhaddad",
+        answerHash: ["e3127c53c7c6b1429fe7616ded99dd3a1191a2333c2de0d842fdda231b0ce0c3"],
+        hint: "Examine user profile directories located under Users\\.",
+        hints: [
+          "Inspect user profile directories located under the Users folder.",
+          "Exclude default Windows accounts like Public and Default.",
+          "Matches the surname of the suspect flagged in the Case #001 dossier."
+        ],
+        analystNote: "Observation: primary profile identified as mhaddad.",
         walkthrough: {
           stepNum: "01",
-          heading: "Step 1: The Master Table of Contents ($MFT)",
+          heading: "Step 1: User Profile Directory Enumeration",
           paragraphs: [
-            "On Windows NTFS hard drives, how does Windows know where every file lives?",
-            "It uses a special hidden file at the root of the disk called $MFT (Master File Table). Think of $MFT like the index of a giant library. Every single file that exists — and even files that were recently deleted — has a 1024-byte record inside $MFT describing its name, size, timestamps, and location on disk."
+            "Examine the Users directory within the extracted filesystem.",
+            "Look past standard system templates (Public, Default) to identify active user accounts."
           ],
-          image: {
-            file: "IMG-10.png",
-            title: "Evidence Tree Recon in FTK Imager",
-            caption: "Navigating partition structures, Windows system folders, and root metadata."
-          },
-          keyFinding: "The root metadata file name is '$mft'."
+          cmd: "Get-ChildItem -Path .\\WORKSTATION-FIN04\\Users",
+          keyFinding: "The primary user is mhaddad."
         }
       },
       {
         id: "3.2",
         num: "02",
-        tag: "REGISTRY HIVES",
-        title: "Windows Registry Hives Directory",
-        text: "Which folder under Windows\\System32 holds the registry hives (SAM, SYSTEM...)?",
+        tag: "EXECUTION ARTIFACTS",
+        title: "Prefetch Artifact Count",
+        text: "How many Prefetch (.pf) files exist in this extraction?",
         points: 10,
-        answer: "config",
-        answerHash: ["b79606fb3afea5bd1609ed40b622142f1c98125abcfe89a76a661b0e8e343910"],
-        hint: "Windows\\System32\\...",
+        answer: "14",
+        answerHash: ["8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61"],
+        hint: "Look in the Windows\\Prefetch directory for .pf files.",
+        hints: [
+          "Navigate to the Windows\\Prefetch directory in the extraction.",
+          "Count all files ending with the .pf extension.",
+          "The count is between 10 and 20."
+        ],
+        analystNote: "Observation: 14 prefetch files present. A low count on an operational machine can indicate cleaning or partial extraction.",
         walkthrough: {
           stepNum: "02",
-          heading: "Step 2: Finding Windows Registry Hives (config)",
+          heading: "Step 2: Enumerating Prefetch Execution Evidence",
           paragraphs: [
-            "The Windows Registry stores user accounts, passwords, connected USB drives, and software settings.",
-            "When analyzing an offline disk image, all the main registry files (SAM, SYSTEM, SOFTWARE, SECURITY) are stored in one specific folder: Windows\\System32\\config."
+            "Navigate to Windows\\Prefetch to inspect execution records.",
+            "Count all files with the .pf extension."
           ],
-          keyFinding: "The registry hives live in the 'config' folder."
+          cmd: "(Get-ChildItem -Path .\\WORKSTATION-FIN04\\Windows\\Prefetch -Filter *.pf).Count",
+          keyFinding: "There are 14 Prefetch files."
         }
       },
       {
         id: "3.3",
         num: "03",
-        tag: "PREFETCH",
-        title: "Program Execution Evidence (.pf)",
-        text: "Which folder contains program-execution evidence (.pf files)?",
+        tag: "DEFENSE EVASION",
+        title: "Masquerading Process Identification",
+        text: "One Prefetch entry references a MASQUERADING process (imposter of a real Windows process). Its name?",
         points: 10,
-        answer: "prefetch",
-        answerHash: ["4653c580b63bba1b5cd175c99bd2f3dbc73ec41694bc304be2e41e1f05bb81cd"],
-        hint: "Pre-loads application memory for faster execution.",
+        answer: "scvhost2.exe",
+        answerHash: ["abb53feb18ebd252bea8b279996336c69333304fc7893e649ec9095e88a26c14"],
+        hint: "Inspect each prefetch file name for typos of core Windows services.",
+        hints: [
+          "Read every .pf filename character by character.",
+          "Look for slight typos of core Windows system services (like svchost.exe).",
+          "Starts with scv... and ends with .exe."
+        ],
+        analystNote: "Strong evidence of execution (prefetch limitations apply). Masquerade suspicion - Phase 2 deep dive will extract and reverse the binary.",
         walkthrough: {
           stepNum: "03",
-          heading: "Step 3: Proving What Programs Were Run (Prefetch)",
+          heading: "Step 3: Detecting Masquerading Binaries",
           paragraphs: [
-            "If a suspect says: 'I never ran that hacking tool or opened that file', how do you prove they're lying?",
-            "Windows automatically creates Prefetch files (.pf) in C:\\Windows\\Prefetch whenever any program is launched so it loads faster next time. Each file records the app name, how many times it was opened, and the exact timestamps when it was run!"
+            "Inspect each prefetch filename for typosquatting. Svchost is spelled S-V-C-H-O-S-T, but attackers often swap characters (e.g. scvhost, svch0st).",
+            "Notice SCVHOST2.EXE-1A2B3C4D.pf in the prefetch listing."
           ],
-          keyFinding: "The program execution evidence folder is 'prefetch'."
+          cmd: "Get-ChildItem .\\WORKSTATION-FIN04\\Windows\\Prefetch | Select-Object Name",
+          keyFinding: "The masquerading executable is scvhost2.exe."
         }
       },
       {
         id: "3.4",
         num: "04",
-        tag: "USERS",
-        title: "User Profile Directory Root",
-        text: "Parent folder of all user profiles on modern Windows?",
+        tag: "PERSISTENCE",
+        title: "Logon Autorun Executable",
+        text: "An unusual executable is configured to launch at user logon. Its filename?",
         points: 10,
-        answer: "users",
-        answerHash: ["7dfb4cf67742cb0660305e56ef816c53fcec892cae7f6ee39b75f34e659d672c"],
-        hint: "C:\\<folder_name>\\username",
+        answer: "onedrive.exe",
+        answerHash: ["fe3ce9e3ecea743c08b76d709dfc5d1122ba714ee3abb3e63552c71d9ce35b63"],
+        hint: "Check the Startup folder in AppData under Start Menu.",
+        hints: [
+          "Examine per-user startup locations under AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup.",
+          "Look for executable files or shortcuts placed directly in Startup.",
+          "Presents as a common Microsoft cloud service executable."
+        ],
+        analystNote: "Auto-start from a user-writable folder is a classic persistence technique. Phase 2 performs signature verification and binary hashing.",
         walkthrough: {
           stepNum: "04",
-          heading: "Step 4: Locating User Accounts (Users)",
+          heading: "Step 4: Startup Folder Persistence Inspection",
           paragraphs: [
-            "Every person who logs into Windows gets their own profile with their desktop, downloads, and Chrome history.",
-            "On modern Windows (Vista, 7, 8, 10, 11), all these profiles are stored under C:\\Users."
+            "Check the user profile Startup folder for unauthorized persistence mechanisms.",
+            "An executable named onedrive.exe is located inside the Startup folder."
           ],
-          keyFinding: "The parent folder for all user profiles is 'users'."
+          cmd: "Get-ChildItem -Path .\\WORKSTATION-FIN04\\Users\\mhaddad\\AppData\\Roaming\\Microsoft\\Windows\\'Start Menu'\\Programs\\Startup",
+          keyFinding: "The configured executable is onedrive.exe."
         }
       },
       {
         id: "3.5",
         num: "05",
-        tag: "PERSISTENCE",
-        title: "Classic Autorun Persistence Folder",
-        text: "Which startup folder is a classic persistence location? (one word)",
+        tag: "NTFS METADATA",
+        title: "Master File Table Exact Byte Size",
+        text: "What is the exact size of $MFT in bytes?",
         points: 10,
-        answer: "startup",
-        answerHash: ["8e7e3ff9c84fb08d79d6544ae6803a0a68df5677ca4ea055db6d4f8cca09c768"],
-        hint: "Auto-runs applications upon login.",
+        answer: "26214400",
+        answerHash: ["ddce3b5b39e288ade97a69c5c7c423bd67fbf13e2f8836ab6ae6dca8113853b6"],
+        hint: "Query the exact byte length of $MFT at the volume root.",
+        hints: [
+          "Locate the $MFT file at the root of the filesystem extraction.",
+          "Query the exact file length in bytes (not KB or MB).",
+          "Exactly 25 megabytes in bytes (25 * 1024 * 1024)."
+        ],
+        analystNote: "Observation only - MFT size reflects allocated record count but is not a direct measure of active malicious events without record parsing.",
         walkthrough: {
           stepNum: "05",
-          heading: "Step 5: Catching Auto-Run Malware (Startup)",
+          heading: "Step 5: Querying $MFT File Size",
           paragraphs: [
-            "When an attacker infects a PC, they want their malware to turn back on every time the computer reboots.",
-            "The simplest place to hide is dropping a shortcut in the 'Startup' folder. Anything placed there automatically launches whenever the user logs in."
+            "Query the Length property of the $MFT file at the root of the extraction.",
+            "25 MB equals 26,214,400 bytes exactly."
           ],
-          keyFinding: "The classic auto-run folder is 'startup'."
+          cmd: "(Get-Item .\\WORKSTATION-FIN04\\`$MFT).Length",
+          keyFinding: "The exact size of $MFT is 26214400 bytes."
+        }
+      },
+      {
+        id: "3.6",
+        num: "06",
+        tag: "CROSS-CORRELATION",
+        title: "Evidence Document Parity Check",
+        text: "The same Q3-forecast.xlsx exists on the workstation. Same hash as the USB copy, or different? (one word)",
+        points: 10,
+        answer: "same",
+        answerHash: ["0967115f2813a3541eaef77de9d9d5773f1c0c04314b0bbfe4ff3b3b1c55b5d5"],
+        hint: "Hash Q3-forecast.xlsx in mhaddad's Documents and compare with Question 2.3.",
+        hints: [
+          "Compute the SHA256 of the workstation copy of Q3-forecast.xlsx.",
+          "Compare it with the hash from Challenge 2 Question 2.3.",
+          "Are they identical? Answer with either 'same' or 'different'."
+        ],
+        analystNote: "Confirmed: identical file data. Direction of transfer is UNKNOWN at this stage without timestamps - avoid premature attribution.",
+        walkthrough: {
+          stepNum: "06",
+          heading: "Step 6: Cross-Correlating Files Between Hosts",
+          paragraphs: [
+            "Compute the SHA256 hash of Q3-forecast.xlsx in Documents on the workstation.",
+            "Compare it with the hash obtained from the seized USB in Challenge 2."
+          ],
+          cmd: "Get-FileHash .\\WORKSTATION-FIN04\\Users\\mhaddad\\Documents\\Q3-forecast.xlsx -Algorithm SHA256",
+          keyFinding: "The hashes match: the content is the 'same'."
         }
       }
     ],
@@ -2201,7 +2329,7 @@ const TRACKS = [
 ];
 
 export default function LearnPage() {
-  const [activeTab, setActiveTab] = useState("course"); // "course" (THM Room for Fundamentals) | "roadmap" (All 6 Tracks Grid)
+  const [activeTab, setActiveTab] = useState("challenges"); // "challenges" (Individual CTF Cards - default) | "course" (THM Continuous Room) | "roadmap" (All 6 Tracks Grid)
   const [activeChallenge, setActiveChallenge] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTrack, setSelectedTrack] = useState("ALL");
@@ -2216,6 +2344,16 @@ export default function LearnPage() {
 
   // Active question scroll indicator for sidebar
   const [activeQuestionId, setActiveQuestionId] = useState(null);
+
+  // Progressive hints state: maps question ID to number of revealed hints (0 to 3)
+  const [revealedHints, setRevealedHints] = useState({});
+
+  const handleRevealHint = (qId, maxHints = 3) => {
+    setRevealedHints((prev) => ({
+      ...prev,
+      [qId]: Math.min(maxHints, (prev[qId] || 0) + 1)
+    }));
+  };
 
   // Scroll tracking and active section spy for left progress bar
   const [scrollPercent, setScrollPercent] = useState(0);
@@ -2432,7 +2570,9 @@ export default function LearnPage() {
     const isSolved = progress.solved && progress.solved[q.id];
     const fb = feedback[q.id];
     const isWalkthroughOpen = expandedWalkthroughs[q.id];
-    const isHintOpen = visibleHints[q.id];
+    const hintsList = Array.isArray(q.hints) ? q.hints : (q.hint ? [q.hint] : []);
+    const totalHints = hintsList.length;
+    const revealedCount = revealedHints[q.id] || 0;
 
     return (
       <div
@@ -2488,7 +2628,7 @@ export default function LearnPage() {
                   : "bg-emerald-500 hover:bg-emerald-400 text-black shadow-lg shadow-emerald-500/20 cursor-pointer"
               }`}
             >
-              {isSolved ? "Completed ✓" : "Submit Flag"}
+              {isSolved ? "Completed [SOLVED]" : "Submit Flag"}
             </button>
           </div>
 
@@ -2503,17 +2643,37 @@ export default function LearnPage() {
               {fb.msg}
             </div>
           )}
+
+          {/* Analyst Note Callout shown after solve */}
+          {isSolved && q.analystNote && (
+            <div className="p-3 rounded-lg bg-emerald-950/30 border border-emerald-500/40 text-emerald-300 font-mono text-xs leading-relaxed space-y-1 animate-fadeIn">
+              <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-400 block">
+                // Analyst Note &bull; Finding Verdict:
+              </span>
+              <p className="text-zinc-200 font-sans text-xs">{q.analystNote}</p>
+            </div>
+          )}
         </div>
 
-        {/* Hint & Walkthrough Bar */}
+        {/* Progressive Hint & Walkthrough Bar */}
         <div className="pt-3 mt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <div className="flex items-center gap-2">
-            {q.hint && (
+            {totalHints > 0 && (
               <button
-                onClick={() => setVisibleHints({ ...visibleHints, [q.id]: !isHintOpen })}
-                className="text-amber-400 hover:text-amber-300 hover:underline flex items-center gap-1 cursor-pointer"
+                onClick={() => handleRevealHint(q.id, totalHints)}
+                disabled={revealedCount >= totalHints}
+                className={`flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  revealedCount >= totalHints
+                    ? "text-zinc-500 cursor-default"
+                    : "text-amber-400 hover:text-amber-300 hover:underline"
+                }`}
               >
-                <span>💡</span> {isHintOpen ? "Hide Hint" : "Need Hint?"}
+                <span className="font-bold">[HINT]</span>
+                <span>
+                  {revealedCount >= totalHints
+                    ? `All hints revealed (${totalHints}/${totalHints})`
+                    : `Reveal hint (${revealedCount}/${totalHints})`}
+                </span>
               </button>
             )}
           </div>
@@ -2528,11 +2688,20 @@ export default function LearnPage() {
           )}
         </div>
 
-        {/* Hint Content */}
-        {isHintOpen && q.hint && (
-          <div className="mt-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-xs leading-relaxed">
-            <span className="font-bold uppercase tracking-wider block mb-1">// Forensic Hint:</span>
-            {q.hint}
+        {/* Progressive Hint Drawers */}
+        {revealedCount > 0 && hintsList.length > 0 && (
+          <div className="mt-3 space-y-2 font-mono text-xs animate-fadeIn">
+            {hintsList.slice(0, revealedCount).map((hintText, hIdx) => (
+              <div
+                key={hIdx}
+                className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 leading-relaxed"
+              >
+                <span className="font-bold uppercase tracking-wider block mb-1 text-[10px] text-amber-400">
+                  // Level {hIdx + 1} Hint:
+                </span>
+                {hintText}
+              </div>
+            ))}
           </div>
         )}
 
@@ -2748,10 +2917,25 @@ export default function LearnPage() {
           </div>
         </header>
 
-        {/* Navigation Switcher: Course Room (Fundamentals) vs Full 6-Track Roadmap */}
+        {/* Navigation Switcher: Individual Challenges vs Course Room vs Full 6-Track Roadmap */}
         {!activeChallenge && (
           <div className="flex flex-wrap items-center justify-between gap-4 p-2 rounded-2xl bg-[#0a0a0f] border border-zinc-800/80 font-mono text-xs">
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => {
+                  setActiveTab("challenges");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 font-bold cursor-pointer ${
+                  activeTab === "challenges"
+                    ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/20"
+                    : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
+                }`}
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>INDIVIDUAL CHALLENGES</span>
+              </button>
+
               <button
                 onClick={() => {
                   setActiveTab("course");
@@ -2763,8 +2947,7 @@ export default function LearnPage() {
                     : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-black/70 animate-pulse" />
-                <span>COURSE ROOM: FUNDAMENTALS (PHASE 1)</span>
+                <span>CONTINUOUS COURSE ROOM (PHASE 1)</span>
               </button>
 
               <button
@@ -2778,12 +2961,12 @@ export default function LearnPage() {
                     : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
                 }`}
               >
-                <span>DFIR ROADMAP // ALL 6 TRACKS</span>
+                <span>6-TRACK SYLLABUS ROADMAP</span>
               </button>
             </div>
 
             <div className="flex items-center gap-2 text-[11px] text-zinc-400 pr-2">
-              <span className="text-emerald-400 font-bold uppercase tracking-wider">// TryHackMe Style Learning Path</span>
+              <span className="text-emerald-400 font-bold uppercase tracking-wider">// CyberDefenders &bull; CTF Style</span>
             </div>
           </div>
         )}
@@ -4320,10 +4503,58 @@ export default function LearnPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* VIEW 1B: ROADMAP GRID (ALL 6 TRACKS // COMPACT CARDS)                    */}
+        {/* VIEW 1B: INDIVIDUAL CHALLENGE LABS (DEFAULT // CYBERDEFENDERS STYLE)     */}
         {/* ========================================================================= */}
-        {!activeChallenge && activeTab === "roadmap" && (
+        {!activeChallenge && activeTab === "challenges" && (
           <div className="space-y-8 animate-fadeIn">
+
+            {/* CASE #001 DOSSIER BANNER */}
+            <div className="bg-[#0b0c10] border border-zinc-800 rounded-2xl p-6 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+              <div className="relative z-10 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold tracking-wider uppercase">
+                      ACTIVE INVESTIGATION // CASE #001
+                    </span>
+                    <span className="text-zinc-500 font-mono text-xs">•</span>
+                    <span className="text-zinc-300 font-mono text-xs font-bold">The Missing Documents</span>
+                  </div>
+                  <div className="flex items-center gap-2 font-mono text-xs">
+                    <span className="px-2.5 py-1 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">
+                      17 Operations • 170 Points
+                    </span>
+                    <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-bold">
+                      {phase1SolvedCount} / 17 Solved
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
+                  <div className="bg-zinc-900/60 p-3 rounded-xl border border-zinc-800/80">
+                    <span className="text-zinc-500 block text-[10px] uppercase font-bold">Incident</span>
+                    <span className="text-zinc-200 font-bold">Suspected Insider Exfiltration</span>
+                  </div>
+                  <div className="bg-zinc-900/60 p-3 rounded-xl border border-zinc-800/80">
+                    <span className="text-zinc-500 block text-[10px] uppercase font-bold">Primary Suspect</span>
+                    <span className="text-emerald-400 font-bold">M. Haddad (Accounting)</span>
+                  </div>
+                  <div className="bg-zinc-900/60 p-3 rounded-xl border border-zinc-800/80">
+                    <span className="text-zinc-500 block text-[10px] uppercase font-bold">Target Workstation</span>
+                    <span className="text-zinc-200 font-bold">WKSTN-FIN-04 (Latitude 5520)</span>
+                  </div>
+                  <div className="bg-zinc-900/60 p-3 rounded-xl border border-zinc-800/80">
+                    <span className="text-zinc-500 block text-[10px] uppercase font-bold">Seized Physical Media</span>
+                    <span className="text-cyan-400 font-bold">SanDisk Cruzer (64MB VHD)</span>
+                  </div>
+                </div>
+
+                <p className="text-xs text-zinc-400 font-sans leading-relaxed">
+                  Acme Logistics: confidential corporate forecasts vanished from the accounting file share; days later a competitor launched a suspiciously similar portfolio. You are the assigned forensic analyst. Each challenge card below is an independent laboratory investigation room. Click any room to download evidence, solve operations, and submit cryptographically verified flags.
+                </p>
+              </div>
+            </div>
+
             {/* Search & Track Filter Toolbar (matching /ctfs style) */}
             <div className="max-w-7xl mx-auto flex flex-col gap-3">
               <div className="bg-[#0d0d12]/90 border border-zinc-800/90 p-4 rounded-2xl backdrop-blur-xl flex flex-col md:flex-row gap-3 items-center justify-between theme-card">
@@ -4513,6 +4744,81 @@ export default function LearnPage() {
                           Start Lab <span className="text-base leading-none">→</span>
                         </span>
                       </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* VIEW 1C: 6-TRACK SYLLABUS ROADMAP                                         */}
+        {/* ========================================================================= */}
+        {!activeChallenge && activeTab === "roadmap" && (
+          <div className="space-y-8 animate-fadeIn">
+            <div className="border-b border-zinc-800/80 pb-6 space-y-2">
+              <span className="text-xs font-mono text-emerald-400 font-bold uppercase tracking-widest block">
+                // COMPREHENSIVE DFIR CURRICULUM
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)]">
+                DFIR Specialization Tracks
+              </h2>
+              <p className="text-sm text-zinc-400 max-w-3xl font-sans">
+                Six structured learning paths covering the full lifecycle of modern digital forensics and incident response. Select any track to inspect its syllabus or launch its associated practice labs.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {TRACKS.map((t) => {
+                const trackLabs = CHALLENGES.filter((c) => c.phase === t.phase);
+                const trackSolved = trackLabs.reduce((sum, lab) => sum + lab.questions.filter((q) => progress.solved && progress.solved[q.id]).length, 0);
+                const trackTotal = trackLabs.reduce((sum, lab) => sum + lab.questions.length, 0);
+
+                return (
+                  <div
+                    key={t.id}
+                    className="p-6 rounded-2xl bg-[#0e0e14]/90 border border-zinc-800/90 hover:border-emerald-500/40 transition-all flex flex-col justify-between space-y-4"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold">
+                          TRACK 0{t.phase}
+                        </span>
+                        <span className="text-xs font-mono text-zinc-400">
+                          {t.duration}
+                        </span>
+                      </div>
+
+                      <h3 className="text-xl font-bold text-white font-[family-name:var(--font-share-tech)]">
+                        {t.title}
+                      </h3>
+                      <p className="text-xs text-emerald-400 font-mono">
+                        {t.subtitle}
+                      </p>
+                      <p className="text-xs text-zinc-400 font-sans leading-relaxed">
+                        {t.desc}
+                      </p>
+                    </div>
+
+                    <div className="pt-4 border-t border-zinc-800 space-y-3">
+                      <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
+                        <span>Lab Operations:</span>
+                        <span className="text-emerald-400 font-bold">
+                          {trackSolved} / {trackTotal} Solved
+                        </span>
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          setSelectedTrack(t.phase.toString());
+                          setActiveTab("challenges");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-emerald-500 hover:text-black text-emerald-400 border border-zinc-800 hover:border-emerald-500 text-xs font-mono font-bold transition-all text-center cursor-pointer"
+                      >
+                        Explore Track Labs ({trackLabs.length}) &rarr;
+                      </button>
                     </div>
                   </div>
                 );
@@ -4780,7 +5086,9 @@ export default function LearnPage() {
                   {activeChallenge.questions.map((q) => {
                     const isSolved = !!(progress.solved && progress.solved[q.id]);
                     const qFeedback = feedback[q.id];
-                    const isHintVisible = !!visibleHints[q.id];
+                    const hintsList = Array.isArray(q.hints) ? q.hints : (q.hint ? [q.hint] : []);
+                    const totalHints = hintsList.length;
+                    const revealedCount = revealedHints[q.id] || 0;
                     const isWalkthroughOpen = challengeMode === "writeup" || !!expandedWalkthroughs[q.id];
 
                     return (
@@ -4845,12 +5153,21 @@ export default function LearnPage() {
                               {isSolved ? "VERIFIED" : "SUBMIT"}
                             </button>
 
-                            <button
-                              onClick={() => setVisibleHints({ ...visibleHints, [q.id]: !isHintVisible })}
-                              className="px-3.5 py-2.5 rounded-xl bg-zinc-900 text-zinc-400 hover:text-amber-300 border border-zinc-800 hover:border-amber-500/40 font-mono text-xs transition-all"
-                            >
-                              HINT
-                            </button>
+                            {totalHints > 0 && (
+                              <button
+                                onClick={() => handleRevealHint(q.id, totalHints)}
+                                disabled={revealedCount >= totalHints}
+                                className={`px-3.5 py-2.5 rounded-xl border font-mono text-xs transition-all ${
+                                  revealedCount >= totalHints
+                                    ? "bg-zinc-900 text-zinc-600 border-zinc-800 cursor-default"
+                                    : "bg-zinc-900 text-zinc-400 hover:text-amber-300 border-zinc-800 hover:border-amber-500/40 cursor-pointer"
+                                }`}
+                              >
+                                {revealedCount >= totalHints
+                                  ? `Hints (3/3)`
+                                  : `Hint (${revealedCount}/${totalHints})`}
+                              </button>
+                            )}
 
                             {/* CHOOSE TO OPEN WRITEUP BUTTON */}
                             <button
@@ -4866,10 +5183,20 @@ export default function LearnPage() {
                             </button>
                           </div>
 
-                          {/* Hint Drawer */}
-                          {isHintVisible && (
-                            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 font-mono text-xs text-amber-300 animate-fadeIn">
-                              <strong>HINT:</strong> {q.hint}
+                          {/* Progressive Hint Drawer */}
+                          {revealedCount > 0 && hintsList.length > 0 && (
+                            <div className="space-y-2 animate-fadeIn font-mono text-xs">
+                              {hintsList.slice(0, revealedCount).map((hintText, hIdx) => (
+                                <div
+                                  key={hIdx}
+                                  className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 leading-relaxed"
+                                >
+                                  <span className="font-bold uppercase tracking-wider block mb-1 text-[10px] text-amber-400">
+                                    // Level {hIdx + 1} Hint:
+                                  </span>
+                                  {hintText}
+                                </div>
+                              ))}
                             </div>
                           )}
 
@@ -4881,6 +5208,16 @@ export default function LearnPage() {
                               }`}
                             >
                               {qFeedback.msg}
+                            </div>
+                          )}
+
+                          {/* Analyst Note Callout */}
+                          {isSolved && q.analystNote && (
+                            <div className="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/40 text-emerald-300 font-mono text-xs leading-relaxed space-y-1.5 animate-fadeIn">
+                              <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-400 block">
+                                // Analyst Note &bull; Finding Verdict:
+                              </span>
+                              <p className="text-zinc-200 font-sans text-xs leading-relaxed">{q.analystNote}</p>
                             </div>
                           )}
                         </div>

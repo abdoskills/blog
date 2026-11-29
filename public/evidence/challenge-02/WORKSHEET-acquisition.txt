@@ -1,38 +1,23 @@
-# WORKSHEET — Challenge 02: Evidence Acquisition (CASE #001)
+# WORKSHEET — Chapter 02 (fill after imaging + investigating)
 
-CASE FILE: #2026-1152
-TARGET ASSET: SanDisk Cruzer 16GB USB Flash Drive
-SUSPECT: M. Haddad (Accounting / WKSTN-FIN-04)
-DATE: 2026-11-20 11:30 UTC
+## Acquisition record
+- VHD mounted as drive letter: ______
+- Image #1 format:  ______  (dd) — acquisition hash FTK reported: ____________________
+- Image #2 format:  ______  (E01) — verified via (circle one): FTK Verify Image / hash comparison
+- For the dd image: my Get-FileHash result: ____________________
+  Matched FTK's acquisition hash? ______
+- One sentence: why does hashing the .E01 FILE not give you the acquisition hash?
+  ________________________________________________________________
 
-## 1. Physical Media Identification
-- Device Description: SanDisk Cruzer 16GB USB 3.0
-- Serial Number: 4C531001551119301355
-- Media Capacity: 16,008,609,792 Bytes (14.9 GB)
-- Sector Size: 512 Bytes
-- Total Sectors: 31,266,816 sectors
+## Drive investigation (CASE #001)
+- Q2.1 Archive files on drive: ______
+- Q2.2 Largest file name: ______________________________
+- Q2.3 SHA256 of Q3-forecast.xlsx: ________________________________________
+- Q2.4 Total files (recursive): ______
+- Q2.5 Hash mismatch one week later means: ______________________________
 
-## 2. Host Contamination Safeguards
-- Hardware Write-Blocker: Tableau T8u Forensic USB 3.0 Bridge
-- Write Protection Status: [X] ENGAGED (Read-Only)
-- Registry StorageDevicePolicies: WriteProtect = 1
-
-## 3. Acquisition Parameters (FTK Imager Lite)
-- Source Media: PhysicalDrive1 (SanDisk Cruzer)
-- Container Format: E01 (Expert Witness Format)
-- Case Number: 2026-1152
-- Evidence Item: ITEM-02
-- Examiner: Digital Forensics Specialist
-- Compression Level: 6
-- Fragment Size: 2048 MB
-
-## 4. Hash Verification & Integrity Log
-- Acquisition MD5:    5d41402abc4b2a76b9719d911017c592
-- Verification MD5:   5d41402abc4b2a76b9719d911017c592
-- Acquisition SHA-1:  2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
-- Verification SHA-1: 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
-- Reported Bad Sectors: 0
-- Dual Hash Match Verdict: [X] VERIFIED MATCH (100% BIT-STREAM INTEGRITY)
-
-## 5. Examiner Notes
-Raw .dd clones copy sector bits without encapsulation. E01 encapsulates the bit-stream with case metadata, examiner identity, zlib block compression, and 64KB CRC checksum blocks to detect bit-rot. Both preserve identical data sectors.
+## Analyst notes — observations vs suspicions (be careful)
+Write ONLY what you OBSERVED, then separately what you SUSPECT:
+- Observed: ____________________________________________________________
+- Observed: ____________________________________________________________
+- Suspected (needs investigation): _____________________________________
