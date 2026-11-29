@@ -48,6 +48,32 @@ function CodeBox({ title, code }) {
   );
 }
 
+function ShareChallengeButton({ challengeId, challengeTitle }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    if (typeof window === "undefined") return;
+    const url = `${window.location.origin}/ctfs/nahamcon#${challengeId}`;
+    navigator.clipboard.writeText(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <button
+      onClick={handleCopy}
+      type="button"
+      title={`Copy direct link to ${challengeTitle}`}
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900/90 hover:bg-zinc-800 text-zinc-400 hover:text-cyan-300 border border-zinc-800 hover:border-cyan-500/30 transition-all text-xs font-mono cursor-pointer"
+    >
+      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+      </svg>
+      <span>{copied ? "Link Copied!" : "Share Link"}</span>
+    </button>
+  );
+}
+
 function FlagCard({ flag, note }) {
   return (
     <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-zinc-900/90 to-zinc-900/90 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-4 shadow-xl">
@@ -287,9 +313,12 @@ export default function NahamConCtfPage() {
                   <span className="px-3 py-1 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono text-xs font-bold uppercase tracking-wider">
                     Operation 01 • AI Agent Forensics
                   </span>
-                  <span className="px-2.5 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 font-mono text-xs font-bold">
-                    Medium
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <ShareChallengeButton challengeId="aethertrace" challengeTitle="AETHERTRACE" />
+                    <span className="px-2.5 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 font-mono text-xs font-bold">
+                      Medium
+                    </span>
+                  </div>
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-wide">
@@ -500,9 +529,12 @@ print(decrypted.decode("utf-8"))`}
                   <span className="px-3 py-1 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono text-xs font-bold uppercase tracking-wider">
                     Operation 02 • Audio Forensics &amp; Steganography
                   </span>
-                  <span className="px-2.5 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 font-mono text-xs font-bold">
-                    Medium
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <ShareChallengeButton challengeId="glass-harmonic" challengeTitle="Glass Harmonic" />
+                    <span className="px-2.5 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 font-mono text-xs font-bold">
+                      Medium
+                    </span>
+                  </div>
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-wide">
@@ -675,9 +707,12 @@ print("[+] Decrypted Flag:", flag)`}
                   <span className="px-3 py-1 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono text-xs font-bold uppercase tracking-wider">
                     Operation 03 • Video Container Forensics
                   </span>
-                  <span className="px-2.5 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 font-mono text-xs font-bold">
-                    Medium
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <ShareChallengeButton challengeId="dead-air" challengeTitle="Dead Air" />
+                    <span className="px-2.5 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 font-mono text-xs font-bold">
+                      Medium
+                    </span>
+                  </div>
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-wide">
@@ -837,9 +872,12 @@ print("[+] Decrypted Flag:", flag)`}
                       GAME REVERSING // RDP BITMAP CACHE // BIP-39
                     </span>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 text-xs font-mono font-bold">
-                    Hard / Insane
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <ShareChallengeButton challengeId="neetrhythm" challengeTitle="NEETRhythm" />
+                    <span className="px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 text-xs font-mono font-bold">
+                      Hard / Insane
+                    </span>
+                  </div>
                 </div>
 
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide">
