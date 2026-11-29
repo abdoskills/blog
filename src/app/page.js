@@ -645,12 +645,22 @@ export default function Home() {
           <footer className="mt-12 pt-8 pb-6 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-zinc-500">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
-              <span className="text-zinc-300 font-bold font-sans">AbdelRahman Mohamed Hassan</span>
+              <Link href="/about" className="text-zinc-300 font-bold font-sans hover:text-emerald-400 transition-colors">
+                AbdelRahman Mohamed Hassan
+              </Link>
               <span>—</span>
               <span className="text-zinc-400">DFIR &amp; Threat Defense</span>
             </div>
 
             <div className="flex items-center gap-3">
+              <Link
+                href="/about"
+                className="text-emerald-400 hover:text-emerald-300 font-bold transition-colors"
+                title="About Me"
+              >
+                About Me
+              </Link>
+              <span>•</span>
               <a
                 href="https://github.com/abdoskills"
                 target="_blank"

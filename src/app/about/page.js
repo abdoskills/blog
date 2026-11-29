@@ -108,14 +108,17 @@ export default function AboutPage() {
         <header className="text-center space-y-4">
           <div className="inline-block bg-[#111111]/80 backdrop-blur-md border border-emerald-500/40 px-4 py-1.5 rounded-full animate-glow-pulse">
             <span className="font-mono text-xs text-emerald-400 uppercase tracking-[0.3em]">
-              PROFILE DOSSIER • DFIR &amp; RE RESEARCHER
+              ABOUT ME • DFIR &amp; RE RESEARCHER
               <span className="animate-blink inline-block w-1.5 h-3 bg-emerald-400 ml-2 align-middle"></span>
             </span>
           </div>
           
           <h1 className="text-4xl md:text-5xl font-bold text-white font-[family-name:var(--font-share-tech)]">
-            Abdo
+            About Me
           </h1>
+          <p className="font-mono text-sm text-emerald-400 font-bold uppercase tracking-wider">
+            AbdelRahman Mohamed Hassan // Abdo
+          </p>
           
           <p className="text-zinc-400 text-base md:text-lg font-sans max-w-2xl mx-auto leading-relaxed">
             Digital Forensics &amp; Incident Response (DFIR) practitioner and Reverse Engineer. I focus on low-level artifact carving, memory analysis, covert network traffic dissection, and writing automated Python solvers for forensic investigations.

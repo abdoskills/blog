@@ -122,7 +122,7 @@ export default function Navbar() {
                   : "text-zinc-400 hover:text-white hover:bg-zinc-900"
               }`}
             >
-              About
+              About Me
             </Link>
             <Link 
               href="/cv" 
