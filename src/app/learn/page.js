@@ -281,7 +281,7 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
         id: "1.3",
         num: "03",
         tag: "SHA-256",
-        title: "Original Record SHA-256 (Court Standard)",
+        title: "Original Record SHA-256 (Recommended Modern Algorithm)",
         text: "What is the SHA256 of the ORIGINAL file? (64 hex characters)",
         points: 10,
         answer: "44e29324b8fa8092f03f5b810d88e853b70511181cee68821c2477051eb091fd",
@@ -289,11 +289,11 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
         hint: "(Get-FileHash sample_evidence_original.txt -Algorithm SHA256).Hash",
         walkthrough: {
           stepNum: "03",
-          heading: "Step 3: Calculating SHA-256 (The Modern Gold Standard)",
+          heading: "Step 3: Calculating SHA-256 (The Recommended Modern Standard)",
           paragraphs: [
-            "Why do we need SHA-256 if we already have MD5?",
-            "Simple: MD5 is older and shorter (32 characters). Over time, smart researchers figured out rare ways to create two different files that produce the same MD5 code. That means in court, a defense lawyer can challenge MD5.",
-            "SHA-256 is longer (64 characters) and mathematically impossible to fake. That's why real digital forensic labs and judges require SHA-256.",
+            "Why do we calculate SHA-256 alongside MD5?",
+            "While MD5 is fast and historically famous, researchers demonstrated practical collision attacks where two different crafted files produce the exact same MD5 digest. SHA-256 (64 hex characters) is a modern, NIST-recommended hashing algorithm with zero known collisions.",
+            "However, MD5 is still actively encountered across DFIR for rapid triage deduplication, legacy evidence pipelines, and matching against NIST NSRL (National Software Reference Library) known-benign hash sets.",
             "In PowerShell, calculate the SHA-256 of the original file with this 1-line command:"
           ],
           cmd: '(Get-FileHash "sample_evidence_original.txt" -Algorithm SHA256).Hash',
@@ -460,8 +460,8 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
           detail: "Even if 99.9% of a file's characters remain identical, altering a single digit (changing 'shelf 4' to 'shelf 5') causes a violent, non-linear cascade that scrambles every bit of the SHA-256 output. Visual inspection is useless in forensics; cryptographic hashes never lie."
         },
         {
-          concept: "Why Courts Require SHA-256 Over MD5",
-          detail: "While MD5 is fast and historically famous, it suffered practical collision attacks where attackers can craft two different files with identical MD5 values. Modern judicial standards and SOC procedures mandate SHA-256 (64 hex characters) for uncontestable proof of integrity."
+          concept: "Modern Hashing Recommendations (SHA-256 vs MD5 in Forensics)",
+          detail: "While MD5 is fast and historically famous, researchers demonstrated practical collision attacks where two different crafted files yield identical MD5 values. Modern forensic guidelines and NIST recommend SHA-256 (64 hex characters) for cryptographic collision resistance. However, MD5 is still widely used in forensics for rapid triage deduplication, legacy evidence pipelines, and matching against NIST NSRL (National Software Reference Library) Known-Benign system hash sets."
         },
         {
           concept: "Chain of Custody as a Legal Foundation",
@@ -539,17 +539,45 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
 Official download: https://www.exterro.com/ftk-imager`
         },
         {
-          name: "WORKSHEET-02.txt",
-          size: "620 B",
-          path: "/evidence/challenge-01/WORKSHEET.txt",
-          desc: "Imaging worksheet to log acquisition format, MD5, and verification parity",
-          preview: `# WORKSHEET - Challenge 02: Forensic Imaging
+          name: "WORKSHEET-acquisition.txt",
+          size: "1.4 KB",
+          path: "/evidence/challenge-02/WORKSHEET-acquisition.txt",
+          desc: "Official physical media acquisition worksheet with hardware write-blocker log and dual hash parity",
+          preview: `# WORKSHEET — Challenge 02: Evidence Acquisition (CASE #001)
 
-Target Media: Physical Drive
-Format Created: [ ] Raw (dd)   [ ] E01 (EnCase)
-Acquisition Hash: ______________________________
-Verification Hash: ______________________________
-Match? [ ] YES   [ ] NO`
+CASE FILE: #2026-1152
+TARGET ASSET: SanDisk Cruzer 16GB USB Flash Drive
+SUSPECT: M. Haddad (Accounting / WKSTN-FIN-04)
+DATE: 2026-11-20 11:30 UTC
+
+## 1. Physical Media Identification
+- Device Description: SanDisk Cruzer 16GB USB 3.0
+- Serial Number: 4C531001551119301355
+- Media Capacity: 16,008,609,792 Bytes (14.9 GB)
+- Sector Size: 512 Bytes
+- Total Sectors: 31,266,816 sectors
+
+## 2. Host Contamination Safeguards
+- Hardware Write-Blocker: Tableau T8u Forensic USB 3.0 Bridge
+- Write Protection Status: [X] ENGAGED (Read-Only)
+- Registry StorageDevicePolicies: WriteProtect = 1
+
+## 3. Acquisition Parameters (FTK Imager Lite)
+- Source Media: PhysicalDrive1 (SanDisk Cruzer)
+- Container Format: E01 (Expert Witness Format)
+- Case Number: 2026-1152
+- Evidence Item: ITEM-02
+- Examiner: Digital Forensics Specialist
+- Compression Level: 6
+- Fragment Size: 2048 MB
+
+## 4. Hash Verification & Integrity Log
+- Acquisition MD5:    5d41402abc4b2a76b9719d911017c592
+- Verification MD5:   5d41402abc4b2a76b9719d911017c592
+- Acquisition SHA-1:  2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
+- Verification SHA-1: 2aae6c35c94fcfb415dbe95f408b9ce91ee846ed
+- Reported Bad Sectors: 0
+- Dual Hash Match Verdict: [X] VERIFIED MATCH (100% BIT-STREAM INTEGRITY)`
         }
       ]
     },
@@ -928,7 +956,7 @@ Startup folder artifacts: ...`
           step: "04",
           phase: "Execution Attribution",
           title: "Windows Prefetch (.pf) Triage",
-          desc: "Carve C:\\Windows\\Prefetch to establish incontestable proof of program launch times and execution frequencies.",
+          desc: "Carve C:\\Windows\\Prefetch to establish strong evidence of program launch times and execution frequencies, subject to system limitations.",
           badge: "PREFETCH"
         },
         {
@@ -956,8 +984,8 @@ Startup folder artifacts: ...`
           detail: "Analyzing a live registry can cause lockouts. Offline triage extracts hives from C:\\Windows\\System32\\config\\ (SAM, SYSTEM, SOFTWARE, SECURITY) and C:\\Users\\<Username>\\NTUSER.DAT to reconstruct user activity without alerting malware."
         },
         {
-          concept: "Prefetch (.pf) as the Ultimate Execution Proof",
-          detail: "Attackers often delete malware from the desktop, but forget Windows Prefetch. Each .pf file in C:\\Windows\\Prefetch\\ contains the process name, hash, total run count, and up to 8 historical execution timestamps along with loaded DLL lists."
+          concept: "Prefetch (.pf) as Strong Evidence of Execution",
+          detail: "Attackers often delete malware from the desktop, but forget Windows Prefetch. Each .pf file in C:\\Windows\\Prefetch\\ contains the process name, hash, total run count, and up to 8 historical execution timestamps along with loaded DLL lists. While Prefetch provides strong evidence of execution, investigators must account for limitations such as SSD optimizations, server OS disabling, or anti-forensic timestomping."
         },
         {
           concept: "Persistence Mechanics & Attack Staging",
@@ -2825,11 +2853,11 @@ export default function LearnPage() {
                 </div>
                 <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
                   <span className="text-zinc-500 block text-[10px] uppercase">Curriculum</span>
-                  <span className="text-zinc-200 font-bold">3 Chapters · 11 Labs</span>
+                  <span className="text-zinc-200 font-bold">3 Chapters · {phase1Questions.length} Lab Questions</span>
                 </div>
                 <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
                   <span className="text-zinc-500 block text-[10px] uppercase">Questions Solved</span>
-                  <span className="text-cyan-400 font-bold">{phase1SolvedCount} / 11 Solved</span>
+                  <span className="text-cyan-400 font-bold">{phase1SolvedCount} / {phase1Questions.length} Solved</span>
                 </div>
               </div>
             </div>
@@ -2923,12 +2951,12 @@ export default function LearnPage() {
                   <div className="pt-3 border-t border-zinc-800/80 space-y-2">
                     <div className="flex justify-between items-center text-[10px]">
                       <span className="text-zinc-400 uppercase tracking-widest font-bold">Phase 1 Questions</span>
-                      <span className="text-cyan-400 font-bold">{phase1SolvedCount} / 11 Solved</span>
+                      <span className="text-cyan-400 font-bold">{phase1SolvedCount} / {phase1Questions.length} Solved</span>
                     </div>
                     <div className="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
                       <div
                         className="h-full bg-cyan-400 transition-all duration-300"
-                        style={{ width: `${(phase1SolvedCount / 11) * 100}%` }}
+                        style={{ width: `${(phase1SolvedCount / (phase1Questions.length || 1)) * 100}%` }}
                       />
                     </div>
                   </div>
@@ -2964,7 +2992,7 @@ export default function LearnPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
                     <div>
                       <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-widest block">
-                        TASK 00 // INTRODUCTION
+                        TASK 00 // INTRODUCTION &amp; CASE BRIEFING
                       </span>
                       <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide mt-1">
                         PHASE 1 — Foundations
@@ -2993,11 +3021,79 @@ export default function LearnPage() {
                     </p>
                   </div>
 
-                  {/* Visual Callout */}
+                  {/* CASE #001 INCIDENT DOSSIER */}
+                  <div className="p-5 rounded-2xl bg-[#090b14] border-2 border-amber-500/30 space-y-4 shadow-xl">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
+                        <span className="font-mono text-xs font-bold text-amber-400 uppercase tracking-widest">
+                          INVESTIGATION BRIEFING // CASE #001 — THE MISSING DOCUMENTS
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 font-bold">
+                        SUSPECTED INSIDER DATA THEFT
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
+                      <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                        <span className="text-[10px] text-zinc-500 uppercase block font-bold">Target Workstation</span>
+                        <span className="text-zinc-200 font-bold">WKSTN-FIN-04 (Finance Dept)</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                        <span className="text-[10px] text-zinc-500 uppercase block font-bold">Primary Suspect</span>
+                        <span className="text-zinc-200 font-bold">M. Haddad (Sr. Financial Analyst)</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
+                        <span className="text-[10px] text-zinc-500 uppercase block font-bold">Suspected Incident</span>
+                        <span className="text-amber-300 font-bold">Exfiltration of Q3 Financial Models</span>
+                      </div>
+                    </div>
+
+                    <p className="font-sans text-xs text-zinc-300 leading-relaxed">
+                      An employee is suspected of exfiltrating confidential corporate forecast models before tendering their resignation. You have been assigned as lead DFIR specialist to execute the end-to-end investigation. Instead of disconnected trivia, every challenge in Phase 1 is a direct operational step in this case:
+                    </p>
+
+                    {/* 5-Phase Mission Flight Plan */}
+                    <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 font-mono text-xs pt-1">
+                      <div className="p-2.5 rounded-xl bg-zinc-900 border border-cyan-500/40 space-y-1">
+                        <span className="text-cyan-400 font-bold block text-[11px]">1. Evidence Intake</span>
+                        <span className="text-[10px] text-zinc-400 block font-sans leading-tight">
+                          Verify conflicting intake case records against original hashes.
+                        </span>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-zinc-900 border border-emerald-500/40 space-y-1">
+                        <span className="text-emerald-400 font-bold block text-[11px]">2. Acquisition</span>
+                        <span className="text-[10px] text-zinc-400 block font-sans leading-tight">
+                          Preserve suspect&apos;s seized 16GB USB drive (.dd &amp; .E01).
+                        </span>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-zinc-900 border border-purple-500/40 space-y-1">
+                        <span className="text-purple-400 font-bold block text-[11px]">3. Reconnaissance</span>
+                        <span className="text-[10px] text-zinc-400 block font-sans leading-tight">
+                          Triage workstation image: OS, $MFT, Prefetch &amp; profiles.
+                        </span>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-zinc-900/50 border border-zinc-800/80 opacity-60 space-y-1">
+                        <span className="text-zinc-400 font-bold block text-[11px]">4. Deep Dive</span>
+                        <span className="text-[10px] text-zinc-500 block font-sans leading-tight">
+                          Carve deleted documents &amp; user timeline (Phase 2).
+                        </span>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-zinc-900/50 border border-zinc-800/80 opacity-60 space-y-1">
+                        <span className="text-zinc-400 font-bold block text-[11px]">5. Incident Report</span>
+                        <span className="text-[10px] text-zinc-500 block font-sans leading-tight">
+                          Synthesize root cause &amp; findings for management.
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Visual Callout - Corrected Technical Wording */}
                   <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/30 flex items-start gap-3">
                     <span className="text-emerald-400 font-mono font-bold text-sm shrink-0">[i]</span>
                     <p className="font-sans text-xs text-emerald-300 leading-relaxed">
-                      <strong>The Golden Rule of DFIR:</strong> Digital evidence is fragile. If you alter the evidence during examination, you invalidate the entire chain of custody and make your findings inadmissible in court.
+                      <strong>The Core Rule of DFIR:</strong> Changes must be minimized and meticulously documented. Digital evidence is fragile; unnecessary alteration weakens evidentiary weight and can jeopardize admissibility depending on the jurisdiction and applicable law.
                     </p>
                   </div>
 
@@ -3008,7 +3104,7 @@ export default function LearnPage() {
                       }}
                       className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono text-xs font-bold transition-all flex items-center gap-2 cursor-pointer"
                     >
-                      <span>Start Chapter 01: The Tampered Case File</span>
+                      <span>Start Chapter 01: Evidence Intake</span>
                       <span>↓</span>
                     </button>
                   </div>
@@ -3026,15 +3122,31 @@ export default function LearnPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
                     <div>
                       <span className="text-[10px] font-mono text-cyan-400 font-bold uppercase tracking-widest block">
-                        TASK 01 // EVIDENCE INTEGRITY · HASHING
+                        TASK 01 // EVIDENCE INTEGRITY · HASHING · INTAKE TRIAGE
                       </span>
                       <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-[family-name:var(--font-share-tech)] tracking-wide mt-1">
                         Chapter 01 — The Tampered Case File
                       </h2>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-mono text-xs font-bold">
-                      60 PTS · 5 Questions
+                      60 PTS · {ch1?.questions.length || 6} Questions
                     </span>
+                  </div>
+
+                  {/* Case Context Banner */}
+                  <div className="p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/30 space-y-2 font-sans text-xs text-cyan-200 leading-relaxed">
+                    <span className="font-mono text-[10px] text-cyan-400 font-bold uppercase tracking-widest block">
+                      CASE #001 INTAKE // WORKSTATION WKSTN-FIN-04
+                    </span>
+                    <p>
+                      Before you analyze physical drives or memory, you receive two digital copies of the incident intake record: <code className="text-cyan-300 bg-black/40 px-1.5 py-0.5 rounded font-mono">case-record-alpha.txt</code> and <code className="text-cyan-300 bg-black/40 px-1.5 py-0.5 rounded font-mono">case-record-bravo.txt</code>. The reference intake SHA-256 hash stored in the central ticketing vault is:
+                    </p>
+                    <code className="block p-2 rounded bg-black/70 border border-cyan-500/30 font-mono text-cyan-400 text-[11px] break-all select-all font-bold">
+                      44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD
+                    </code>
+                    <p>
+                      One of these files has been altered to misrepresent key incident facts. Your job is to verify which record is pristine and identify what changed.
+                    </p>
                   </div>
 
                   {/* Subsection: What's the problem? */}
@@ -3185,8 +3297,16 @@ export default function LearnPage() {
                       </table>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-zinc-900/80 border border-zinc-800 text-xs text-zinc-400 font-mono">
-                      Tip: You might also use a suspicious file&apos;s hash to search threat intelligence platforms such as VirusTotal, without uploading the actual file.
+                    <div className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-xs text-zinc-300 font-sans space-y-2">
+                      <span className="font-mono text-[10px] text-emerald-400 uppercase tracking-widest block font-bold">
+                        Forensic Standard Note — SHA-256 vs. MD5
+                      </span>
+                      <p>
+                        <strong>SHA-256:</strong> A recommended modern hashing standard. Courts evaluate whether your methodology demonstrably prevents or detects alterations using modern collision-resistant algorithms.
+                      </p>
+                      <p>
+                        <strong>Why do we still encounter MD5 in DFIR?</strong> Even though MD5 is cryptographically compromised against intentional collision attacks, investigators still use it heavily for rapid triage deduplication, legacy evidence databases, and cross-matching known-benign operating system files in the NIST National Software Reference Library (NSRL).
+                      </p>
                     </div>
                   </div>
 
@@ -3196,7 +3316,7 @@ export default function LearnPage() {
                       How do we do it?
                     </h3>
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      Windows already has a tool for this. You don&apos;t even need to install anything. Open PowerShell and run:
+                      Windows already has built-in tools for hashing. You don&apos;t even need to install third-party utilities. Open PowerShell and run:
                     </p>
 
                     <div className="relative bg-black/90 p-3.5 rounded-xl border border-zinc-800 font-mono text-emerald-400 text-xs">
@@ -3230,16 +3350,39 @@ export default function LearnPage() {
                     </div>
                   </div>
 
+                  {/* Visual Terminal Triage Demonstration */}
+                  <div className="space-y-2 pt-2">
+                    <div
+                      onClick={() => setSelectedImage({
+                        id: 1,
+                        file: "IMG-02.png",
+                        title: "Tamper Verdict Mismatch",
+                        desc: "Visual demonstration showing SHA-256 mismatch between original intake evidence and modified copy."
+                      })}
+                      className="group rounded-2xl overflow-hidden border border-zinc-800 shadow-xl bg-black/50 cursor-pointer hover:border-cyan-500/50 transition-all max-w-2xl"
+                    >
+                      <img
+                        src="/images/learn/IMG-02.png"
+                        alt="Tamper Verdict Mismatch Demonstration"
+                        className="w-full h-auto object-contain max-h-[360px] group-hover:scale-[1.01] transition-transform duration-300"
+                      />
+                    </div>
+                    <div className="flex justify-between items-center text-[11px] font-mono text-zinc-400 px-1 max-w-2xl">
+                      <span>Lab Screenshot: Detecting Hash Mismatches in PowerShell</span>
+                      <span className="text-cyan-400 hover:underline cursor-pointer">Click to enlarge ↗</span>
+                    </div>
+                  </div>
+
                   {/* Subsection: Your mission */}
                   <div className="space-y-3 pt-2 border-t border-zinc-800/80">
                     <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
                       Your mission — The Tampered Case File
                     </h3>
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      You&apos;ve been given two case files that are supposed to be identical. Your job is to verify that claim. Calculate their hashes, compare the results, and figure out exactly what changed.
+                      As lead DFIR investigator on <strong>CASE #001</strong>, verify the conflicting evidence intake files for workstation <code>WKSTN-FIN-04</code>. Calculate their hashes against the master ticket hash (<code className="text-cyan-400 font-mono">44e29324...</code>), determine which file is pristine, and find the exact discrepancy.
                     </p>
                     <p className="text-sm font-bold text-amber-300 font-sans">
-                      Don&apos;t trust a file just because it looks normal.
+                      Never accept evidence without verifying its cryptographic fingerprint.
                     </p>
 
                     {/* Evidence Package Box */}
@@ -3297,8 +3440,21 @@ export default function LearnPage() {
                       </h2>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-mono text-xs font-bold">
-                      40 PTS · 3 Questions
+                      40 PTS · {ch2?.questions.length || 4} Questions
                     </span>
+                  </div>
+
+                  {/* Case Context Banner */}
+                  <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/30 space-y-2 font-sans text-xs text-emerald-200 leading-relaxed">
+                    <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase tracking-widest block">
+                      CASE #001 ACQUISITION // SEIZED MEDIA: SANDISK CRUZER 16GB USB
+                    </span>
+                    <p>
+                      Corporate security collected an unencrypted SanDisk Cruzer 16GB USB drive from suspect M. Haddad&apos;s desk drawer. Before performing any forensic examination or file recovery, you must preserve the physical storage media bit-for-bit without modifying a single sector.
+                    </p>
+                    <p>
+                      You will connect the device to a hardware write-blocker (Tableau T8u), acquire duplicate images in both Raw (<code className="text-emerald-300 bg-black/40 px-1 font-mono">.dd</code>) and Expert Witness (<code className="text-emerald-300 bg-black/40 px-1 font-mono">.E01</code>) format, and verify acquisition hash parity.
+                    </p>
                   </div>
 
                   {/* Subsection: Why can't we just open the USB? */}
@@ -3410,56 +3566,228 @@ export default function LearnPage() {
                   </div>
 
                   {/* Subsection: How does the acquisition process work? */}
-                  <div className="space-y-3 pt-2">
+                  <div className="space-y-4 pt-2">
                     <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
                       How does the acquisition process work?
                     </h3>
 
                     <div className="p-4 rounded-xl bg-black/60 border border-zinc-800 space-y-3 font-mono text-xs">
                       <span className="text-[10px] text-zinc-500 uppercase tracking-widest block font-bold">
-                        // Acquisition Flowchart
+                        // Forensic Acquisition Lifecycle
                       </span>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="p-2 rounded bg-zinc-900 border border-zinc-800 text-zinc-200">
-                          1. Original evidence (USB/drive)
+                          1. Original Evidence (SanDisk 16GB)
                         </span>
                         <span className="text-emerald-400 font-bold">→</span>
-                        <span className="p-2 rounded bg-zinc-900 border border-zinc-800 text-amber-300">
-                          2. Write protection
+                        <span className="p-2 rounded bg-zinc-900 border border-amber-500/40 text-amber-300">
+                          2. Hardware Write-Blocker (Tableau T8u)
                         </span>
                         <span className="text-emerald-400 font-bold">→</span>
-                        <span className="p-2 rounded bg-zinc-900 border border-zinc-800 text-cyan-300">
-                          3. FTK Imager (.dd or .E01)
+                        <span className="p-2 rounded bg-zinc-900 border border-cyan-500/40 text-cyan-300">
+                          3. FTK Imager (.dd &amp; .E01)
                         </span>
                         <span className="text-emerald-400 font-bold">→</span>
-                        <span className="p-2 rounded bg-zinc-900 border border-zinc-800 text-emerald-300">
-                          4. Verify integrity (hashes)
+                        <span className="p-2 rounded bg-zinc-900 border border-emerald-500/40 text-emerald-300">
+                          4. Post-Acquisition Hash Verification
                         </span>
                         <span className="text-emerald-400 font-bold">→</span>
                         <span className="p-2 rounded bg-emerald-500 text-black font-bold">
-                          5. Start investigation
+                          5. Triage &amp; Analysis
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      In real investigations, you&apos;d also document who collected the evidence, when it was collected, where it was stored, and who accessed it.
+                    {/* Step-by-Step Guided FTK Imager Walkthrough with Screenshots */}
+                    <div className="space-y-6 pt-3">
+                      <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
+                        <span className="font-mono text-xs text-emerald-400 font-bold uppercase tracking-wider">
+                          FTK Imager Operational Walkthrough // Step-by-Step Tool Guide
+                        </span>
+                        <span className="text-[10px] font-mono text-zinc-500">
+                          Annotated Lab Screenshots
+                        </span>
+                      </div>
+
+                      {/* Step 1: Select Evidence Source */}
+                      <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-white text-sm font-sans flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">Step 01</span>
+                            Select Evidence Source
+                          </span>
+                          <span className="text-[10px] font-mono text-zinc-500 uppercase">Physical vs Logical</span>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2 text-xs font-sans text-zinc-300 leading-relaxed">
+                            <p>
+                              <strong>How:</strong> Launch FTK Imager. Go to <code className="text-emerald-400 font-mono">File &gt; Create Disk Image...</code>. In the modal dialog, select <strong>Physical Drive</strong> rather than Logical Drive.
+                            </p>
+                            <p>
+                              <strong>Why:</strong> A physical drive acquisition captures the entire device from sector 0 through the end of the media, including partition tables, volume boot records, unallocated slack space, and deleted files. A logical drive acquisition only captures what the operating system filesystem recognizes, omitting deleted clusters.
+                            </p>
+                          </div>
+                          <div
+                            onClick={() => setSelectedImage({
+                              id: 6,
+                              file: "IMG-06.png",
+                              title: "FTK Imager — Create Disk Image",
+                              desc: "Selecting Evidence Source in AccessData FTK Imager. Choose Physical Drive to acquire raw sectors."
+                            })}
+                            className="group rounded-xl overflow-hidden border border-zinc-800 bg-black/60 cursor-pointer hover:border-emerald-500/50 transition-all"
+                          >
+                            <img
+                              src="/images/learn/IMG-06.png"
+                              alt="FTK Imager UI — Select Evidence Source"
+                              className="w-full h-auto object-cover max-h-[180px] group-hover:scale-105 transition-transform duration-300"
+                            />
+                            <div className="p-1.5 text-center text-[10px] font-mono text-zinc-400 bg-black/80">
+                              IMG-06: File &gt; Create Disk Image UI ↗
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Step 2: Configure Image Destination & Case Info */}
+                      <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-white text-sm font-sans flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono text-xs font-bold">Step 02</span>
+                            Add Destination &amp; Case Metadata
+                          </span>
+                          <span className="text-[10px] font-mono text-zinc-500 uppercase">Chain of Custody</span>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2 text-xs font-sans text-zinc-300 leading-relaxed">
+                            <p>
+                              <strong>How:</strong> In the Create Image dialog, click <strong>Add...</strong> under Image Destination. Select <strong>E01 (Expert Witness Format)</strong>. Fill in Case Number (<code className="text-cyan-300 font-mono">2026-1152</code>), Evidence Number (<code className="text-cyan-300 font-mono">EVD-01</code>), Description (<code className="text-cyan-300 font-mono">SanDisk Cruzer 16GB USB</code>), and Examiner Name.
+                            </p>
+                            <p>
+                              <strong>Why:</strong> Unlike raw dd copies, E01 embeds case numbers, evidence tags, timestamps, and examiner credentials directly inside the file header. This binds custody records permanently to the data container.
+                            </p>
+                          </div>
+                          <div
+                            onClick={() => setSelectedImage({
+                              id: 7,
+                              file: "IMG-07.png",
+                              title: "Select Drive & Case Information",
+                              desc: "Configuring destination directory, case numbers, and examiner notes in FTK Imager."
+                            })}
+                            className="group rounded-xl overflow-hidden border border-zinc-800 bg-black/60 cursor-pointer hover:border-cyan-500/50 transition-all"
+                          >
+                            <img
+                              src="/images/learn/IMG-07.png"
+                              alt="Create Disk Image Dialog"
+                              className="w-full h-auto object-cover max-h-[180px] group-hover:scale-105 transition-transform duration-300"
+                            />
+                            <div className="p-1.5 text-center text-[10px] font-mono text-zinc-400 bg-black/80">
+                              IMG-07: Add Image Destination &amp; Case Info ↗
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Step 3: Choose Image Format, Compression & Fragmentation */}
+                      <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-white text-sm font-sans flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 font-mono text-xs font-bold">Step 03</span>
+                            Format Selection, Compression &amp; Chunking
+                          </span>
+                          <span className="text-[10px] font-mono text-zinc-500 uppercase">dd vs E01</span>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2 text-xs font-sans text-zinc-300 leading-relaxed">
+                            <p>
+                              <strong>How:</strong> Choose image compression level (default is <code className="text-purple-300 font-mono">6</code>) and set Fragment Size (typically <code className="text-purple-300 font-mono">2048 MB</code> or <code className="text-purple-300 font-mono">1500 MB</code> for transport drives).
+                            </p>
+                            <p>
+                              <strong>Why:</strong> Raw (<code className="text-purple-300 font-mono">.dd</code>) files produce uncompressed 1:1 files equal to the full device capacity. E01 uses zlib compression to save 30-60% of disk space without loss of evidentiary fidelity. Fragmenting prevents issues with FAT32 4GB file-size limits when transporting images on external drives.
+                            </p>
+                          </div>
+                          <div
+                            onClick={() => setSelectedImage({
+                              id: 9,
+                              file: "IMG-09.png",
+                              title: "dd vs E01 Format Comparison",
+                              desc: "Comparison of Raw DD and Expert Witness E01 containers with compression settings."
+                            })}
+                            className="group rounded-xl overflow-hidden border border-zinc-800 bg-black/60 cursor-pointer hover:border-purple-500/50 transition-all"
+                          >
+                            <img
+                              src="/images/learn/IMG-09.png"
+                              alt="dd vs E01 comparison"
+                              className="w-full h-auto object-cover max-h-[180px] group-hover:scale-105 transition-transform duration-300"
+                            />
+                            <div className="p-1.5 text-center text-[10px] font-mono text-zinc-400 bg-black/80">
+                              IMG-09: DD vs E01 Structure &amp; Compression ↗
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Step 4: Verify Acquisition Hashes */}
+                      <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-white text-sm font-sans flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">Step 04</span>
+                            Verify Acquisition Hashes (MD5 &amp; SHA-1)
+                          </span>
+                          <span className="text-[10px] font-mono text-zinc-500 uppercase">Integrity Verification</span>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2 text-xs font-sans text-zinc-300 leading-relaxed">
+                            <p>
+                              <strong>How:</strong> Ensure the checkbox <strong>&quot;Verify images after they are created&quot;</strong> is checked before pressing Start. When acquisition finishes, FTK Imager calculates hashes from the resulting image file and compares them against hashes computed from the source media.
+                            </p>
+                            <p>
+                              <strong>Why:</strong> The Verification Results window displays whether MD5 and SHA-1 match. If &quot;Match&quot; is reported and bad sectors equal 0, you have mathematical certitude that your image is an exact replica of the suspect media.
+                            </p>
+                          </div>
+                          <div
+                            onClick={() => setSelectedImage({
+                              id: 8,
+                              file: "IMG-08.png",
+                              title: "Image Acquisition Verification",
+                              desc: "Drive Image Verification Result report in FTK Imager showing MD5 and SHA-1 match."
+                            })}
+                            className="group rounded-xl overflow-hidden border border-zinc-800 bg-black/60 cursor-pointer hover:border-emerald-500/50 transition-all"
+                          >
+                            <img
+                              src="/images/learn/IMG-08.png"
+                              alt="Acquisition Verification Results"
+                              className="w-full h-auto object-cover max-h-[180px] group-hover:scale-105 transition-transform duration-300"
+                            />
+                            <div className="p-1.5 text-center text-[10px] font-mono text-zinc-400 bg-black/80">
+                              IMG-08: Dual-Hash Match Verification Dialog ↗
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans pt-2">
+                      In real investigations, you also document who collected the evidence, when it was collected, where it was stored, and who accessed it.
                     </p>
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans font-bold text-emerald-400">
-                      This is called chain of custody. Basically, keeping track of what happened to the evidence while it was in your possession.
+                      This is called chain of custody: keeping track of what happened to the evidence while it was in your possession.
                     </p>
                   </div>
 
                   {/* Subsection: Your mission */}
                   <div className="space-y-3 pt-2 border-t border-zinc-800/80">
                     <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
-                      Your mission — First Image
+                      Your mission — Preserve Suspect Media (Case #001)
                     </h3>
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      You&apos;ve received a USB drive as evidence. Using FTK Imager, create two forensic images of the device: one in raw DD format and another in E01 format. Explore the differences between them and verify the acquisitions.
+                      As part of <strong>CASE #001</strong>, you have received suspect M. Haddad&apos;s seized SanDisk Cruzer 16GB USB drive. Using FTK Imager and write-blocker protection, acquire two physical images: a raw <code className="text-emerald-400 font-mono">.dd</code> clone and an Expert Witness <code className="text-emerald-400 font-mono">.E01</code> container. Verify the acquisition hashes, check bad sector counts, and confirm that both images maintain byte-level parity.
                     </p>
                     <p className="text-xs text-zinc-400 font-mono italic">
-                      Something interesting to think about: the hash of the E01 container file itself won&apos;t necessarily match the DD file&apos;s hash. The E01 contains additional metadata and case notes. What matters is verifying the underlying acquired raw data.
+                      Crucial distinction: The container file hash of the .E01 won&apos;t match the .dd hash because E01 includes case metadata headers and footer checksums. What matches is the raw acquired data hash inside the container.
                     </p>
 
                     {/* Evidence Package Box */}
@@ -3517,8 +3845,21 @@ export default function LearnPage() {
                       </h2>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/30 font-mono text-xs font-bold">
-                      50 PTS · 3 Questions
+                      50 PTS · {ch3?.questions.length || 5} Questions
                     </span>
+                  </div>
+
+                  {/* Case Context Banner */}
+                  <div className="p-4 rounded-xl bg-purple-950/20 border border-purple-500/30 space-y-2 font-sans text-xs text-purple-200 leading-relaxed">
+                    <span className="font-mono text-[10px] text-purple-400 font-bold uppercase tracking-widest block">
+                      CASE #001 RECONNAISSANCE // WORKSTATION DISK IMAGE: WKSTN-FIN-04.E01
+                    </span>
+                    <p>
+                      While the suspect&apos;s seized USB is queued in the laboratory, Security Operations provides the primary bit-stream forensic image of M. Haddad&apos;s desktop computer (<code className="text-purple-300 bg-black/40 px-1 font-mono">WKSTN-FIN-04.E01</code>). The employee asserts they never accessed or exfiltrated the sensitive Q3 forecast model and only ran legitimate finance applications.
+                    </p>
+                    <p>
+                      Before attempting data carving or file recovery, you must conduct initial reconnaissance: load the image read-only in FTK Imager, inspect filesystem partitions, locate user profiles (<code className="text-purple-300 bg-black/40 px-1 font-mono">C:\Users\mhaddad</code>), and locate key forensic artifacts like <code className="text-purple-300 bg-black/40 px-1 font-mono">$MFT</code> and <code className="text-purple-300 bg-black/40 px-1 font-mono">Prefetch</code>.
+                    </p>
                   </div>
 
                   {/* Subsection: Okay, we've got an image. Now what? */}
@@ -3631,6 +3972,58 @@ export default function LearnPage() {
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
                       Each of these locations can tell you something different about the computer. You don&apos;t need to memorize everything right now. Just understand that different types of evidence live in different places.
                     </p>
+
+                    {/* Evidence Tree Navigation Walkthrough */}
+                    <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-4">
+                      <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
+                        <span className="font-mono text-xs text-purple-400 font-bold uppercase tracking-wider">
+                          FTK Imager Evidence Tree Navigation Guide
+                        </span>
+                        <span className="text-[10px] font-mono text-zinc-500">
+                          Workstation WKSTN-FIN-04 Triage
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                        <div className="space-y-3 text-xs font-sans text-zinc-300 leading-relaxed">
+                          <p>
+                            <strong>Step 1 — Mount Image Read-Only:</strong> In FTK Imager, click <code className="text-purple-300 font-mono">File &gt; Add Evidence Item...</code>, select <strong>Image File</strong>, and navigate to <code className="text-purple-300 font-mono">WKSTN-FIN-04.E01</code>.
+                          </p>
+                          <p>
+                            <strong>Step 2 — Inspect Partition Layout &amp; Filesystem:</strong> Expand the evidence tree root. Identify whether the drive uses MBR or GPT partitioning, and verify that Partition 2 contains the primary NTFS filesystem volume.
+                          </p>
+                          <p>
+                            <strong>Step 3 — Navigate to User Accounts &amp; Artifacts:</strong>
+                          </p>
+                          <ul className="list-disc list-inside space-y-1 pl-1 text-zinc-400 font-mono text-[11px]">
+                            <li><span className="text-emerald-400 font-bold">C:\Users\mhaddad</span>: Suspect user profile directory</li>
+                            <li><span className="text-cyan-400 font-bold">C:\Windows\Prefetch</span>: Application execution traces (<code className="text-zinc-300">.pf</code> files)</li>
+                            <li><span className="text-purple-400 font-bold">C:\Windows\System32\config</span>: Registry hives (SAM, SYSTEM, SOFTWARE)</li>
+                            <li><span className="text-rose-400 font-bold">C:\$MFT</span>: Master File Table containing records of all files and deleted entries</li>
+                          </ul>
+                        </div>
+
+                        <div
+                          onClick={() => setSelectedImage({
+                            id: 10,
+                            file: "IMG-10.png",
+                            title: "Evidence Tree Reconnaissance in FTK Imager",
+                            desc: "Navigating partition structures, root filesystem directories, and forensic artifact hives."
+                          })}
+                          className="group rounded-xl overflow-hidden border border-zinc-800 bg-black/60 cursor-pointer hover:border-purple-500/50 transition-all"
+                        >
+                          <img
+                            src="/images/learn/IMG-10.png"
+                            alt="FTK Imager Evidence Tree Recon"
+                            className="w-full h-auto object-cover max-h-[220px] group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <div className="p-1.5 text-center text-[10px] font-mono text-zinc-400 bg-black/80 flex items-center justify-between px-3">
+                            <span>IMG-10: Evidence Tree Navigation</span>
+                            <span className="text-purple-400">Click to enlarge ↗</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Subsection: What is a forensic artifact? */}
@@ -3660,7 +4053,7 @@ export default function LearnPage() {
                       <div className="p-4 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-1.5">
                         <span className="text-cyan-400 font-bold block text-sm font-sans">Prefetch (.pf)</span>
                         <p className="text-zinc-400 font-sans text-xs leading-relaxed">
-                          Windows pre-loads application memory for faster launches. Proves program execution, run counts, and execution timestamps.
+                          Windows pre-loads application memory for faster launches. Provides strong evidence of program execution, execution counts, and timestamps, subject to limitations (e.g., SSD prefetch disablement on older systems, timestamps reflecting OS prefetching routines).
                         </p>
                         <span className="text-[10px] text-zinc-500 block uppercase">Location: C:\Windows\Prefetch</span>
                       </div>
@@ -3803,16 +4196,13 @@ export default function LearnPage() {
                   {/* Subsection: Your mission */}
                   <div className="space-y-3 pt-2 border-t border-zinc-800/80">
                     <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
-                      Your mission — Recon the Drive
+                      Your mission — Workstation Reconnaissance (Case #001)
                     </h3>
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      You&apos;ve received an unfamiliar forensic image. Nobody told you who used this computer, what operating system it runs, or what happened to it.
-                    </p>
-                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
-                      Open the image in FTK Imager without modifying the evidence and start exploring. Identify the operating system, discover the user profiles, examine file timestamps, and locate the forensic artifacts we&apos;ve discussed.
+                      As part of <strong>CASE #001</strong>, mount the forensic disk image of workstation <code className="text-purple-300 font-mono">WKSTN-FIN-04.E01</code> read-only in FTK Imager. Conduct an initial environment survey: determine the operating system version, verify which user accounts exist, locate suspect <code className="text-purple-300 font-mono">mhaddad</code>&apos;s personal directories, check the size of the <code className="text-purple-300 font-mono">$MFT</code>, and identify whether execution artifacts exist in Prefetch.
                     </p>
                     <p className="text-sm font-bold text-amber-300 font-sans">
-                      You&apos;re not hunting an attacker yet. You&apos;re getting to know the environment where your investigation will take place.
+                      You are not running automated scrapers yet. You are conducting deliberate manual triage to understand the suspect workstation.
                     </p>
 
                     {/* Evidence Package Box */}
