@@ -103,7 +103,7 @@ const CHALLENGES = [
     time: "30-45 min",
     tools: ["PowerShell", "certutil", "Get-FileHash", "Compare-Object"],
     image: "/images/learn/IMG-05.png",
-    scenario: "You are the on-call digital forensics analyst. An officer collected evidence this morning regarding suspicious activity on a finance workstation. Later, a second copy of the case file arrived at your lab - the officer claimed it is 'the same file, just re-printed and re-typed into the department system.' Before you can trust the submitted copy in court or proceed with chain-of-custody documentation, you must perform cryptographic verification to prove beyond reasonable doubt whether the submitted record matches the original seized copy byte-for-byte.",
+    scenario: "You are the on-call digital forensics analyst. An officer collected evidence this morning regarding suspicious activity on a finance workstation. Later, a second copy of the case file arrived at your lab - the officer claimed it is 'the same file, just re-printed and re-typed into the department system.' Before relying on the submitted copy or filing chain-of-custody documentation, remember that hashing supports evidence integrity and legal defensibility. You must verify whether the submitted record matches the original seized baseline byte-for-byte.",
     caseDetails: {
       caseNum: "2026-1148",
       target: "WKSTN-FIN-04 (Dell Latitude 5520, S/N 7HXK41)",
@@ -359,7 +359,12 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
           codeBlock: `[1] Lab's safe record : 44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD
 [2] Original file     : 44E29324B8FA8092F03F5B810D88E853B70511181CEE68821C2477051EB091FD  (MATCH!)
 [3] Submitted copy    : C8A00517B8C8F9D520839C35582D5E4DCF12F1C56F0CE494349785BB5AD81E8B  (MISMATCH!)`,
-          forensicInsight: "The answer is clear: the two files do NOT have identical hashes. The original file is authentic, but the submitted copy was definitely modified.",
+          forensicInsight: "The answer is clear: the two files do NOT have identical hashes. Hashing supports evidence integrity and legal defensibility: the original file matches the intake baseline, while the submitted copy fails integrity verification.",
+          image: {
+            file: "HASH-SOL-01-01.png",
+            title: "HashMyFiles Multi-File Comparison",
+            caption: "NirSoft HashMyFiles visual hash comparison displaying MD5 and SHA256 mismatches side by side."
+          },
           keyFinding: "Do the two files match? The answer is 'no'."
         }
       },
@@ -396,9 +401,9 @@ Submitted: 4c1fdac5dd391dadb29b7e9592ce4f2a
 => means: this line only exists in the SUBMITTED file (shelf 5)`,
           forensicInsight: "Look at line 26 under Chain of Custody: Someone secretly changed the evidence locker shelf from 4 to 5! In real life, if an officer lies about where evidence was kept, the entire case gets thrown out in court. One single digit destroyed the case.",
           image: {
-            file: "IMG-03.png",
-            title: "Compare-Object Caught The Change",
-            caption: "PowerShell Compare-Object isolating the single character modification."
+            file: "WM-SOL-01-01.png",
+            title: "WinMerge Side-by-Side Line Diff",
+            caption: "WinMerge visual comparison isolating the altered shelf 4 to shelf 5 entry."
           },
           keyFinding: "The tampered file claims evidence was moved to shelf 5."
         }
@@ -655,10 +660,16 @@ Official download: https://www.exterro.com/ftk-imager`
           stepNum: "02",
           heading: "Step 2: Sorting Files by Length to Identify Data Payloads",
           paragraphs: [
-            "In PowerShell, list all files recursively and sort by Length descending to locate high-capacity payloads.",
+            "In FTK Imager (or PowerShell), inspect the mounted volume and sort files by size descending.",
+            "Before imaging, forensic examiners always verify size, disk number and device identity in Windows Disk Management (diskmgmt.msc) to ensure the target device is correctly identified.",
             "client_data.7z is ~15 MB, making it significantly larger than all other files combined."
           ],
           cmd: "Get-ChildItem -Path D:\\ -Recurse -File | Sort-Object Length -Descending | Select-Object Name, Length -First 1",
+          image: {
+            file: "DM-SOL-02-00.png",
+            title: "Windows Disk Management — Target Disk Identification",
+            caption: "Verifying size, disk number and device identity in Disk Management before acquiring in FTK Imager."
+          },
           keyFinding: "The largest file is client_data.7z."
         }
       },
@@ -682,10 +693,15 @@ Official download: https://www.exterro.com/ftk-imager`
           stepNum: "03",
           heading: "Step 3: Calculating Document Baseline SHA-256",
           paragraphs: [
-            "Compute the SHA-256 checksum of Q3-forecast.xlsx at the root of the seized USB.",
+            "In FTK Imager, right-click Q3-forecast.xlsx and select Export File(s)... The completion dialog displays its computed verification hashes.",
             "Record this fingerprint in your Case #001 worksheet for correlation in Chapter 3."
           ],
           cmd: "Get-FileHash -Path D:\\Q3-forecast.xlsx -Algorithm SHA256",
+          image: {
+            file: "FTK-SOL-02-10.png",
+            title: "FTK Imager — Export File Hash Verification",
+            caption: "FTK Imager export completion dialog displaying SHA-256 hash for Q3-forecast.xlsx."
+          },
           keyFinding: "The SHA256 hash is 8c0a31939409f76cf40a06f8542e9843e833e9efaf26f607821025208d13c91a."
         }
       },
@@ -913,10 +929,15 @@ Public repository of benchmark forensic disk images.`
           stepNum: "01",
           heading: "Step 1: User Profile Directory Enumeration",
           paragraphs: [
-            "Examine the Users directory within the extracted filesystem.",
-            "Look past standard system templates (Public, Default) to identify active user accounts."
+            "In Autopsy, navigate the left Data Source tree to WORKSTATION-FIN04 > Users.",
+            "Look past standard system templates (Public, Default) to identify active user accounts. The only human employee account present is mhaddad."
           ],
           cmd: "Get-ChildItem -Path .\\WORKSTATION-FIN04\\Users",
+          image: {
+            file: "AUT-SOL-03-02.png",
+            title: "Autopsy — Primary User Profile Enumeration",
+            caption: "Autopsy tree view isolating the active user profile folder for mhaddad."
+          },
           keyFinding: "The primary user is mhaddad."
         }
       },
@@ -962,15 +983,21 @@ Public repository of benchmark forensic disk images.`
           "Look for slight typos of core Windows system services (like svchost.exe).",
           "Starts with scv... and ends with .exe."
         ],
-        analystNote: "Strong evidence of execution (prefetch limitations apply). Masquerade suspicion - Phase 2 deep dive will extract and reverse the binary.",
+        analystNote: "Prefetch provides strong evidence of execution (prefetch limitations apply, not conclusive proof by itself). Masquerade suspicion - Phase 2 deep dive will extract and reverse the binary.",
         walkthrough: {
           stepNum: "03",
-          heading: "Step 3: Detecting Masquerading Binaries",
+          heading: "Step 3: Detecting Masquerading Binaries (WinPrefetchView)",
           paragraphs: [
-            "Inspect each prefetch filename for typosquatting. Svchost is spelled S-V-C-H-O-S-T, but attackers often swap characters (e.g. scvhost, svch0st).",
-            "Notice SCVHOST2.EXE-1A2B3C4D.pf in the prefetch listing."
+            "Open NirSoft WinPrefetchView and point it to WORKSTATION-FIN04\\Windows\\Prefetch.",
+            "Prefetch provides strong evidence of execution, run counts, and timestamps. Inspect each entry for typosquatting.",
+            "Svchost is spelled S-V-C-H-O-S-T, but attackers often swap characters. Notice SCVHOST2.EXE-1A2B3C4D.pf with 4 recorded executions."
           ],
           cmd: "Get-ChildItem .\\WORKSTATION-FIN04\\Windows\\Prefetch | Select-Object Name",
+          image: {
+            file: "WPV-SOL-03-01.png",
+            title: "WinPrefetchView — Execution Artifact Triage",
+            caption: "NirSoft WinPrefetchView displaying SCVHOST2.EXE with run count and timestamps."
+          },
           keyFinding: "The masquerading executable is scvhost2.exe."
         }
       },
@@ -989,15 +1016,21 @@ Public repository of benchmark forensic disk images.`
           "Look for executable files or shortcuts placed directly in Startup.",
           "Presents as a common Microsoft cloud service executable."
         ],
-        analystNote: "Auto-start from a user-writable folder is a classic persistence technique. Phase 2 performs signature verification and binary hashing.",
+        analystNote: "Auto-start from a user-writable folder is a classic persistence technique. Remember: hash lookup and signature verification provide additional evidence, not necessarily conclusive proof of malware.",
         walkthrough: {
           stepNum: "04",
-          heading: "Step 4: Startup Folder Persistence Inspection",
+          heading: "Step 4: Startup Folder Persistence Inspection (Autopsy)",
           paragraphs: [
-            "Check the user profile Startup folder for unauthorized persistence mechanisms.",
-            "An executable named onedrive.exe is located inside the Startup folder."
+            "In Autopsy, navigate to Users\\mhaddad\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup.",
+            "An executable named onedrive.exe (1,048,576 bytes) is located inside. Placing binaries in user-writable autorun folders is a common persistence technique.",
+            "Keep in mind: hash lookup and signature verification provide additional evidence, not necessarily conclusive proof of malware."
           ],
           cmd: "Get-ChildItem -Path .\\WORKSTATION-FIN04\\Users\\mhaddad\\AppData\\Roaming\\Microsoft\\Windows\\'Start Menu'\\Programs\\Startup",
+          image: {
+            file: "AUT-SOL-03-03.png",
+            title: "Autopsy — Startup Persistence Inspection",
+            caption: "Autopsy tree isolating the onedrive.exe persistence entry in the user Startup folder."
+          },
           keyFinding: "The configured executable is onedrive.exe."
         }
       },
@@ -1019,12 +1052,17 @@ Public repository of benchmark forensic disk images.`
         analystNote: "Observation only - MFT size reflects allocated record count but is not a direct measure of active malicious events without record parsing.",
         walkthrough: {
           stepNum: "05",
-          heading: "Step 5: Querying $MFT File Size",
+          heading: "Step 5: Querying $MFT File Size (MFTExplorer)",
           paragraphs: [
-            "Query the Length property of the $MFT file at the root of the extraction.",
-            "25 MB equals 26,214,400 bytes exactly."
+            "In MFTExplorer (Eric Zimmerman), load the $MFT file to view NTFS file records as a filterable table.",
+            "The properties pane and root record report an exact allocated length of 26,214,400 bytes (exactly 25,600 MFT records of 1024 bytes)."
           ],
           cmd: "(Get-Item .\\WORKSTATION-FIN04\\`$MFT).Length",
+          image: {
+            file: "MFT-SOL-03-01.png",
+            title: "MFTExplorer — NTFS File Table Records",
+            caption: "Eric Zimmerman's MFTExplorer rendering NTFS file records with parent pointers and file sizes."
+          },
           keyFinding: "The exact size of $MFT is 26214400 bytes."
         }
       },
@@ -1043,7 +1081,7 @@ Public repository of benchmark forensic disk images.`
           "Compare it with the hash from Challenge 2 Question 2.3.",
           "Are they identical? Answer with either 'same' or 'different'."
         ],
-        analystNote: "Confirmed: identical file data. Direction of transfer is UNKNOWN at this stage without timestamps - avoid premature attribution.",
+        analystNote: "Hash correlation confirms identical file contents, not how they were transferred. Direction of transfer is unknown without timeline and event log correlation.",
         walkthrough: {
           stepNum: "06",
           heading: "Step 6: Cross-Correlating Files Between Hosts",
@@ -2546,6 +2584,22 @@ export default function LearnPage() {
     }));
   };
 
+  const expandAllWalkthroughs = (qList) => {
+    setExpandedWalkthroughs((prev) => {
+      const next = { ...prev };
+      (qList || []).forEach((q) => { next[q.id] = true; });
+      return next;
+    });
+  };
+
+  const collapseAllWalkthroughs = (qList) => {
+    setExpandedWalkthroughs((prev) => {
+      const next = { ...prev };
+      (qList || []).forEach((q) => { next[q.id] = false; });
+      return next;
+    });
+  };
+
   const scrollToQuestion = (qId) => {
     setActiveQuestionId(qId);
     const el = document.getElementById(`q-${qId}`);
@@ -2745,6 +2799,56 @@ export default function LearnPage() {
                 <div className="p-3 rounded bg-cyan-950/30 border border-cyan-500/30 text-cyan-300 font-sans text-xs">
                   <span className="font-mono font-bold uppercase tracking-wider block mb-1">Forensic Insight:</span>
                   {q.walkthrough.forensicInsight}
+                </div>
+              )}
+
+              {/* Annotated Solution Screenshot in Walkthrough */}
+              {q.walkthrough.image && (
+                <div className="space-y-1.5 pt-2">
+                  <div
+                    onClick={() => setSelectedImage({
+                      id: q.id,
+                      file: q.walkthrough.image.file,
+                      title: q.walkthrough.image.title,
+                      desc: q.walkthrough.image.caption || q.walkthrough.image.title
+                    })}
+                    className="group rounded-xl overflow-hidden border border-zinc-800 bg-black/60 cursor-pointer hover:border-cyan-500/50 transition-all"
+                  >
+                    <img
+                      src={`/images/learn/${q.walkthrough.image.file}`}
+                      alt={q.walkthrough.image.title}
+                      className="w-full h-auto object-contain max-h-[320px] group-hover:scale-[1.01] transition-transform duration-300"
+                    />
+                    <div className="p-2 bg-black/80 border-t border-zinc-800 flex items-center justify-between text-[11px] font-mono text-zinc-400">
+                      <span className="font-bold text-zinc-300">{q.walkthrough.image.title}</span>
+                      <span className="text-cyan-400">Click to enlarge ↗</span>
+                    </div>
+                  </div>
+                  {q.walkthrough.image.caption && (
+                    <p className="text-[11px] text-zinc-400 font-sans italic px-1">
+                      {q.walkthrough.image.caption}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Alternative Method Snippet */}
+              {q.walkthrough.alternativeMethod && (
+                <div className="space-y-1.5 pt-1">
+                  <span className="text-[10px] text-zinc-500 uppercase font-mono font-bold">
+                    {q.walkthrough.alternativeMethod.title || "Alternative Method:"}
+                  </span>
+                  {q.walkthrough.alternativeMethod.desc && (
+                    <p className="text-zinc-400 font-sans text-xs">{q.walkthrough.alternativeMethod.desc}</p>
+                  )}
+                  {q.walkthrough.alternativeMethod.cmd && (
+                    <div className="relative bg-black/90 p-2.5 rounded-lg border border-zinc-800 font-mono text-cyan-400 text-xs overflow-x-auto">
+                      <code>{q.walkthrough.alternativeMethod.cmd}</code>
+                      <div className="absolute right-2 top-2">
+                        <CopyButton text={q.walkthrough.alternativeMethod.cmd} />
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -3106,6 +3210,25 @@ export default function LearnPage() {
                     </div>
                   </div>
 
+                  {/* Reviewer / Examiner Mode Walkthrough Toggle */}
+                  <div className="pt-3 border-t border-zinc-800/80 space-y-2">
+                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest block font-bold">
+                      // Reviewer Mode
+                    </span>
+                    <button
+                      onClick={() => expandAllWalkthroughs(phase1Questions)}
+                      className="w-full py-2 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-mono transition-all text-center block cursor-pointer font-bold shadow-sm"
+                    >
+                      Expand All Walkthroughs (Photos)
+                    </button>
+                    <button
+                      onClick={() => collapseAllWalkthroughs(phase1Questions)}
+                      className="w-full py-1.5 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-[10px] font-mono transition-all text-center block cursor-pointer"
+                    >
+                      Collapse All Walkthroughs
+                    </button>
+                  </div>
+
                   {/* Quick View Switcher */}
                   <div className="pt-3 border-t border-zinc-800/80">
                     <button
@@ -3455,11 +3578,56 @@ export default function LearnPage() {
                     </div>
                   </div>
 
-                  {/* Subsection: How do we do it? */}
-                  <div className="space-y-3 pt-2">
-                    <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
-                      How do we do it?
-                    </h3>
+                  {/* PART 2: TOOLS YOU'LL LEARN */}
+                  <div className="space-y-4 pt-4 border-t border-zinc-800/80">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono text-xs font-bold">Part 02</span>
+                      <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                        Tools — Forensic Software &amp; Terminal Arsenal
+                      </h3>
+                    </div>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Real-world DFIR combines specialized forensic software for visual inspection and evidence reporting with command-line tools for automation and bulk data processing. Here are the core tools for this chapter:
+                    </p>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left font-mono text-xs border border-zinc-800 rounded-xl overflow-hidden">
+                        <thead className="bg-zinc-900/90 text-zinc-300 border-b border-zinc-800">
+                          <tr>
+                            <th className="p-3 font-bold uppercase">Tool</th>
+                            <th className="p-3 font-bold uppercase">Role in Investigation</th>
+                            <th className="p-3 font-bold uppercase">Download / Access</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800/80 text-zinc-300">
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-cyan-400 font-bold">HashMyFiles (NirSoft)</td>
+                            <td className="p-3">Primary GUI tool: Calculates MD5, SHA-1, and SHA-256 for multiple files simultaneously and highlights matches/mismatches side-by-side visually.</td>
+                            <td className="p-3"><a href="https://www.nirsoft.net/utils/hash_my_files.html" target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">nirsoft.net ↗</a></td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-emerald-400 font-bold">WinMerge</td>
+                            <td className="p-3">Primary GUI tool: Side-by-side visual file comparison. Highlights exact modified characters, lines, and whitespace without altering evidence files.</td>
+                            <td className="p-3"><a href="https://winmerge.org" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">winmerge.org ↗</a></td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-purple-400 font-bold">PowerShell / certutil</td>
+                            <td className="p-3">Alternative CLI method: Built-in Windows commands (Get-FileHash, certutil, Compare-Object) for scriptable automation across hundreds of files.</td>
+                            <td className="p-3 text-zinc-500">Built into Windows</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* PART 3: GUIDED PRACTICE (GENERIC SAMPLE EVIDENCE) */}
+                  <div className="space-y-3 pt-4 border-t border-zinc-800/80">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">Part 03</span>
+                      <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                        Guided Practice — Verification Workflow
+                      </h3>
+                    </div>
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
                       Windows already has built-in tools for hashing. You don&apos;t even need to install third-party utilities. Open PowerShell and run:
                     </p>
@@ -3534,16 +3702,38 @@ export default function LearnPage() {
                     {ch1 && renderEvidencePackageBox(ch1)}
                   </div>
 
-                  {/* Interactive Questions for Chapter 01 */}
+                  {/* PART 4 & 5 & 6: INVESTIGATION, HINTS & SOLUTION WALKTHROUGHS */}
                   {ch1 && (
                     <div className="space-y-4 pt-4 border-t border-zinc-800/80">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs text-zinc-400 uppercase tracking-widest font-bold">
-                          // Chapter 01 Interactive Lab Questions
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono text-xs font-bold">Parts 04-06</span>
+                          <span className="font-mono text-xs text-zinc-400 uppercase tracking-widest font-bold">
+                            // Chapter 01 Interactive Lab Questions
+                          </span>
+                        </div>
                         <span className="font-mono text-xs text-emerald-400 font-bold">
                           {ch1.questions.filter((q) => progress.solved && progress.solved[q.id]).length} / {ch1.questions.length} Solved
                         </span>
+                      </div>
+
+                      {/* Walkthrough Expansion Controls for Reviewer & Learner */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono bg-zinc-900/60 p-2.5 rounded-xl border border-zinc-800">
+                        <span className="text-zinc-400 text-[11px]">Solve independently or reveal step-by-step tool walkthroughs with screenshots:</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => expandAllWalkthroughs(ch1.questions)}
+                            className="px-2.5 py-1 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-[11px] font-bold transition-all cursor-pointer"
+                          >
+                            Expand All Walkthroughs (Photos)
+                          </button>
+                          <button
+                            onClick={() => collapseAllWalkthroughs(ch1.questions)}
+                            className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 text-[11px] transition-all cursor-pointer"
+                          >
+                            Collapse All
+                          </button>
+                        </div>
                       </div>
 
                       <div className="space-y-4">
@@ -3552,17 +3742,19 @@ export default function LearnPage() {
                     </div>
                   )}
 
-                  {/* Remember this callout */}
-                  <div className="p-4 rounded-xl bg-[#090a0f] border border-cyan-500/30 space-y-1.5 font-mono text-xs">
-                    <span className="text-[10px] text-cyan-400 uppercase tracking-widest font-bold block">
-                      // Remember this
-                    </span>
-                    <p className="text-zinc-200 font-sans leading-relaxed">
-                      Hashing answers &quot;Has the content changed compared to what I previously recorded?&quot;
-                    </p>
-                    <p className="text-zinc-400 font-sans leading-relaxed">
-                      It doesn&apos;t answer &quot;What happened?&quot; or &quot;Who did it?&quot; That&apos;s your job as an investigator.
-                    </p>
+                  {/* PART 7: TAKEAWAYS — WHAT YOU'VE LEARNED & WHEN TO APPLY IT */}
+                  <div className="p-5 rounded-xl bg-[#090a0f] border border-cyan-500/30 space-y-3 font-mono text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono text-[10px] font-bold">Part 07</span>
+                      <span className="text-[11px] text-cyan-400 uppercase tracking-widest font-bold block">
+                        Takeaways // Evidence Integrity Principles
+                      </span>
+                    </div>
+                    <ul className="space-y-1.5 text-zinc-300 font-sans text-xs leading-relaxed list-disc list-inside">
+                      <li><strong>Integrity vs Admissibility:</strong> Hashing supports evidence integrity and legal defensibility. It proves mathematically that evidence has not altered; legal admissibility is decided by the court under applicable law.</li>
+                      <li><strong>Detect vs Diagnose:</strong> A hash mismatch tells you <em>that</em> a file changed, not <em>what</em> or <em>who</em> changed it. Visual diffing tools (WinMerge) isolate the exact tampering.</li>
+                      <li><strong>GUI vs CLI:</strong> HashMyFiles and WinMerge provide instant visual comparison for case files; PowerShell scripts provide scalable automation for bulk evidence directories.</li>
+                    </ul>
                   </div>
                 </section>
 
@@ -3654,6 +3846,48 @@ export default function LearnPage() {
                     <p className="text-sm text-zinc-300 leading-relaxed font-sans">
                       Think of it as one of the first tools you&apos;ll encounter in a digital forensics investigation.
                     </p>
+                  </div>
+
+                  {/* PART 2: TOOLS YOU'LL LEARN */}
+                  <div className="space-y-4 pt-4 border-t border-zinc-800/80">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">Part 02</span>
+                      <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                        Tools — Forensic Acquisition &amp; Device Identification
+                      </h3>
+                    </div>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Forensic acquisition requires identifying physical drives correctly before touching imaging wizards, preserving bit-for-bit accuracy, and verifying mathematical hash parity:
+                    </p>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left font-mono text-xs border border-zinc-800 rounded-xl overflow-hidden">
+                        <thead className="bg-zinc-900/90 text-zinc-300 border-b border-zinc-800">
+                          <tr>
+                            <th className="p-3 font-bold uppercase">Tool</th>
+                            <th className="p-3 font-bold uppercase">Role in Investigation</th>
+                            <th className="p-3 font-bold uppercase">Download / Access</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800/80 text-zinc-300">
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-emerald-400 font-bold">Windows Disk Management</td>
+                            <td className="p-3">Primary OS tool: Identify target disk number, capacity, and partition structure BEFORE opening acquisition software. Verify size, disk number and device identity.</td>
+                            <td className="p-3 text-zinc-500">Built into Windows (diskmgmt.msc)</td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-cyan-400 font-bold">FTK Imager (Exterro)</td>
+                            <td className="p-3">Primary forensic suite: Bit-stream acquisition of physical disks, creation of raw DD and Expert Witness E01 containers, dual-hash verification (MD5/SHA-1), and read-only evidence browsing.</td>
+                            <td className="p-3"><a href="https://www.exterro.com/ftk-imager" target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">exterro.com ↗</a></td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-purple-400 font-bold">PowerShell (Get-FileHash)</td>
+                            <td className="p-3">Alternative CLI verification: Independent verification of raw DD image files directly from the command line.</td>
+                            <td className="p-3 text-zinc-500">Built into Windows</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
 
                   {/* Subsection: What's the difference between DD and E01? */}
@@ -3939,16 +4173,38 @@ export default function LearnPage() {
                     {ch2 && renderEvidencePackageBox(ch2)}
                   </div>
 
-                  {/* Interactive Questions for Chapter 02 */}
+                  {/* PART 4 & 5 & 6: INVESTIGATION, HINTS & SOLUTION WALKTHROUGHS */}
                   {ch2 && (
                     <div className="space-y-4 pt-4 border-t border-zinc-800/80">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs text-zinc-400 uppercase tracking-widest font-bold">
-                          // Chapter 02 Interactive Lab Questions
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">Parts 04-06</span>
+                          <span className="font-mono text-xs text-zinc-400 uppercase tracking-widest font-bold">
+                            // Chapter 02 Interactive Lab Questions
+                          </span>
+                        </div>
                         <span className="font-mono text-xs text-emerald-400 font-bold">
                           {ch2.questions.filter((q) => progress.solved && progress.solved[q.id]).length} / {ch2.questions.length} Solved
                         </span>
+                      </div>
+
+                      {/* Walkthrough Expansion Controls for Reviewer & Learner */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono bg-zinc-900/60 p-2.5 rounded-xl border border-zinc-800">
+                        <span className="text-zinc-400 text-[11px]">Solve independently or reveal step-by-step FTK Imager walkthroughs with screenshots:</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => expandAllWalkthroughs(ch2.questions)}
+                            className="px-2.5 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition-all cursor-pointer"
+                          >
+                            Expand All Walkthroughs (Photos)
+                          </button>
+                          <button
+                            onClick={() => collapseAllWalkthroughs(ch2.questions)}
+                            className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 text-[11px] transition-all cursor-pointer"
+                          >
+                            Collapse All
+                          </button>
+                        </div>
                       </div>
 
                       <div className="space-y-4">
@@ -3957,17 +4213,19 @@ export default function LearnPage() {
                     </div>
                   )}
 
-                  {/* Remember this callout */}
-                  <div className="p-4 rounded-xl bg-[#090a0f] border border-emerald-500/30 space-y-1.5 font-mono text-xs">
-                    <span className="text-[10px] text-emerald-400 uppercase tracking-widest font-bold block">
-                      // Remember this
-                    </span>
-                    <p className="text-zinc-200 font-sans leading-relaxed">
-                      You&apos;re an investigator, not just someone browsing through files.
-                    </p>
-                    <p className="text-zinc-400 font-sans leading-relaxed">
-                      Preserve the evidence first. Investigate the verified copy.
-                    </p>
+                  {/* PART 7: TAKEAWAYS — WHAT YOU'VE LEARNED & WHEN TO APPLY IT */}
+                  <div className="p-5 rounded-xl bg-[#090a0f] border border-emerald-500/30 space-y-3 font-mono text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-[10px] font-bold">Part 07</span>
+                      <span className="text-[11px] text-emerald-400 uppercase tracking-widest font-bold block">
+                        Takeaways // Disk Imaging &amp; Evidence Preservation
+                      </span>
+                    </div>
+                    <ul className="space-y-1.5 text-zinc-300 font-sans text-xs leading-relaxed list-disc list-inside">
+                      <li><strong>Target Identification:</strong> Verify size, disk number and device identity in Windows Disk Management before opening acquisition software. Never guess physical drive targets.</li>
+                      <li><strong>Container vs Content:</strong> Hashing an E01 file hashes the container headers and metadata, not the raw evidence. Use FTK Imager&apos;s &quot;Verify Image&quot; to check the internal CRC blocks and recompute the evidence hash.</li>
+                      <li><strong>Re-Sealing Discipline:</strong> Once acquisition is completed and verified, detach and seal the original evidence media. All further forensic analysis and carving must occur on verified forensic images.</li>
+                    </ul>
                   </div>
                 </section>
 
@@ -4077,6 +4335,53 @@ export default function LearnPage() {
                     <p className="text-xs text-zinc-400 font-mono italic">
                       Knowing the filesystem helps you understand what kind of evidence might be available and which tools you should use to analyze it.
                     </p>
+                  </div>
+
+                  {/* PART 2: TOOLS YOU'LL LEARN */}
+                  <div className="space-y-4 pt-4 border-t border-zinc-800/80">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 font-mono text-xs font-bold">Part 02</span>
+                      <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)]">
+                        Tools — Filesystem &amp; Artifact Arsenal
+                      </h3>
+                    </div>
+                    <p className="text-sm text-zinc-300 leading-relaxed font-sans">
+                      Filesystem reconnaissance uses case-management suites to structure the inquiry and dedicated artifact tools to inspect internal OS structures:
+                    </p>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left font-mono text-xs border border-zinc-800 rounded-xl overflow-hidden">
+                        <thead className="bg-zinc-900/90 text-zinc-300 border-b border-zinc-800">
+                          <tr>
+                            <th className="p-3 font-bold uppercase">Tool</th>
+                            <th className="p-3 font-bold uppercase">Role in Investigation</th>
+                            <th className="p-3 font-bold uppercase">Download / Access</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800/80 text-zinc-300">
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-purple-400 font-bold">Autopsy (Sleuth Kit)</td>
+                            <td className="p-3">Primary case suite: Manage investigations as structured cases, ingest logical files or E01 images, navigate user profiles, and tag evidence without altering source data.</td>
+                            <td className="p-3"><a href="https://www.autopsy.com" target="_blank" rel="noopener noreferrer" className="text-purple-400 hover:underline">autopsy.com ↗</a></td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-cyan-400 font-bold">WinPrefetchView (NirSoft)</td>
+                            <td className="p-3">Execution artifact viewer: Visual exploration of Windows Prefetch (.pf) files, run counts, process paths, and historical execution timestamps.</td>
+                            <td className="p-3"><a href="https://www.nirsoft.net/utils/win_prefetch_view.html" target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">nirsoft.net ↗</a></td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-emerald-400 font-bold">MFTExplorer (Eric Zimmerman)</td>
+                            <td className="p-3">NTFS Master File Table parser: Parse $MFT files into an interactive, filterable table showing file records, parent directory structures, timestamps, and sizes.</td>
+                            <td className="p-3"><a href="https://github.com/EricZimmerman/MFTExplorer" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">GitHub ↗</a></td>
+                          </tr>
+                          <tr className="hover:bg-zinc-900/40">
+                            <td className="p-3 text-amber-400 font-bold">HashMyFiles (NirSoft)</td>
+                            <td className="p-3">Cross-evidence correlation: Hash extracted files from the workstation and compare directly against seized media items.</td>
+                            <td className="p-3"><a href="https://www.nirsoft.net/utils/hash_my_files.html" target="_blank" rel="noopener noreferrer" className="text-amber-400 hover:underline">nirsoft.net ↗</a></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
 
                   {/* Subsection: Getting familiar with a Windows drive */}
@@ -4354,16 +4659,38 @@ export default function LearnPage() {
                     {ch3 && renderEvidencePackageBox(ch3)}
                   </div>
 
-                  {/* Interactive Questions for Chapter 03 */}
+                  {/* PART 4 & 5 & 6: INVESTIGATION, HINTS & SOLUTION WALKTHROUGHS */}
                   {ch3 && (
                     <div className="space-y-4 pt-4 border-t border-zinc-800/80">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs text-zinc-400 uppercase tracking-widest font-bold">
-                          // Chapter 03 Interactive Lab Questions
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 font-mono text-xs font-bold">Parts 04-06</span>
+                          <span className="font-mono text-xs text-zinc-400 uppercase tracking-widest font-bold">
+                            // Chapter 03 Interactive Lab Questions
+                          </span>
+                        </div>
                         <span className="font-mono text-xs text-emerald-400 font-bold">
                           {ch3.questions.filter((q) => progress.solved && progress.solved[q.id]).length} / {ch3.questions.length} Solved
                         </span>
+                      </div>
+
+                      {/* Walkthrough Expansion Controls for Reviewer & Learner */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono bg-zinc-900/60 p-2.5 rounded-xl border border-zinc-800">
+                        <span className="text-zinc-400 text-[11px]">Solve independently or reveal step-by-step Autopsy &amp; Artifact walkthroughs with screenshots:</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => expandAllWalkthroughs(ch3.questions)}
+                            className="px-2.5 py-1 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 text-[11px] font-bold transition-all cursor-pointer"
+                          >
+                            Expand All Walkthroughs (Photos)
+                          </button>
+                          <button
+                            onClick={() => collapseAllWalkthroughs(ch3.questions)}
+                            className="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 text-[11px] transition-all cursor-pointer"
+                          >
+                            Collapse All
+                          </button>
+                        </div>
                       </div>
 
                       <div className="space-y-4">
@@ -4372,17 +4699,20 @@ export default function LearnPage() {
                     </div>
                   )}
 
-                  {/* Remember this callout */}
-                  <div className="p-4 rounded-xl bg-[#090a0f] border border-purple-500/30 space-y-1.5 font-mono text-xs">
-                    <span className="text-[10px] text-purple-400 uppercase tracking-widest font-bold block">
-                      // Remember this
-                    </span>
-                    <p className="text-zinc-200 font-sans leading-relaxed">
-                      Don&apos;t jump to conclusions just because something looks suspicious.
-                    </p>
-                    <p className="text-zinc-400 font-sans leading-relaxed">
-                      Finding evidence and understanding evidence are two completely different skills.
-                    </p>
+                  {/* PART 7: TAKEAWAYS — WHAT YOU'VE LEARNED & WHEN TO APPLY IT */}
+                  <div className="p-5 rounded-xl bg-[#090a0f] border border-purple-500/30 space-y-3 font-mono text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 font-mono text-[10px] font-bold">Part 07</span>
+                      <span className="text-[11px] text-purple-400 uppercase tracking-widest font-bold block">
+                        Takeaways // Reconnaissance &amp; Artifact Interpretation
+                      </span>
+                    </div>
+                    <ul className="space-y-1.5 text-zinc-300 font-sans text-xs leading-relaxed list-disc list-inside">
+                      <li><strong>Execution Evidence:</strong> Prefetch provides strong evidence of execution, but is not conclusive proof by itself (subject to prefetch limitations, disabled services, or anti-forensic timestomping).</li>
+                      <li><strong>Correlation vs Exfiltration:</strong> Hash correlation confirms identical file contents, not how they were transferred. Direction of exfiltration requires timeline and event log correlation.</li>
+                      <li><strong>Malware Attribution:</strong> Hash lookup and signature verification provide additional evidence, not necessarily conclusive proof of malware. Separate observations from suspicions.</li>
+                      <li><strong>The $MFT Record:</strong> Recording $MFT size (26,214,400 bytes) captures allocated record capacity; detailed record parsing via MFTExplorer isolates parent structures and historical directory paths.</li>
+                    </ul>
                   </div>
                 </section>
 
