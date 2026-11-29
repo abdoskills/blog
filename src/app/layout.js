@@ -75,7 +75,7 @@ export const metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "abdoskills | Digital Forensics & Incident Response",
     description: "Digital Forensics & Incident Response (DFIR) operational writeups, CTF walkthroughs, memory analysis, network PCAP forensics, and threat hunting by AbdelRahman Mohamed Hassan.",
     images: ["/images/abdoskills_og_banner.jpg"],

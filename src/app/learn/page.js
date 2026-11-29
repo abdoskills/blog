@@ -4469,17 +4469,35 @@ export default function LearnPage() {
         {/* ========================================================================= */}
         {!activeChallenge && activeTab === "roadmap" && (
           <div className="space-y-12 animate-fadeIn">
-            {/* Roadmap Header */}
-            <div className="border-b border-zinc-800/80 pb-6 space-y-2">
-              <span className="text-xs font-mono text-emerald-400 font-bold uppercase tracking-widest block">
-                // COMPREHENSIVE DFIR ROADMAP
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)]">
-                DFIR Specialization Tracks
-              </h2>
-              <p className="text-sm text-zinc-400 max-w-3xl font-sans">
-                Six structured learning paths covering the full lifecycle of modern digital forensics and incident response. Track 01 (Forensic Foundations) is live; subsequent specialization tracks are currently in active development.
-              </p>
+            {/* Roadmap Header with Visual Banner Preview */}
+            <div className="border-b border-zinc-800/80 pb-6">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-2 max-w-2xl">
+                  <span className="text-xs font-mono text-emerald-400 font-bold uppercase tracking-widest block">
+                    // COMPREHENSIVE DFIR ROADMAP
+                  </span>
+                  <h2 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)]">
+                    DFIR Specialization Tracks
+                  </h2>
+                  <p className="text-sm text-zinc-400 font-sans leading-relaxed">
+                    Six structured learning paths covering the full lifecycle of modern digital forensics and incident response. Track 01 (Forensic Foundations) is live; subsequent specialization tracks are currently in active development.
+                  </p>
+                </div>
+
+                <div className="relative w-full lg:w-72 h-32 rounded-2xl overflow-hidden border border-emerald-500/30 shrink-0 shadow-xl group bg-black/40">
+                  <Image
+                    src="/images/dfir_roadmap_banner.png"
+                    alt="DFIR Specialization Roadmap Visual Banner"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between font-mono text-[10px]">
+                    <span className="text-emerald-400 font-bold uppercase tracking-wider">Roadmap Architecture</span>
+                    <span className="px-2 py-0.5 rounded bg-black/80 text-zinc-300 border border-zinc-800">6 TRACKS</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* 6 Specialization Tracks Cards Grid */}
