@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local agents
 .agents/
+
+# private local-only hidden writeups (never routed or pushed)
+/_hidden_writeups/

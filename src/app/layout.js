@@ -46,8 +46,6 @@ export const metadata = {
     "memory forensics",
     "volatility 3",
     "picoctf writeups",
-    "kaspersky ctf",
-    "ascwg writeups",
     "malware analysis",
     "cybersecurity",
     "forensics portfolio",

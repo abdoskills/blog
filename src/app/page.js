@@ -123,63 +123,21 @@ export default function Home() {
       ]
     },
     {
-      title: "War Games 2026: ASCWG Operations Dossier",
-      slug: "war-games",
-      href: "/ctfs/war-games",
-      platform: "ASCWG 2026",
-      category: "Tactical Dossier",
-      points: "7 LABS // 7 FLAGS",
-      tagline: "macOS Mach-O, Windows.db, ICS SCADA, CoinJoin, DeFi & Lattices",
-      description: "Complete operational breakdowns across all 7 official ASCWG 2026 challenges: macOS Mach-O reverse engineering, Windows ESE database carving, ICS telemetry covert channels, Bitcoin CoinJoin de-anonymization, DeFi reentrancy, and lattice cryptography.",
-      image: "/images/thrushes_macho.jpg",
-      tags: ["Mach-O", "Windows.db", "Wireshark", "CoinJoin", "DeFi Reentrancy", "SageMath", "ASCWG 2026"],
-      time: "7 Writeups",
-      includedChallenges: [
-        "The Thrushes (macOS)",
-        "Search-Dude (Windows.db)",
-        "Sensor Confession (Covert TCP)",
-        "NightShade Vendor (CoinJoin)",
-        "Cascaded Fallacy (DeFi)",
-        "Crypto Suite (SageMath)",
-        "Sol-Net Node (Burp)"
-      ]
-    },
-    {
-      title: "Kaspersky CTF 2026: Threat Labs Dossier",
-      slug: "kaspersky",
-      href: "/ctfs/kaspersky",
-      platform: "Kaspersky CTF",
-      category: "Threat Labs Dossier",
-      points: "3 LABS // 3 FLAGS",
-      tagline: "Windows RAM, Apple CoreStorage & TLS GREASE Channels",
-      description: "Detailed technical walkthroughs for all 3 Kaspersky CTF operations: Windows 10 RAM PoolParty and Havoc Demon triage, Apple CoreStorage Fusion Drive volume reassembly, and TLS 1.3 GREASE covert channels.",
-      image: "/images/kaspersky_ping_pong_show.jpg",
-      tags: ["Volatility 3", "PoolParty", "CoreStorage", "FileVault", "TLS GREASE", "Kaspersky CTF"],
-      time: "3 Writeups",
-      includedChallenges: [
-        "Ping Pong Show (PoolParty & Havoc Demon)",
-        "Ryan Guzling (CoreStorage Fusion Drive)",
-        "Time to Install Arch (TLS GREASE Channel)"
-      ]
-    },
-    {
       title: "SunshineCTF 2026: Forensics Dossier",
       slug: "sunshine",
-      href: "/ctfs/sunshine",
+      href: "/ctfs?platform=SunshineCTF%202026",
       platform: "SunshineCTF 2026",
       category: "Forensics Dossier",
-      points: "5 LABS // 5 FLAGS",
-      tagline: "VoIP Audio, PNG Height, MSKLC Keyboard & PPTM Macros",
-      description: "Full forensics operational dossier: VoIP telephony RTP audio carving, PNG IHDR height repair, MSKLC typewriter snake trail and dead key state machines, and malicious PPTM macro deobfuscation.",
+      points: "3 LABS // 3 FLAGS",
+      tagline: "VoIP Audio, PNG IHDR Repair & PPTM Macros",
+      description: "Forensics walkthroughs with real tool captures: VoIP telephony RTP audio carving, PNG IHDR height repair and CRC32 patching, and malicious PPTM macro deobfuscation.",
       image: "/images/sunshine_welcome_call.jpg",
-      tags: ["VoIP", "PNG Forensics", "MSKLC", "PPTM Macros", "Audacity", "SunshineCTF 2026"],
-      time: "5 Writeups",
+      tags: ["VoIP", "PNG Forensics", "PPTM Macros", "Audacity", "SunshineCTF 2026"],
+      time: "3 Writeups",
       includedChallenges: [
         "Welcome Call! (VoIP RTP)",
         "u cut me off (PNG IHDR)",
-        "suntrail (MSKLC Snake)",
-        "NAS coal (PPTM Macro)",
-        "my eyes burn (Dead Key FSM)"
+        "NAS coal (PPTM Macro)"
       ]
     },
     {
@@ -204,20 +162,21 @@ export default function Home() {
       href: "/ctfs?platform=PicoCTF",
       platform: "PicoCTF",
       category: "Archive Dossier",
-      points: "12+ LABS",
-      tagline: "Disk Forensics, IMSI Catchers, SSTV & Anti-Forensics",
-      description: "In-depth technical writeups covering Apollo SSTV demodulation, cellular IMSI catchers, raw FAT32/ext4 partition carving with Sleuth Kit, and Linux filesystem timestomping analysis.",
+      points: "8 LABS",
+      tagline: "IMSI Catchers, SSTV, Anti-Forensics & TLS Decryption",
+      description: "Screenshot-verified technical writeups covering Apollo SSTV demodulation, cellular IMSI catchers, NTFS MACB timestomping, PNG chunk hex repair, and Wireshark TLS decryption.",
       image: "/images/pico_rogue_tower.jpg",
-      tags: ["The Sleuth Kit", "Wireshark", "SSTV", "ext4 Forensics", "IMSI Catcher", "PicoCTF"],
-      time: "12+ Writeups",
+      tags: ["Wireshark", "SSTV", "NTFS MACB", "IMSI Catcher", "TLS Decryption", "PicoCTF"],
+      time: "8 Writeups",
       includedChallenges: [
-        "Disko 4",
-        "Forensics Git 0-2",
         "Rogue Tower",
-        "Timeline 0-1",
-        "m00nwalk 1-2",
+        "m00nwalk2",
         "WebNet0",
-        "Shark on Wire"
+        "B1g_Mac",
+        "c0rrupt",
+        "like1000",
+        "Shark on Wire 2",
+        "What Lies Within"
       ]
     },
     {
@@ -226,14 +185,14 @@ export default function Home() {
       href: "/ctfs",
       platform: "All Competitions",
       category: "Complete Directory",
-      points: "40+ WRITEUPS",
-      tagline: "Search, Filter & Browse All Individual Challenges",
-      description: "The complete central database of all 40+ individual challenge writeups across every CTF competition, filterable by tool, platform, and forensic category.",
+      points: "25+ WRITEUPS",
+      tagline: "Search, Filter & Browse All Verified Challenges",
+      description: "The central directory of verified challenge writeups and CyberDefenders labs across every competition, filterable by tool, platform, and forensic category.",
       image: "/images/ctfs_hub.jpg",
       tags: ["All CTFs", "Directory", "Search Engine", "Filters", "Full Index"],
-      time: "40+ Writeups",
+      time: "25+ Writeups",
       includedChallenges: [
-        "Granular Search & Filter Engine Across All 40+ Individual Challenges"
+        "Granular Search & Filter Engine Across All Verified Writeups"
       ]
     }
   ];

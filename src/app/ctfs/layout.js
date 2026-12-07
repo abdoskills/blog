@@ -1,6 +1,6 @@
 export const metadata = {
   title: "CTF Forensics Walkthroughs & Writeups | abdoskills",
-  description: "Curated collection of competitive digital forensics capture-the-flag walkthroughs: ByteMe, DEADFACE, SpookyCTF, NahamCon, ASCWG, and Kaspersky.",
+  description: "Curated collection of competitive digital forensics capture-the-flag walkthroughs: NahamCon, SpookyCTF, DEADFACE, ByteMe, SunshineCTF, and PicoCTF.",
   openGraph: {
     title: "CTF Forensics Walkthroughs & Writeups // abdoskills",
     description: "Curated collection of competitive digital forensics capture-the-flag walkthroughs and solutions.",

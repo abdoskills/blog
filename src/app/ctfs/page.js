@@ -215,22 +215,8 @@ export default function CtfsHub() {
 
     // --- SunshineCTF 2026 ---
     {
-      title: "SunshineCTF 2026: Forensics Dossier",
-      slug: "sunshine",
-      href: "/ctfs/sunshine",
-      platform: "SunshineCTF 2026",
-      category: "Multi-Track CTF",
-      points: "5 LABS // 5 FLAGS",
-      tagline: "VoIP Audio, PNG Height, MSKLC Keyboard & PPTM Macros",
-      description: "Full forensics operational dossier: VoIP telephony RTP audio carving, PNG IHDR height repair, MSKLC typewriter snake trail and dead key state machines, and malicious PPTM macro deobfuscation.",
-      image: "/images/sunshine_welcome_call.jpg",
-      tags: ["VoIP", "PNG Forensics", "MSKLC", "PPTM Macros", "SunshineCTF 2026"],
-      time: "5 Writeups"
-    },
-    {
       title: "Welcome Call!",
       slug: "sunshine-welcome-call",
-      href: "/ctfs/sunshine#sunshine-welcome-call",
       platform: "SunshineCTF 2026",
       category: "Network Forensics",
       points: "100 PTS",
@@ -243,7 +229,6 @@ export default function CtfsHub() {
     {
       title: "u cut me off",
       slug: "sunshine-u-cut-me-off",
-      href: "/ctfs/sunshine#sunshine-u-cut-me-off",
       platform: "SunshineCTF 2026",
       category: "Steganography",
       points: "150 PTS",
@@ -254,22 +239,8 @@ export default function CtfsHub() {
       time: "5 min read"
     },
     {
-      title: "suntrail",
-      slug: "sunshine-suntrail",
-      href: "/ctfs/sunshine#sunshine-suntrail",
-      platform: "SunshineCTF 2026",
-      category: "Forensics",
-      points: "250 PTS",
-      tagline: "MSKLC Keyboard Layout Snake Trail Walkthrough",
-      description: "Reverse engineering a Microsoft Keyboard Layout Creator (.klc) file. Decoding Shift State 0 directional arrows and Shift State 1 hidden hex chars to trace a snake path across staggered QWERTY keyboard keys.",
-      image: "/images/sunshine_suntrail.jpg",
-      tags: ["MSKLC", "Keyboard Layouts", "Unicode Analysis", "QWERTY Matrix", "Forensics", "SunshineCTF 2026"],
-      time: "6 min read"
-    },
-    {
       title: "NAS coal",
       slug: "sunshine-nas-coal",
-      href: "/ctfs/sunshine#sunshine-nas-coal",
       platform: "SunshineCTF 2026",
       category: "Forensics",
       points: "425 PTS",
@@ -277,19 +248,6 @@ export default function CtfsHub() {
       description: "Forensic analysis of a malicious PowerPoint Macro-Enabled Presentation (.pptm). Extracting VBA code via olevba, analyzing MediaCache.bas, and decoding UTF-16LE Base64 PowerShell payload to recover the flag.",
       image: "/images/sunshine_nas_coal.jpg",
       tags: ["olevba", "oletools", "VBA Macros", "PowerShell", "Base64 UTF-16LE", "Malware Analysis", "SunshineCTF 2026"],
-      time: "4 min read"
-    },
-    {
-      title: "my eyes burn",
-      slug: "sunshine-my-eyes-burn",
-      href: "/ctfs/sunshine#sunshine-my-eyes-burn",
-      platform: "SunshineCTF 2026",
-      category: "Forensics",
-      points: "300 PTS",
-      tagline: "MSKLC Dead Key Finite State Machine",
-      description: "Reverse engineering a Microsoft Keyboard Layout Creator (.klc) file. Analyzing dead key chaining and state transitions from scancode 29 to Unicode U+2600 (Black Sun With Rays) to extract the flag.",
-      image: "/images/sunshine_my_eyes_burn.jpg",
-      tags: ["MSKLC", "Dead Keys", "Finite State Machine", "Keyboard Forensics", "Unicode U+2600", "SunshineCTF 2026"],
       time: "4 min read"
     },
     {
@@ -305,55 +263,6 @@ export default function CtfsHub() {
       time: "16 min read"
     },
     {
-      title: "Disko 4",
-      slug: "picoctf-disko-4",
-      platform: "PicoCTF",
-      category: "Disk Forensics",
-      points: "300 PTS",
-      tagline: "FAT32 Deleted File Recovery & Inode Carving",
-      description: "Forensic analysis of a raw 100 MB FAT32 volume image using The Sleuth Kit. Filtering deleted directory entries with fls -d, avoiding the Windows PowerShell UTF-16 redirection trap, carving Inode 532021, and inflating gzip payloads.",
-      image: "/images/pico_disko_4.jpg",
-      tags: ["The Sleuth Kit", "FAT32 Forensics", "fls", "icat", "fsstat", "Deleted File Recovery", "gzip Inflate", "Disko 4", "PicoCTF 2026"],
-      time: "5 min read"
-    },
-{
-      title: "Forensics Git 0",
-      slug: "picoctf-forensics-git-0",
-      platform: "PicoCTF",
-      category: "Disk Forensics",
-      points: "350 PTS",
-      tagline: "Linux Disk Partitioning & Inode Git Carving",
-      description: "Forensic analysis of a 1 GB raw disk image using The Sleuth Kit. Mapping MBR partition tables with mmls, calculating sector offsets, traversing directory trees with fls, and carving git commit artifacts.",
-      image: "/images/pico_git_0.jpg",
-      tags: ["The Sleuth Kit", "mmls", "fls", "icat", "ext4 Forensics", "Partition Offsets", "Git Forensics", "Forensics Git 0", "git", "PicoCTF 2026"],
-      time: "6 min read"
-    },
-    {
-      title: "Forensics Git 1",
-      slug: "picoctf-forensics-git-1",
-      platform: "PicoCTF",
-      category: "Disk Forensics",
-      points: "350 PTS",
-      tagline: "Tracing Deleted Commits & Git Object Carving",
-      description: "Forensic analysis of a raw disk image using The Sleuth Kit. Tracing Git reflogs to discover deleted commits, navigating the Git DAG (Commit -> Tree -> Blob), and inflating zlib-compressed objects.",
-      image: "/images/pico_git_1.jpg",
-      tags: ["The Sleuth Kit", "Git Reflogs", "zlib Inflate", "Git Internals", "icat", "CyberChef", "git cat-file", "Forensics Git 1", "git", "PicoCTF 2026"],
-      time: "7 min read"
-    },
-    {
-      title: "Forensics Git 2",
-      slug: "picoctf-forensics-git-2",
-      platform: "PicoCTF",
-      category: "Disk Forensics",
-      points: "350 PTS",
-      tagline: "Recovering Deleted Directory Trees & Git Artifacts",
-      description: "Forensic analysis of a raw disk image using The Sleuth Kit. Tracing missing file sequences, traversing nested Git subtrees (Commit -> Root Tree -> Subdirectory Tree -> Blob), and inflating zlib-compressed chat logs.",
-      image: "/images/pico_git_2.jpg",
-      tags: ["The Sleuth Kit", "Git Subtrees", "zlib Inflate", "Git Internals", "Tree Objects", "icat", "fls", "Forensics Git 2", "git", "PicoCTF 2026"],
-      time: "8 min read"
-    },
-
-    {
       title: "Rogue Tower",
       slug: "picoctf-rogue-tower",
       platform: "PicoCTF",
@@ -365,204 +274,8 @@ export default function CtfsHub() {
       tags: ["Wireshark", "tshark", "IMSI Catcher", "XOR Cipher", "KPA Decryption", "Cellular DFIR", "Rogue Tower", "rogue_tower", "PicoCTF 2026"],
       time: "6 min read"
     },
-    {
-      title: "Timeline 0",
-      slug: "picoctf-timeline-0",
-      platform: "PicoCTF",
-      category: "Disk Forensics",
-      points: "300 PTS",
-      tagline: "Timestomping & Filesystem Outlier Analysis",
-      description: "Forensic analysis of a raw ext4 partition image using The Sleuth Kit. Generating bodyfiles with fls, building chronological timelines with mactime, spotting an extreme 1985 timestomped outlier, and carving Inode 4945.",
-      image: "/images/pico_timeline_0.jpg",
-      tags: ["The Sleuth Kit", "fls", "mactime", "icat", "ext4 Forensics", "Timestomping", "Outlier Analysis", "Timeline 0", "timeline0", "PicoCTF 2026"],
-      time: "5 min read"
-    },
-    {
-      title: "Timeline 1",
-      slug: "picoctf-timeline",
-      platform: "PicoCTF",
-      category: "Disk Forensics",
-      points: "300 PTS",
-      tagline: "Linux Filesystem MAC Timeline & Inode Carving",
-      description: "Investigating a raw ext4 partition image from Timeline 1 using The Sleuth Kit. Generating bodyfiles with fls, sorting chronological MAC timelines with mactime, and carving suspect pre-shutdown artifacts with icat.",
-      image: "/images/pico_timeline.jpg",
-      tags: ["The Sleuth Kit", "fls", "mactime", "icat", "ext4 Forensics", "Timeline Analysis", "Timeline 1", "timeline", "PicoCTF 2026"],
-      time: "5 min read"
-    },
-
-    // --- Kaspersky CTF 2026 ---
-    {
-      title: "Kaspersky CTF 2026: Threat Labs Dossier",
-      slug: "kaspersky",
-      href: "/ctfs/kaspersky",
-      platform: "Kaspersky CTF",
-      category: "Multi-Track CTF",
-      points: "3 LABS // 3 FLAGS",
-      tagline: "Windows RAM, Apple CoreStorage & TLS GREASE Channels",
-      description: "Detailed technical walkthroughs for all 3 Kaspersky CTF operations: Windows 10 RAM PoolParty and Havoc Demon triage, Apple CoreStorage Fusion Drive volume reassembly, and TLS 1.3 GREASE covert channels.",
-      image: "/images/kaspersky_ping_pong_show.jpg",
-      tags: ["Volatility 3", "PoolParty", "CoreStorage", "FileVault", "TLS GREASE", "Kaspersky CTF"],
-      time: "3 Writeups"
-    },
-    {
-      title: "Ping Pong Show",
-      slug: "kaspersky-ping-pong-show",
-      href: "/ctfs/kaspersky#kaspersky-ping-pong-show",
-      platform: "Kaspersky CTF",
-      category: "Memory Forensics",
-      points: "500 PTS",
-      tagline: "PoolParty & Havoc Demon Reversing",
-      description: "Investigating a 4.5 GB Windows 10 RAM dump. Carving Outlook phishing attachments, reversing PoolParty ThreadPool injection into Acrobat, and decrypting Havoc Demon C2 traffic.",
-      image: "/images/kaspersky_ping_pong_show.jpg",
-      tags: ["Volatility 3", "PoolParty", "Havoc Demon", "AES-CTR", "Outlook MPFS"],
-      time: "10 min read"
-    },
-    {
-      title: "Ryan Guzling",
-      slug: "kaspersky-ryan-guzling",
-      href: "/ctfs/kaspersky#kaspersky-ryan-guzling",
-      platform: "Kaspersky CTF",
-      category: "macOS DFIR",
-      points: "500 PTS",
-      tagline: "CoreStorage Fusion Drive & FileVault",
-      description: "Reassembling an Apple CoreStorage Fusion Drive split across SSD and HDD images. Carving an HFS+ trash volume to recover the FileVault recovery key and unlock the volume.",
-      image: "/images/kaspersky_ryan_guzling.jpg",
-      tags: ["CoreStorage", "FileVault", "HFS+", "SleuthKit", "hdiutil"],
-      time: "8 min read"
-    },
-    {
-      title: "Time to Install Arch",
-      slug: "kaspersky-time-to-install-arch",
-      href: "/ctfs/kaspersky#kaspersky-time-to-install-arch",
-      platform: "Kaspersky CTF",
-      category: "Network Forensics",
-      points: "500 PTS",
-      tagline: "TLS GREASE Covert Channel & DLL Sideloading",
-      description: "Forensic analysis of a Windows Server 2016 VMDK and PCAP. Spotting GAC DLL sideloading, decoding a covert channel inside TLS GREASE 0x0a0a extensions, and ChaCha20 decryption.",
-      image: "/images/kaspersky_time_to_install_arch.jpg",
-      tags: ["Wireshark", "DLL Sideloading", "TLS GREASE", "ChaCha20", "tshark"],
-      time: "9 min read"
-    },
-
-    // --- War Games (ASCWG 2026) ---
-    {
-      title: "War Games 2026: ASCWG Operations Dossier",
-      slug: "war-games",
-      href: "/ctfs/war-games",
-      platform: "ASCWG 2026",
-      category: "Multi-Track CTF",
-      points: "7 LABS // 7 FLAGS",
-      tagline: "macOS Mach-O, Windows.db, ICS SCADA, CoinJoin, DeFi & Lattices",
-      description: "Complete operational breakdowns across all 7 official ASCWG 2026 challenges: macOS Mach-O reverse engineering, Windows ESE database carving, ICS telemetry covert channels, Bitcoin CoinJoin de-anonymization, DeFi reentrancy, and lattice cryptography.",
-      image: "/images/thrushes_macho.jpg",
-      tags: ["Mach-O", "Windows.db", "Wireshark", "CoinJoin", "DeFi Reentrancy", "SageMath", "ASCWG 2026"],
-      time: "7 Writeups"
-    },
-    {
-      title: "The Thrushes",
-      slug: "the-thrushes",
-      href: "/ctfs/war-games#the-thrushes",
-      platform: "ASCWG 2026",
-      category: "macOS Forensics",
-      points: "HARD",
-      tagline: "Mach-O Reverse Engineering",
-      description: "Decompiling a weaponized Signal app on macOS. We unpack the Mach-O binary, deobfuscate XOR routines, and recover command-and-control communication keys.",
-      image: "/images/thrushes_macho.jpg",
-      tags: ["Ghidra", "Mach-O", "macOS Triage", "XOR Cryptanalysis"],
-      time: "8 min read"
-    },
-    {
-      title: "Search-Dude",
-      slug: "search-dude",
-      href: "/ctfs/war-games#search-dude",
-      platform: "ASCWG 2026",
-      category: "Windows Forensics",
-      points: "MEDIUM",
-      tagline: "Windows.db & PCA AppHelp",
-      description: "Recovering erased execution logs by carving Windows.db (Extensible Storage Engine) and correlating Program Compatibility Assistant (PCA) telemetry.",
-      image: "/images/search_dude_disk.jpg",
-      tags: ["Windows.db", "ESE Database", "PCA Telemetry", "AES Decryption"],
-      time: "7 min read"
-    },
-    {
-      title: "Sensor Confession",
-      slug: "sensor-confession",
-      href: "/ctfs/war-games#sensor-confession",
-      platform: "ASCWG 2026",
-      category: "Network Forensics",
-      points: "MEDIUM",
-      tagline: "Covert Channel Smuggling",
-      description: "Finding data hidden inside raw PCAP traffic. We inspect unusual TCP packets, spot data smuggled inside TCP Urgent Pointers, and reconstruct the full stream.",
-      image: "/images/sensor_confession_fiber.jpg",
-      tags: ["Wireshark", "tshark", "TCP Urgent Pointer", "PCAP Analysis"],
-      time: "6 min read"
-    },
-    {
-      title: "NightShade Vendor",
-      slug: "nightshade-vendor",
-      href: "/ctfs/war-games#nightshade-vendor",
-      platform: "ASCWG 2026",
-      category: "Blockchain OSINT",
-      points: "MEDIUM",
-      tagline: "CoinJoin Mixer De-Anonymization",
-      description: "Tracking illicit Bitcoin transactions through a Wasabi CoinJoin mixer. Using the TRACE-7 Peel-Chain method and multi-input clustering to unmask the real destination.",
-      image: "/images/nightshade_bitcoin.jpg",
-      tags: ["TRACE-7", "CoinJoin Mixing", "Esplora API", "UTXO Graph"],
-      time: "9 min read"
-    },
-    {
-      title: "Cascaded Fallacy",
-      slug: "cascaded-fallacy",
-      href: "/ctfs/war-games#cascaded-fallacy",
-      platform: "ASCWG 2026",
-      category: "Smart Contracts",
-      points: "500 PTS",
-      tagline: "DeFi Reentrancy & EVM Trace Carving",
-      description: "Investigating a multi-stage decentralized finance exploit on the Ethereum Sepolia testnet. Analyzing internal opcode traces on Blockscout to spot reentrancy and broken access control.",
-      image: "/images/cascaded_fallacy.jpg",
-      tags: ["Solidity", "EVM Opcodes", "Reentrancy", "Sepolia Trace", "DeFi Forensics", "ASCWG 2026"],
-      time: "8 min read"
-    },
-    {
-      title: "Crypto Suite",
-      slug: "crypto-suite",
-      href: "/ctfs/war-games#crypto-suite",
-      platform: "ASCWG 2026",
-      category: "Cryptography",
-      points: "450 PTS",
-      tagline: "Lattice Reduction & Coppersmith Small Roots",
-      description: "Solving advanced math CTF challenges using SageMath. Applying Coppersmith's small roots algorithm and solving Shortest Vector Problems (SVP) via LLL lattice reduction.",
-      image: "/images/crypto_suite.jpg",
-      tags: ["SageMath", "Lattice Reduction", "LLL Algorithm", "Coppersmith", "RSA", "ASCWG 2026"],
-      time: "10 min read"
-    },
-    {
-      title: "Sol-Net Node",
-      slug: "sol-net",
-      href: "/ctfs/war-games#sol-net",
-      platform: "ASCWG 2026",
-      category: "Web Security",
-      points: "350 PTS",
-      tagline: "Node Auth Bypass & OTP Webhook Interception",
-      description: "Exploiting an authentication bypass on an enterprise telemetry gateway. Bypassing host header checks and redirecting outbound OTP webhooks in Burp Suite.",
-      image: "/images/sol_net.jpg",
-      tags: ["Burp Suite", "Auth Bypass", "Host Header Injection", "Webhook Interception", "Web Security", "ASCWG 2026"],
-      time: "6 min read"
-    },
 
     // --- PicoCTF Forensics ---
-    {
-      title: "m00nwalk",
-      slug: "picoctf-m00nwalk",
-      platform: "PicoCTF",
-      category: "Audio Forensics",
-      points: "250 PTS",
-      tagline: "Apollo 11 SSTV Demodulation",
-      description: "Decoding an SSTV audio signal from the Apollo 11 moon mission. We play the audio into Robot36 or Python PySSTV to draw the secret image line-by-line.",
-      image: "/images/pico_m00nwalk.jpg",
-      tags: ["SSTV", "Scottie 1", "Audio Forensics", "Robot36 / PySSTV"],
-      time: "6 min read"
-    },
     {
       title: "m00nwalk2",
       slug: "picoctf-m00nwalk2",
@@ -612,66 +325,6 @@ export default function CtfsHub() {
       time: "8 min read"
     },
     {
-      title: "extensions",
-      slug: "picoctf-extensions",
-      platform: "PicoCTF",
-      category: "File Headers",
-      points: "150 PTS",
-      tagline: "MIME-Type & Magic Byte Triage",
-      description: "A rogue file disguised with a fake .txt extension. Inspecting file signatures to reveal a hidden PNG image.",
-      image: "/images/pico_extensions.jpg",
-      tags: ["file / stat", "Magic Bytes", "Hex Triage", "MIME Validation"],
-      time: "3 min read"
-    },
-    {
-      title: "Investigative Reversing 0",
-      slug: "picoctf-investigative-reversing-0",
-      platform: "PicoCTF",
-      category: "Reverse Engineering",
-      points: "300 PTS",
-      tagline: "ELF Binary Disassembly & Byte Shift",
-      description: "Decompiling an x86-64 ELF binary in Ghidra. Reversing the character shift algorithm to recover the secret flag.",
-      image: "/images/pico_ir0.jpg",
-      tags: ["Ghidra", "GDB", "x86-64 Decompilation", "Python Reverser"],
-      time: "7 min read"
-    },
-    {
-      title: "Investigative Reversing 1",
-      slug: "picoctf-investigative-reversing-1",
-      platform: "PicoCTF",
-      category: "Reverse Engineering",
-      points: "350 PTS",
-      tagline: "Multi-File Stego Injection",
-      description: "Tracing binary execution that splits and injects flag bytes into three separate images based on custom modulo math.",
-      image: "/images/pico_investigative_reversing_1.jpg",
-      tags: ["Ghidra", "Multi-file Stego", "Byte Offset Carving", "Python"],
-      time: "8 min read"
-    },
-    {
-      title: "Investigative Reversing 2",
-      slug: "picoctf-investigative-reversing-2",
-      platform: "PicoCTF",
-      category: "Reverse Engineering",
-      points: "400 PTS",
-      tagline: "BMP LSB Steganography & Cipher",
-      description: "Reconstructing a custom encoding routine where encoded bytes were transformed and embedded into the least-significant bits of a 24-bit BMP image.",
-      image: "/images/pico_ir2.jpg",
-      tags: ["Ghidra", "BMP Spec", "Bit Manipulation", "Python Stego"],
-      time: "9 min read"
-    },
-    {
-      title: "Investigative Reversing 3",
-      slug: "picoctf-investigative-reversing-3",
-      platform: "PicoCTF",
-      category: "Reverse Engineering",
-      points: "450 PTS",
-      tagline: "State Machine & Interleaved Bits",
-      description: "The binary uses an alternating state machine to interleave flag bits across multiple file offsets with bitwise inversions.",
-      image: "/images/pico_ir3.jpg",
-      tags: ["Ghidra", "State Machine Reversal", "Bit Inversion", "Solver"],
-      time: "10 min read"
-    },
-    {
       title: "like1000",
       slug: "picoctf-like1000",
       platform: "PicoCTF",
@@ -681,18 +334,6 @@ export default function CtfsHub() {
       description: "Automating the extraction of 1,000 nested TAR archives in memory using Python tarfile to reveal the embedded flag.",
       image: "/images/pico_like1000.jpg",
       tags: ["Python tarfile", "Bash One-Liner", "Archive Forensics"],
-      time: "4 min read"
-    },
-    {
-      title: "Shark on Wire 1",
-      slug: "picoctf-shark-on-wire-1",
-      platform: "PicoCTF",
-      category: "Network Forensics",
-      points: "150 PTS",
-      tagline: "UDP Stream Follow & Decoy Triage",
-      description: "Following UDP conversation streams in Wireshark, avoiding fake decoy flags, and pulling the real flag from Stream 5.",
-      image: "/images/pico_shark_on_wire_1.jpg",
-      tags: ["Wireshark", "UDP Stream Follow", "Decoy Trapping", "Scapy Reassembly"],
       time: "4 min read"
     },
     {
@@ -708,18 +349,6 @@ export default function CtfsHub() {
       time: "6 min read"
     },
     {
-      title: "So Meta",
-      slug: "picoctf-so-meta",
-      platform: "PicoCTF",
-      category: "Metadata Triage",
-      points: "150 PTS",
-      tagline: "Exif & XMP Metadata Carving",
-      description: "Inspecting raw PNG metadata chunks using exiftool and strings to uncover hidden artist comment tags.",
-      image: "/images/pico_so_meta.jpg",
-      tags: ["exiftool", "strings", "PNG Metadata", "XMP Triage"],
-      time: "3 min read"
-    },
-    {
       title: "What Lies Within",
       slug: "picoctf-what-lies-within",
       platform: "PicoCTF",
@@ -731,24 +360,12 @@ export default function CtfsHub() {
       tags: ["zsteg", "LSB Steganography", "Pillow", "RGB Bitplanes"],
       time: "5 min read"
     },
-    {
-      title: "WhitePages",
-      slug: "picoctf-whitepages",
-      platform: "PicoCTF",
-      category: "Steganography",
-      points: "250 PTS",
-      tagline: "Unicode Whitespace Binary Decoder",
-      description: "Decoding binary sequences encoded with alternating Unicode spaces (U+0020 and U+2003) into readable ASCII text.",
-      image: "/images/pico_whitepages.jpg",
-      tags: ["Unicode Stego", "Hex Analysis", "Python Binary Decoder"],
-      time: "5 min read"
-    },
 
   ];
 
   // Distinct Platforms with prioritized ordering
   const platforms = useMemo(() => {
-    const priority = ["ALL", "CyberDefenders", "Spooky CTF", "DEADFACE CTF", "Byte Me CTF 2026", "SunshineCTF 2026", "PicoCTF", "ASCWG 2026", "Kaspersky CTF"];
+    const priority = ["ALL", "CyberDefenders", "Spooky CTF", "DEADFACE CTF", "Byte Me CTF 2026", "SunshineCTF 2026", "PicoCTF"];
     const current = new Set(challenges.map((c) => c.platform));
     const result = priority.filter((p) => p === "ALL" || current.has(p));
     current.forEach((p) => {
@@ -801,7 +418,7 @@ export default function CtfsHub() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 mb-10 text-center">
           <div className="mb-3 inline-flex max-w-full items-center justify-center">
             <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-[0.3em] text-center font-bold text-zinc-400">
-              DEADFACE CTF • BYTE ME CTF • SUNSHINECTF • KASPERSKY • ASCWG • PICOCTF
+              NAHAMCON • SPOOKY CTF • DEADFACE CTF • BYTE ME CTF • SUNSHINECTF • PICOCTF
               <span className="animate-blink inline-block w-1.5 h-3 ml-2 align-middle bg-current"></span>
             </span>
           </div>

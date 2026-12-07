@@ -363,13 +363,13 @@ export default function AboutPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
               <div className="p-4 bg-black/50 border border-zinc-800 rounded-xl space-y-1">
                 <span className="text-[10px] text-zinc-500 uppercase block">Published Writeups</span>
-                <span className="text-xl font-bold text-white">40+</span>
-                <span className="text-[10px] text-emerald-400 block">100% Flag Verified</span>
+                <span className="text-xl font-bold text-white">25+</span>
+                <span className="text-[10px] text-emerald-400 block">Screenshot Verified</span>
               </div>
               <div className="p-4 bg-black/50 border border-zinc-800 rounded-xl space-y-1">
                 <span className="text-[10px] text-zinc-500 uppercase block">Platforms Audited</span>
-                <span className="text-xl font-bold text-white">7 CTFs</span>
-                <span className="text-[10px] text-zinc-400 block">Kaspersky, Sunshine, ASCWG+</span>
+                <span className="text-xl font-bold text-white">6 CTFs + Labs</span>
+                <span className="text-[10px] text-zinc-400 block">NahamCon, Spooky, DEADFACE+</span>
               </div>
               <div className="p-4 bg-black/50 border border-zinc-800 rounded-xl space-y-1">
                 <span className="text-[10px] text-zinc-500 uppercase block">Script Coverage</span>

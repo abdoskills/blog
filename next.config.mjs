@@ -8,16 +8,6 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: '/ascwg',
-        destination: '/ctfs?platform=ASCWG',
-        permanent: true,
-      },
-      {
-        source: '/kaspersky',
-        destination: '/ctfs?platform=Kaspersky',
-        permanent: true,
-      },
-      {
         source: '/cgwars',
         destination: '/ctfs',
         permanent: true,
