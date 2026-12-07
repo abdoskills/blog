@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import FollowMe from "@/components/FollowMe";
+import { ctfDossiers } from "@/data/ctfDossiers";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -13,189 +14,8 @@ export default function Home() {
   const [selectedTag, setSelectedTag] = useState("ALL");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  // High-Level CTF Competitions & Tactical Dossiers (Only CTFs on Home Page)
-  const ctfCompetitions = [
-    // --- NahamCon CTF 2026 ---
-    {
-      title: "NahamCon CTF: Complete Forensics Operational Dossier",
-      slug: "nahamcon",
-      href: "/ctfs/nahamcon",
-      platform: "NahamCon CTF",
-      category: "Special Dossier",
-      points: "3 OPS // 100% SOLVED",
-      tagline: "AI Agent Memory, Audio Spectrography & QuickTime MP4 Freelist",
-      description: "Exhaustive breakdown of 3 verified pure digital forensics operations: autonomous agent memory forensics & prompt injection auditing (AETHERTRACE), soundboard audio spectrography & Baconian decoding (Glass Harmonic), and QuickTime MP4 freelist slack space thumbnail carving (Dead Air).",
-      image: "/images/nahamcon_ctf_banner.jpg",
-      tags: ["NahamCon CTF", "AI Forensics", "Audio Spectrogram", "MP4 Slack Space", "RDP Bitmap Cache", "BIP-39 HD Wallet"],
-      time: "3 Writeups",
-      includedChallenges: [
-        "AETHERTRACE (AI Memory & Prompt Injection)",
-        "Glass Harmonic (Audio Spectrography & Baconian)",
-        "Dead Air (QuickTime MP4 Freelist Slack Carving)"
-      ]
-    },
-    {
-      title: "Spooky CTF: Complete Forensics Operational Dossier",
-      slug: "spooky",
-      href: "/ctfs/spooky",
-      platform: "Spooky CTF",
-      category: "Special Dossier",
-      points: "8 OPS // 4,283 PTS",
-      tagline: "Linux LiME Memory, PCAP Telemetry, VirusTotal Threat Intel & Stego",
-      description: "Exhaustive breakdown of 8 forensics operations: Linux kernel LiME memory DMA carving, UVC webcam frame recovery, Wireshark port 8080 TCP stream following, NTLM hash cracking, Red Plane 0 LSB stego, Base64 web log tokens, tripartite PNG chunk surgery, and appended PKZIP carving.",
-      image: "/images/spooky_ctf_banner.jpg",
-      tags: ["Spooky CTF", "Volatility 3", "LiME Memory", "UVC Webcam", "Wireshark", "VirusTotal", "Steganography", "Hashcat"],
-      time: "8 Writeups",
-      includedChallenges: [
-        "Peering Eyes (Linux LiME RAM & UVC Frames)",
-        "Cleithrophobia (Port 8080 TCP Stream Reassembly)",
-        "Stash the Hash (NTLM Cracking & Red Plane 0 LSB)",
-        "The Phantom Login (Event ID 4624 & Web Logs)",
-        "Tormented Tanny (Tripartite PNG Chunk Forensics)",
-        "The Haunted Portrait (Blue LSB & ROT13)",
-        "Arachnophobia (Appended PKZIP Carving)",
-        "Eisoptrophobia (Row-Major RGB LSB Stego)"
-      ]
-    },
-    {
-      title: "DEADFACE CTF: Complete Operational Dossier",
-      slug: "deadface",
-      href: "/ctfs/deadface",
-      platform: "DEADFACE CTF",
-      category: "Special Dossier",
-      points: "15 LABS // 25 FLAGS",
-      tagline: "Network PCAP, Memory Dumps, Chrome History, MySQL & OSINT",
-      description: "Comprehensive operational dossier across Wireshark HTTP/ICMP/VoIP exfiltration, Volatility 3 kernel memory dumps, Chrome SQLite phishing link reconstruction, Aurora Health SQL queries, Savannah compass OSINT, and LLMNR/SMB poisoning.",
-      image: "/images/deadface_ctf_banner.jpg",
-      tags: ["DEADFACE CTF", "Volatility 3", "PCAP Forensics", "SQLite Chrome", "MySQL Forensics", "OSINT", "LLMNR / SMB"],
-      time: "21 Writeups",
-      includedChallenges: [
-        "Bad Guys Be Bad & Data Go Brrrrr",
-        "Don't Leave Me Hanging (VoIP/IVR)",
-        "A Pirate's Life for Me Part 1",
-        "Who Goes There? (Volatility 3)",
-        "Hooked (Chrome History SQLite)",
-        "File Dump 01 (OpenXML Threat Intel)",
-        "Art Heist - The Forgery",
-        "Aurora Health MySQL Suite (8 Ops)",
-        "Ghost of Squares Past (Savannah OSINT)",
-        "Uninvited Guest (SMB Poisoning Series)"
-      ]
-    },
-    {
-      title: "CyberDefenders: Complete Blue Team & DFIR Dossier",
-      slug: "cyberdefenders",
-      href: "/labs/cyberdefenders",
-      platform: "CyberDefenders",
-      category: "Special Dossier",
-      points: "6 LABS // 80 QUESTIONS",
-      tagline: "BlackEnergy Rootkit, 3CX Supply Chain, RedLine Stealer, Linux Rootkits & PCAP Triage",
-      description: "Exhaustive enterprise blue team investigations: BlackEnergy v2 kernel rootkit & memory injection triage, 3CX software supply chain compromise (Lazarus / UNC4736), RedLine Stealer threat intelligence & C2 triage, Ulysses Linux memory triage & trojaned rootkits, WireDive multi-protocol packet inspection with TLS decryption, and Apache ActiveMQ OpenWire RCE exploit analysis.",
-      image: "/images/cyberdefenders_banner.png",
-      tags: ["CyberDefenders", "BlackEnergy", "Supply Chain", "Lazarus", "Threat Intel", "RedLine Stealer", "VirusTotal", "Wireshark", "Volatility", "Linux DFIR", "TLS Decryption"],
-      time: "6 Labs // 80 Questions",
-      includedChallenges: [
-        "BlackEnergy (8 Questions // Volatility 2, Rootkit Memory Triage, Code Injection & str.sys Driver)",
-        "3CX Supply Chain (9 Questions // Lazarus Group, DLL Side-Loading, Anti-VM & SIGFLIP RC4)",
-        "Red Stealer (9 Questions // RedLine C2, VirusTotal, YARA & Privilege Escalation)",
-        "WireDive (35 Questions // Multi-Protocol PCAP, TLS Decryption, Cisco IOS & SMB)",
-        "Ulysses (11 Questions // Linux Memory Triage, Trojaned Rootkits & Exim4 RCE)",
-        "OpenWire (8 Questions // Apache ActiveMQ RCE & OpenWire PCAP Triage)"
-      ]
-    },
-    {
-      title: "Byte Me CTF 2026: Vormir Expedition",
-      slug: "byte-me",
-      href: "/ctfs/byte-me",
-      platform: "Byte Me CTF 2026",
-      category: "Special Dossier",
-      points: "8 LABS // 11 FLAGS",
-      tagline: "Windows x64 Memory, Paint VAD DIB, RIFF Carving & Algorithmic QR Solvers",
-      description: "Dual-track interactive dossier: Windows x64 kernel memory dump analysis (2.77 GB), bottom-up 32bpp DIB Paint carving, reversed speech transcription, and a 5-level escalation of algorithmic QR puzzle constraint solving.",
-      image: "/images/byteme_ctf_banner.jpg",
-      tags: ["Volatility 3", "Memory Forensics", "QR Solvers", "PCAP Carving", "Audio Forensics", "Byte Me CTF 2026"],
-      time: "8 Writeups",
-      includedChallenges: [
-        "Echoes of Vormir (Mem 1-4)",
-        "Sacrifice",
-        "The Last Memory of Vormir",
-        "Missions: Lost Edge & QR Puzzles (5 Levels)"
-      ]
-    },
-    {
-      title: "SunshineCTF 2026: Forensics Dossier",
-      slug: "sunshine",
-      href: "/ctfs?platform=SunshineCTF%202026",
-      platform: "SunshineCTF 2026",
-      category: "Forensics Dossier",
-      points: "3 LABS // 3 FLAGS",
-      tagline: "VoIP Audio, PNG IHDR Repair & PPTM Macros",
-      description: "Forensics walkthroughs with real tool captures: VoIP telephony RTP audio carving, PNG IHDR height repair and CRC32 patching, and malicious PPTM macro deobfuscation.",
-      image: "/images/sunshine_welcome_call.jpg",
-      tags: ["VoIP", "PNG Forensics", "PPTM Macros", "Audacity", "SunshineCTF 2026"],
-      time: "3 Writeups",
-      includedChallenges: [
-        "Welcome Call! (VoIP RTP)",
-        "u cut me off (PNG IHDR)",
-        "NAS coal (PPTM Macro)"
-      ]
-    },
-    {
-      title: "CAT CTF 2026: Advanced Incident Response",
-      slug: "catctf-horus-ra",
-      href: "/posts/catctf-horus-ra",
-      platform: "CAT CTF 2026",
-      category: "Incident Response",
-      points: "500 PTS // FULL IR",
-      tagline: "Multi-Stage Fileless Malware DFIR & Horus Protector",
-      description: "Comprehensive Incident Response investigation of a multi-stage credential stealer: Edge browser SQLite artifacts, PowerShell Event ID 400 stagers, registry chunk reassembly via dnfile, and MoDi RAT PCAP triage.",
-      image: "/images/catctf_horus_ra.jpg",
-      tags: ["Incident Response", "DFIR", "dnfile / dnSpy", "Horus Protector", "MoDi RAT", "CAT CTF 2026"],
-      time: "16 min read",
-      includedChallenges: [
-        "HORUS Ra (Edge SQLite, PowerShell Event 400, dnfile Registry, MoDi RAT)"
-      ]
-    },
-    {
-      title: "PicoCTF: Forensics & Binary Archive",
-      slug: "picoctf",
-      href: "/ctfs?platform=PicoCTF",
-      platform: "PicoCTF",
-      category: "Archive Dossier",
-      points: "8 LABS",
-      tagline: "IMSI Catchers, SSTV, Anti-Forensics & TLS Decryption",
-      description: "Screenshot-verified technical writeups covering Apollo SSTV demodulation, cellular IMSI catchers, NTFS MACB timestomping, PNG chunk hex repair, and Wireshark TLS decryption.",
-      image: "/images/pico_rogue_tower.jpg",
-      tags: ["Wireshark", "SSTV", "NTFS MACB", "IMSI Catcher", "TLS Decryption", "PicoCTF"],
-      time: "8 Writeups",
-      includedChallenges: [
-        "Rogue Tower",
-        "m00nwalk2",
-        "WebNet0",
-        "B1g_Mac",
-        "c0rrupt",
-        "like1000",
-        "Shark on Wire 2",
-        "What Lies Within"
-      ]
-    },
-    {
-      title: "All CTFs Master Directory",
-      slug: "ctfs-all",
-      href: "/ctfs",
-      platform: "All Competitions",
-      category: "Complete Directory",
-      points: "25+ WRITEUPS",
-      tagline: "Search, Filter & Browse All Verified Challenges",
-      description: "The central directory of verified challenge writeups and CyberDefenders labs across every competition, filterable by tool, platform, and forensic category.",
-      image: "/images/ctfs_hub.jpg",
-      tags: ["All CTFs", "Directory", "Search Engine", "Filters", "Full Index"],
-      time: "25+ Writeups",
-      includedChallenges: [
-        "Granular Search & Filter Engine Across All Verified Writeups"
-      ]
-    }
-  ];
+  // CTF Competitions & Tactical Dossiers ONLY on Home Page
+  const ctfCompetitions = ctfDossiers;
 
   // Distinct filter options derived from CTFs
   const allCategories = useMemo(() => {
@@ -478,7 +298,7 @@ export default function Home() {
                 href="/ctfs" 
                 className="text-xs font-mono text-emerald-400 hover:underline flex items-center gap-1"
               >
-                Browse All 40+ Individual Challenges in Directory →
+                Open Consolidated CTF Hub →
               </Link>
             </div>
           </div>
@@ -571,7 +391,7 @@ export default function Home() {
                 No Matching CTF Competitions Found
               </h3>
               <p className="text-zinc-400 text-sm font-sans">
-                No competition matched your search. You can also search all 40+ individual challenges in the full directory.
+                No competition matched your search. You can reset filters or browse the CTF hub.
               </p>
               <div className="flex justify-center gap-3 pt-2">
                 <button 

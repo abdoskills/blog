@@ -87,7 +87,7 @@ export default function Navbar() {
             <Link 
               href="/ctfs" 
               className={`px-3 py-1.5 rounded-lg transition-all ${
-                pathname === "/ctfs" || pathname === "/picoctf"
+                pathname.startsWith("/ctfs") || pathname === "/picoctf"
                   ? "theme-bg-dim theme-text border theme-border font-bold" 
                   : "text-zinc-400 hover:text-white hover:bg-zinc-900"
               }`}
@@ -272,10 +272,10 @@ export default function Navbar() {
                         <span className="text-sm font-mono text-zinc-400 group-hover:text-white">&gt;</span>
                         <div>
                           <strong className="block text-white text-xs font-mono group-hover:text-white">CTF Competitions</strong>
-                          <span className="text-[11px] text-zinc-500">NahamCon, Spooky, DEADFACE, Byte Me, PicoCTF</span>
+                          <span className="text-[11px] text-zinc-500">NahamCon, Spooky, DEADFACE, Byte Me, Sunshine, CAT, PicoCTF</span>
                         </div>
                       </div>
-                      <span className="text-xs font-mono text-zinc-400 group-hover:text-white font-bold px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">27</span>
+                      <span className="text-xs font-mono text-zinc-400 group-hover:text-white font-bold px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800">8 CTFs</span>
                     </Link>
 
                     <Link 

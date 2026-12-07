@@ -4,7 +4,7 @@ const nextConfig = {
     return [
       {
         source: '/picoctf',
-        destination: '/ctfs?platform=PicoCTF',
+        destination: '/ctfs/picoctf',
         permanent: true,
       },
       {
