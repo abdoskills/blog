@@ -2962,68 +2962,124 @@ export default function LearnPage() {
   const totalQuestions = phase1Questions.length;
   const solvedQuestions = phase1SolvedCount;
   const progressPercent = phase1TotalPoints > 0 ? Math.min(100, Math.round((phase1EarnedPoints / phase1TotalPoints) * 100)) : 0;
+  const isReadingMode = Boolean(activeChallenge) || activeTab === "course";
 
   return (
     <div className="flex flex-col min-h-screen relative z-10 text-zinc-200 selection:bg-emerald-500/30 selection:text-emerald-200">
+      {isReadingMode && (
+        <div className="learn-site-bg" aria-hidden="true">
+          <img
+            src="/images/learn/ransomware_reader_bg.jpg"
+            alt=""
+            className="learn-bg-still"
+          />
+          <div className="learn-bg-scan" />
+          <div className="learn-bg-scrim" />
+        </div>
+      )}
+
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-8 flex-grow">
+      <main className={`relative z-10 max-w-7xl mx-auto px-4 sm:px-6 ${isReadingMode ? "py-4 md:py-8 space-y-6" : "py-6 md:py-10 space-y-8"} flex-grow w-full`}>
         
         {/* ========================================================================= */}
         {/* TOP STATUS BAR & GAMIFICATION WIDGET                                      */}
         {/* ========================================================================= */}
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-zinc-800/80">
-          <div>
-            <div className="flex items-center gap-2 font-mono text-xs text-emerald-400 mb-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-bold uppercase tracking-widest">DFIR TRAINING GROUND // TRYHACKME STYLE</span>
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)] tracking-wide">
-              {activeChallenge ? activeChallenge.title : "DFIR Learning Path"}
-            </h1>
-            <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl font-sans">
-              {activeChallenge 
-                ? `${activeChallenge.phaseName} • ${activeChallenge.category} • ${activeChallenge.points} PTS`
-                : "A structured digital forensics course with interactive task cards, left progress tracking, evidence integrity exercises, disk acquisition, and triage reconnaissance."
-              }
-            </p>
-          </div>
-
-          {/* Gamification Tracker Widget */}
-          <div className="flex flex-wrap items-center gap-4 bg-[#0e0e14]/90 backdrop-blur-xl border border-zinc-800/80 px-4 py-3 rounded-xl shrink-0 shadow-lg">
-            <div className="flex flex-col">
-              <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Progress</span>
-              <div className="w-28 h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800 mt-1">
-                <div 
-                  className="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500"
-                  style={{ width: `${progressPercent}%` }}
-                />
+        {!isReadingMode ? (
+          <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-zinc-800/80">
+            <div>
+              <div className="flex items-center gap-2 font-mono text-xs text-emerald-400 mb-1">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="font-bold uppercase tracking-widest">DFIR TRAINING GROUND // TRYHACKME STYLE</span>
               </div>
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)] tracking-wide">
+                DFIR Learning Path
+              </h1>
+              <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl font-sans">
+                A structured digital forensics course with interactive task cards, left progress tracking, evidence integrity exercises, disk acquisition, and triage reconnaissance.
+              </p>
             </div>
 
-            <div className="flex flex-col">
-              <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Solved</span>
-              <span className="font-mono text-xs sm:text-sm font-bold text-emerald-400">
-                {solvedQuestions} / {totalQuestions}
+            {/* Gamification Tracker Widget */}
+            <div className="flex flex-wrap items-center gap-4 bg-[#0e0e14]/90 backdrop-blur-xl border border-zinc-800/80 px-4 py-3 rounded-xl shrink-0 shadow-lg">
+              <div className="flex flex-col">
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Progress</span>
+                <div className="w-28 h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800 mt-1">
+                  <div 
+                    className="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col">
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Solved</span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-emerald-400">
+                  {solvedQuestions} / {totalQuestions}
+                </span>
+              </div>
+
+              <div className="flex flex-col">
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Score</span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-cyan-400">
+                  {phase1EarnedPoints} / {phase1TotalPoints} PTS
+                </span>
+              </div>
+
+              <button
+                onClick={handleResetProgress}
+                className="text-[11px] font-mono text-zinc-500 hover:text-red-400 border border-zinc-800 hover:border-red-500/40 px-2.5 py-1.5 rounded transition-all cursor-pointer"
+                title="Reset progress stored in localStorage"
+              >
+                Reset
+              </button>
+            </div>
+          </header>
+        ) : (
+          <div className="max-w-[78rem] mx-auto w-full flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-800/70 font-mono text-xs">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                onClick={() => {
+                  if (activeChallenge) {
+                    setActiveChallenge(null);
+                  } else {
+                    setActiveTab("roadmap");
+                  }
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="px-3 py-1.5 rounded-lg bg-[#0e0e14]/90 hover:bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 transition-all cursor-pointer font-bold"
+              >
+                {activeChallenge ? "← Back to All Labs" : "← Back to 6-Track Roadmap"}
+              </button>
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-900/90 border border-zinc-800 text-[10px] uppercase tracking-widest text-zinc-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                {activeChallenge ? `${activeChallenge.phaseName} // CASE ROOM` : "TRACK 01 // FOCUSED READER"}
               </span>
             </div>
 
-            <div className="flex flex-col">
-              <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest">Score</span>
-              <span className="font-mono text-xs sm:text-sm font-bold text-cyan-400">
-                {phase1EarnedPoints} / {phase1TotalPoints} PTS
-              </span>
+            <div className="flex flex-wrap items-center gap-3 bg-[#0e0e14]/90 backdrop-blur-xl border border-zinc-800/80 px-3.5 py-2 rounded-xl">
+              <div className="hidden sm:flex items-center gap-2">
+                <span className="text-[10px] text-zinc-500 uppercase tracking-widest">Score</span>
+                <div className="w-20 h-1.5 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                  <div
+                    className="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+              </div>
+              <span className="font-bold text-emerald-400">{solvedQuestions}/{totalQuestions} Solved</span>
+              <span className="text-zinc-700">·</span>
+              <span className="font-bold text-cyan-400">{phase1EarnedPoints}/{phase1TotalPoints} PTS</span>
+              <button
+                onClick={handleResetProgress}
+                className="text-[10px] text-zinc-500 hover:text-red-400 border border-zinc-800 hover:border-red-500/40 px-2 py-1 rounded transition-all cursor-pointer"
+                title="Reset progress stored in localStorage"
+              >
+                Reset
+              </button>
             </div>
-
-            <button
-              onClick={handleResetProgress}
-              className="text-[11px] font-mono text-zinc-500 hover:text-red-400 border border-zinc-800 hover:border-red-500/40 px-2.5 py-1.5 rounded transition-all cursor-pointer"
-              title="Reset progress stored in localStorage"
-            >
-              Reset
-            </button>
           </div>
-        </header>
+        )}
 
         {/* ========================================================================= */}
         {/* VIEW 1A: TRYHACKME STYLE COURSE ROOM (FUNDAMENTALS / PHASE 1)             */}
@@ -3055,207 +3111,60 @@ export default function LearnPage() {
               </div>
             </div>
 
-            {/* Course Path Overview Banner */}
-            <div className="bg-gradient-to-r from-emerald-950/30 via-[#0e0e14] to-[#0a0a0f] border border-emerald-500/40 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-4 shadow-xl relative overflow-hidden theme-card">
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent pointer-events-none" />
+            {/* Focused Editorial Reading Shell (doc-shell + doc-panel + sticky right TOC) */}
+            <div className="learn-doc-shell learn-has-toc">
               
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold uppercase tracking-wider">
-                    LEARNING PATH // FORENSIC FOUNDATIONS
-                  </span>
-                  <span className="text-zinc-600">•</span>
-                  <span className="text-zinc-400">Track 01 of 06</span>
-                  <span className="text-zinc-600">•</span>
-                  <span className="text-cyan-400 font-bold">170 PTS TOTAL</span>
-                </div>
+              {/* LEFT / MAIN UNIFIED DOCUMENT PANEL */}
+              <div className="learn-doc-panel">
+                <div className="learn-article space-y-12">
 
-                <button
-                  onClick={() => {
-                    setActiveTab("roadmap");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  className="px-3.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-emerald-500 hover:text-black text-emerald-400 border border-zinc-800 hover:border-emerald-500 font-mono text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow"
-                >
-                  <span>← Back to 6-Track Roadmap</span>
-                </button>
-              </div>
-
-              <div>
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)] tracking-wide">
-                  Path: Fundamentals (Phase 1 — Foundations)
-                </h1>
-                <p className="text-xs sm:text-sm text-zinc-300 font-sans mt-2 max-w-4xl leading-relaxed">
-                  An interactive, hands-on operational course covering evidence integrity, cryptographic hashing, physical disk imaging with FTK Imager, and initial filesystem reconnaissance before deep-dive incident response.
-                </p>
-              </div>
-
-              {/* Path Metadata Pill Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 font-mono text-xs">
-                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
-                  <span className="text-zinc-500 block text-[10px] uppercase">Difficulty</span>
-                  <span className="text-emerald-400 font-bold">Beginner / Foundations</span>
-                </div>
-                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
-                  <span className="text-zinc-500 block text-[10px] uppercase">Estimated Time</span>
-                  <span className="text-zinc-200 font-bold">~3-4 Hours</span>
-                </div>
-                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
-                  <span className="text-zinc-500 block text-[10px] uppercase">Curriculum</span>
-                  <span className="text-zinc-200 font-bold">3 Chapters · {phase1Questions.length} Lab Questions</span>
-                </div>
-                <div className="p-3 rounded-xl bg-black/60 border border-zinc-800">
-                  <span className="text-zinc-500 block text-[10px] uppercase">Questions Solved</span>
-                  <span className="text-cyan-400 font-bold">{phase1SolvedCount} / {phase1Questions.length} Solved</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Main Course Layout: 1 Col Left Progress Line + 3 Col TryHackMe Task Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-              
-              {/* STICKY LEFT PROGRESS LINE SIDEBAR */}
-              <aside className="hidden lg:block lg:col-span-1">
-                <div className="sticky top-6 z-20 max-h-[calc(100vh-2rem)] overflow-y-auto bg-[#0a0a0f]/95 border border-zinc-800/80 rounded-2xl p-5 backdrop-blur-xl space-y-5 font-mono text-xs shadow-xl theme-card">
-                  
-                  {/* Course Progress Gauge */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-bold">Course Progress</span>
-                      <span className="text-emerald-400 font-bold text-xs">{scrollPercent}%</span>
+                  {/* Document Header */}
+                  <header className="space-y-4 pb-8 border-b border-zinc-800/80 relative">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                      <span className="px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold uppercase tracking-wider">
+                        LEARNING PATH // FORENSIC FOUNDATIONS
+                      </span>
+                      <span className="text-zinc-600">•</span>
+                      <span className="text-zinc-400">Track 01 of 06</span>
+                      <span className="text-zinc-600">•</span>
+                      <span className="text-cyan-400 font-bold">170 PTS TOTAL</span>
                     </div>
-                    <div className="w-full h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
-                      <div
-                        className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-150"
-                        style={{ width: `${scrollPercent}%` }}
-                      />
+
+                    <h1 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)] tracking-wide leading-tight">
+                      Path: Fundamentals (Phase 1 — Foundations)
+                    </h1>
+
+                    <p className="text-sm sm:text-base text-zinc-300 font-sans leading-relaxed max-w-2xl">
+                      An interactive, hands-on operational course covering evidence integrity, cryptographic hashing, physical disk imaging with FTK Imager, and initial filesystem reconnaissance before deep-dive incident response.
+                    </p>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 font-mono text-xs">
+                      <div className="p-3 rounded-xl bg-black/50 border border-zinc-800/90">
+                        <span className="text-zinc-500 block text-[10px] uppercase">Difficulty</span>
+                        <span className="text-emerald-400 font-bold">Beginner / Foundations</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-black/50 border border-zinc-800/90">
+                        <span className="text-zinc-500 block text-[10px] uppercase">Estimated Time</span>
+                        <span className="text-zinc-200 font-bold">~3-4 Hours</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-black/50 border border-zinc-800/90">
+                        <span className="text-zinc-500 block text-[10px] uppercase">Curriculum</span>
+                        <span className="text-zinc-200 font-bold">3 Chapters · {phase1Questions.length} Questions</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-black/50 border border-zinc-800/90">
+                        <span className="text-zinc-500 block text-[10px] uppercase">Completed</span>
+                        <span className="text-cyan-400 font-bold">{phase1SolvedCount} / {phase1Questions.length} Solved</span>
+                      </div>
                     </div>
-                    <div className="flex justify-between items-center text-[10px] text-zinc-500 mt-1">
-                      <span>{scrollPercent}% read</span>
-                      <span>{100 - scrollPercent}% left</span>
-                    </div>
-                  </div>
+                  </header>
 
-                  {/* Section Stepper with Continuous Vertical Progress Rail */}
-                  <div className="pt-3 border-t border-zinc-800/80 space-y-3">
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest block font-bold">
-                      // Roadmap Navigation
-                    </span>
-
-                    <div className="relative pl-6 space-y-4">
-                      {/* Background Rail */}
-                      <div className="absolute left-[9px] top-2 bottom-2 w-[2px] bg-zinc-800" />
-                      
-                      {/* Active Fill Rail */}
-                      <div
-                        className="absolute left-[9px] top-2 w-[2px] bg-gradient-to-b from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-150"
-                        style={{ height: `${Math.min(100, Math.max(8, scrollPercent))}%` }}
-                      />
-
-                      {/* Step Items */}
-                      {[
-                        { id: "intro", num: "00", title: "Introduction", sub: "Phase 1 Foundations" },
-                        { id: "chapter-1", num: "01", title: "The Tampered File", sub: "Evidence Integrity · Hashing" },
-                        { id: "chapter-2", num: "02", title: "First Image", sub: "FTK Imager · Disk Imaging" },
-                        { id: "chapter-3", num: "03", title: "Recon the Drive", sub: "Filesystem & Artifacts" },
-                        { id: "debrief", num: "04", title: "Course Debrief", sub: "What You've Learned" },
-                      ].map((step) => {
-                        const isActive = activeSection === step.id;
-                        return (
-                          <button
-                            key={step.id}
-                            onClick={() => {
-                              document.getElementById(step.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-                            }}
-                            className="group text-left flex items-start gap-3 w-full relative cursor-pointer"
-                          >
-                            {/* Stepper Dot on Rail */}
-                            <div
-                              className={`absolute -left-6 top-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center text-[9px] font-bold transition-all ${
-                                isActive
-                                  ? "bg-emerald-500 border-emerald-400 text-black shadow-[0_0_12px_rgba(16,185,129,0.5)] scale-110"
-                                  : "bg-[#0a0a0f] border-zinc-700 text-zinc-500 group-hover:border-zinc-500"
-                              }`}
-                            >
-                              {step.num}
-                            </div>
-
-                            <div>
-                              <span
-                                className={`block font-bold text-xs transition-colors ${
-                                  isActive ? "text-emerald-400 font-sans" : "text-zinc-300 group-hover:text-white font-sans"
-                                }`}
-                              >
-                                {step.title}
-                              </span>
-                              <span className="block text-[10px] text-zinc-500 truncate">{step.sub}</span>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Lab Questions Progress */}
-                  <div className="pt-3 border-t border-zinc-800/80 space-y-2">
-                    <div className="flex justify-between items-center text-[10px]">
-                      <span className="text-zinc-400 uppercase tracking-widest font-bold">Phase 1 Questions</span>
-                      <span className="text-cyan-400 font-bold">{phase1SolvedCount} / {phase1Questions.length} Solved</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
-                      <div
-                        className="h-full bg-cyan-400 transition-all duration-300"
-                        style={{ width: `${(phase1SolvedCount / (phase1Questions.length || 1)) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Reviewer / Examiner Mode Walkthrough Toggle */}
-                  <div className="pt-3 border-t border-zinc-800/80 space-y-2">
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest block font-bold">
-                      // Reviewer Mode
-                    </span>
-                    <button
-                      onClick={() => expandAllWalkthroughs(phase1Questions)}
-                      className="w-full py-2 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-mono transition-all text-center block cursor-pointer font-bold shadow-sm"
-                    >
-                      Expand All Walkthroughs (Photos)
-                    </button>
-                    <button
-                      onClick={() => collapseAllWalkthroughs(phase1Questions)}
-                      className="w-full py-1.5 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-[10px] font-mono transition-all text-center block cursor-pointer"
-                    >
-                      Collapse All Walkthroughs
-                    </button>
-                  </div>
-
-                  {/* Quick View Switcher */}
-                  <div className="pt-3 border-t border-zinc-800/80">
-                    <button
-                      onClick={() => {
-                        setActiveTab("roadmap");
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="w-full py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-[11px] font-mono transition-all text-center block cursor-pointer"
-                    >
-                      View Full 6-Track Roadmap ↗
-                    </button>
-                  </div>
-
-                </div>
-              </aside>
-
-              {/* MAIN TRYHACKME TASK STREAM */}
-              <div className="lg:col-span-3 space-y-10">
-
-                {/* ========================================================================= */}
-                {/* TASK 00: PHASE 1 — FOUNDATIONS INTRODUCTION                              */}
-                {/* ========================================================================= */}
-                <section
-                  id="intro"
-                  className="bg-[#0e0e14]/95 border border-zinc-800/90 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl theme-card relative overflow-hidden"
-                >
-                  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent pointer-events-none" />
+                  {/* ========================================================================= */}
+                  {/* TASK 00: PHASE 1 — FOUNDATIONS INTRODUCTION                              */}
+                  {/* ========================================================================= */}
+                  <section
+                    id="intro"
+                    className="scroll-mt-24 space-y-6 relative"
+                  >
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
                     <div>
@@ -3383,9 +3292,8 @@ export default function LearnPage() {
                 {/* ========================================================================= */}
                 <section
                   id="chapter-1"
-                  className="bg-[#0e0e14]/95 border border-zinc-800/90 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl theme-card relative overflow-hidden"
+                  className="scroll-mt-24 pt-10 border-t border-zinc-800/80 space-y-6 relative"
                 >
-                  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent pointer-events-none" />
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
                     <div>
@@ -3845,9 +3753,8 @@ export default function LearnPage() {
                 {/* ========================================================================= */}
                 <section
                   id="chapter-2"
-                  className="bg-[#0e0e14]/95 border border-zinc-800/90 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl theme-card relative overflow-hidden"
+                  className="scroll-mt-24 pt-10 border-t border-zinc-800/80 space-y-6 relative"
                 >
-                  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent pointer-events-none" />
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
                     <div>
@@ -4365,9 +4272,8 @@ export default function LearnPage() {
                 {/* ========================================================================= */}
                 <section
                   id="chapter-3"
-                  className="bg-[#0e0e14]/95 border border-zinc-800/90 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl theme-card relative overflow-hidden"
+                  className="scroll-mt-24 pt-10 border-t border-zinc-800/80 space-y-6 relative"
                 >
-                  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-400 to-transparent pointer-events-none" />
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
                     <div>
@@ -4852,9 +4758,8 @@ export default function LearnPage() {
                 {/* ========================================================================= */}
                 <section
                   id="debrief"
-                  className="bg-[#0e0e14]/95 border border-emerald-500/40 rounded-2xl p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-2xl relative overflow-hidden theme-card"
+                  className="scroll-mt-24 pt-10 border-t border-zinc-800/80 space-y-6 relative"
                 >
-                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent pointer-events-none" />
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
                     <div>
@@ -4919,7 +4824,104 @@ export default function LearnPage() {
                   </div>
                 </section>
 
+                </div>
               </div>
+
+              {/* STICKY RIGHT TABLE OF CONTENTS */}
+              <aside className="hidden lg:block learn-toc">
+                <div className="learn-toc-card space-y-5 font-mono text-xs">
+                  
+                  {/* Reading Progress */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-bold">Reading</span>
+                      <span className="text-emerald-400 font-bold text-xs">{scrollPercent}%</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                      <div
+                        className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 transition-all duration-150"
+                        style={{ width: `${scrollPercent}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Clean Left-Bordered Outline */}
+                  <div>
+                    <div className="learn-toc-title font-bold">On This Page</div>
+                    <ol className="learn-toc-list">
+                      {[
+                        { id: "intro", num: "00", title: "Introduction" },
+                        { id: "chapter-1", num: "01", title: "The Tampered File" },
+                        { id: "chapter-2", num: "02", title: "First Image" },
+                        { id: "chapter-3", num: "03", title: "Recon the Drive" },
+                        { id: "debrief", num: "04", title: "Course Debrief" },
+                      ].map((step) => {
+                        const isActive = activeSection === step.id;
+                        return (
+                          <li key={step.id}>
+                            <button
+                              onClick={() => {
+                                document.getElementById(step.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                              }}
+                              className={`learn-toc-link ${isActive ? "is-current" : ""}`}
+                            >
+                              <span className="truncate font-sans">{step.num}. {step.title}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
+
+                  {/* Lab Questions Progress */}
+                  <div className="pt-3 border-t border-zinc-800/80 space-y-2">
+                    <div className="flex justify-between items-center text-[10px]">
+                      <span className="text-zinc-400 uppercase tracking-widest font-bold">Questions</span>
+                      <span className="text-cyan-400 font-bold">{phase1SolvedCount} / {phase1Questions.length} Solved</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                      <div
+                        className="h-full bg-cyan-400 transition-all duration-300"
+                        style={{ width: `${(phase1SolvedCount / (phase1Questions.length || 1)) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Walkthrough Toggle Controls */}
+                  <div className="pt-3 border-t border-zinc-800/80 space-y-2">
+                    <span className="text-[10px] text-zinc-500 uppercase tracking-widest block font-bold">
+                      // Walkthroughs
+                    </span>
+                    <button
+                      onClick={() => expandAllWalkthroughs(phase1Questions)}
+                      className="w-full py-2 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] transition-all text-center block cursor-pointer font-bold"
+                    >
+                      Expand All Walkthroughs
+                    </button>
+                    <button
+                      onClick={() => collapseAllWalkthroughs(phase1Questions)}
+                      className="w-full py-1.5 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-[10px] transition-all text-center block cursor-pointer"
+                    >
+                      Collapse All Walkthroughs
+                    </button>
+                  </div>
+
+                  {/* Quick View Switcher */}
+                  <div className="pt-3 border-t border-zinc-800/80">
+                    <button
+                      onClick={() => {
+                        setActiveTab("roadmap");
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="w-full py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-[11px] transition-all text-center block cursor-pointer"
+                    >
+                      ← 6-Track Roadmap
+                    </button>
+                  </div>
+
+                </div>
+              </aside>
+
             </div>
 
           </div>
@@ -5075,258 +5077,162 @@ export default function LearnPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* VIEW 2: CYBERDEFENDERS STYLE CHALLENGE WORKSPACE                         */}
+        {/* VIEW 2: FOCUSED CHALLENGE READING WORKSPACE                               */}
         {/* ========================================================================= */}
         {activeChallenge && (
-          <div className="space-y-8 animate-fadeIn">
-            
-            {/* Breadcrumb Navigation */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-400">
-              <button 
-                onClick={() => setActiveChallenge(null)}
-                className="hover:text-emerald-400 transition-colors"
-              >
-                LEARN &amp; PRACTICE
-              </button>
-              <span className="text-zinc-600">/</span>
-              <span className="text-zinc-500">{activeChallenge.phaseName}</span>
-              <span className="text-zinc-600">/</span>
-              <span className="text-emerald-400 uppercase">{activeChallenge.title}</span>
-            </div>
-
-            {/* Challenge Header Box */}
-            <div className="border-b border-zinc-800 pb-6 space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold">
-                  {activeChallenge.category}
-                </span>
-                <span className="px-2.5 py-1 rounded bg-zinc-900 text-zinc-400 border border-zinc-800 text-xs font-mono">
-                  {activeChallenge.difficulty} • {activeChallenge.time}
-                </span>
-                <span className="px-2.5 py-1 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold">
-                  {activeChallenge.points} PTS
-                </span>
-              </div>
-
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)] tracking-wide">
-                {activeChallenge.title}
-              </h2>
-
-              <p className="text-sm text-zinc-300 leading-relaxed font-sans max-w-4xl">
-                {activeChallenge.scenario}
-              </p>
-            </div>
-
-            {/* 1. DOWNLOAD CHALLENGE ARTIFACT BOX (OpenWire Signature Style) */}
-            <div className="bg-gradient-to-r from-emerald-950/30 to-[#0e0e13] border border-emerald-500/30 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <span className="text-xs font-mono uppercase text-emerald-400 tracking-wider font-bold block">
-                    Challenge Artifact
-                  </span>
-                  <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)] mt-1">
-                    {activeChallenge.evidencePackage.title} ({activeChallenge.evidencePackage.size})
-                  </h3>
-                  <p className="text-xs text-zinc-400 mt-1 font-mono">
-                    Includes real forensic case files for direct analysis on your local machine.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <a
-                    href={activeChallenge.evidencePackage.zipPath}
-                    download
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs transition-all duration-300 shadow-md hover:shadow-emerald-500/25"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    Download Evidence Package (.zip)
-                  </a>
-                </div>
-              </div>
-
-              {/* Individual Evidence Files Breakdown */}
-              <div className="pt-2 border-t border-zinc-800/80">
-                <span className="text-[11px] font-mono text-zinc-400 uppercase font-bold block mb-2">
-                  Package Contents:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-xs">
-                  {activeChallenge.evidencePackage.files.map((f, fIdx) => (
-                    <div key={fIdx} className="p-2.5 rounded-xl bg-[#0e0e14]/90 border border-zinc-800/80 flex flex-col justify-between">
-                      <div>
-                        <span className="text-emerald-400 font-bold block truncate">{f.name}</span>
-                        <span className="text-[10px] text-zinc-500 block truncate">{f.desc}</span>
-                      </div>
-                      <div className="flex items-center gap-2 pt-2 mt-2 border-t border-zinc-900">
-                        {f.path.startsWith("http") ? (
-                          <a href={f.path} target="_blank" rel="noopener noreferrer" className="text-[10px] text-cyan-400 hover:underline">
-                            Open Tool URL ↗
-                          </a>
-                        ) : (
-                          <a href={f.path} download className="text-[10px] text-emerald-400 hover:underline">
-                            Download File
-                          </a>
-                        )}
-                        {f.preview && (
-                          <button
-                            onClick={() => setPreviewFile(f)}
-                            className="text-[10px] text-zinc-400 hover:text-white ml-auto"
-                          >
-                            Preview
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Case Telemetry Pill Grid */}
-            {activeChallenge.caseDetails && (
-              <div className="p-4 rounded-xl bg-[#0a0a0f] border border-zinc-800">
-                <span className="text-xs font-mono uppercase text-zinc-400 font-bold block mb-2">
-                  Case Telemetry &amp; Chain of Custody:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 font-mono text-xs">
-                  <div className="bg-zinc-900/80 p-2.5 rounded border border-zinc-800">
-                    <span className="text-zinc-500 block text-[10px] uppercase">Case Number</span>
-                    <span className="text-zinc-200 font-bold">{activeChallenge.caseDetails.caseNum}</span>
-                  </div>
-                  <div className="bg-zinc-900/80 p-2.5 rounded border border-zinc-800">
-                    <span className="text-zinc-500 block text-[10px] uppercase">Target Asset</span>
-                    <span className="text-emerald-400 font-bold truncate block">{activeChallenge.caseDetails.target}</span>
-                  </div>
-                  <div className="bg-zinc-900/80 p-2.5 rounded border border-zinc-800">
-                    <span className="text-zinc-500 block text-[10px] uppercase">Officer / Intake</span>
-                    <span className="text-zinc-200 font-bold truncate block">{activeChallenge.caseDetails.officer}</span>
-                  </div>
-                  <div className="bg-zinc-900/80 p-2.5 rounded border border-zinc-800">
-                    <span className="text-zinc-500 block text-[10px] uppercase">Date Logged</span>
-                    <span className="text-zinc-200 font-bold">{activeChallenge.caseDetails.date}</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* 2. MAIN WORKSPACE WITH STICKY LEFT SIDEBAR (CyberDefenders Layout) */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          <div className="animate-fadeIn">
+            <div className="learn-doc-shell learn-has-toc">
               
-              {/* STICKY LEFT SIDEBAR: Operations Index & Writeup Mode Chooser */}
-              <div className="lg:col-span-1">
-                <div className="sticky top-24 bg-[#0a0a0f]/90 border border-zinc-800/80 rounded-2xl p-4 backdrop-blur-xl space-y-4 font-mono text-xs shadow-xl">
+              {/* LEFT / MAIN UNIFIED DOCUMENT PANEL */}
+              <div className="learn-doc-panel">
+                <div className="learn-article space-y-8">
                   
-                  {/* Mode Chooser: Lab Questions vs Full Writeup */}
-                  <div className="space-y-1.5 pb-3 border-b border-zinc-800">
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold block">
-                      Investigation Mode:
-                    </span>
-                    <div className="grid grid-cols-2 gap-1 p-1 bg-black/60 rounded-xl border border-zinc-800">
-                      <button
-                        onClick={() => setChallengeMode("challenge")}
-                        className={`py-1.5 px-2 rounded-lg text-center transition-all ${
-                          challengeMode === "challenge"
-                            ? "bg-emerald-500 text-black font-bold shadow"
-                            : "text-zinc-400 hover:text-white"
-                        }`}
-                      >
-                        CTF Lab
-                      </button>
-                      <button
-                        onClick={() => setChallengeMode("writeup")}
-                        className={`py-1.5 px-2 rounded-lg text-center transition-all ${
-                          challengeMode === "writeup"
-                            ? "bg-emerald-500 text-black font-bold shadow"
-                            : "text-zinc-400 hover:text-white"
-                        }`}
-                      >
-                        Writeup
-                      </button>
-                    </div>
+                  {/* Breadcrumb Navigation */}
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-400">
+                    <button 
+                      onClick={() => setActiveChallenge(null)}
+                      className="hover:text-emerald-400 transition-colors cursor-pointer"
+                    >
+                      LEARN &amp; PRACTICE
+                    </button>
+                    <span className="text-zinc-600">/</span>
+                    <span className="text-zinc-500">{activeChallenge.phaseName}</span>
+                    <span className="text-zinc-600">/</span>
+                    <span className="text-emerald-400 uppercase">{activeChallenge.title}</span>
                   </div>
 
-                  {/* Operations List */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-zinc-400 font-bold px-1">
-                      <span>Operations Index</span>
-                      <span className="text-[10px] text-emerald-400 font-bold">
-                        {activeChallenge.questions.filter((q) => progress.solved && progress.solved[q.id]).length} / {activeChallenge.questions.length} Solved
+                  {/* Challenge Header Box */}
+                  <header className="border-b border-zinc-800/80 pb-6 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold">
+                        {activeChallenge.category}
+                      </span>
+                      <span className="px-2.5 py-1 rounded bg-zinc-900 text-zinc-400 border border-zinc-800 text-xs font-mono">
+                        {activeChallenge.difficulty} • {activeChallenge.time}
+                      </span>
+                      <span className="px-2.5 py-1 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold">
+                        {activeChallenge.points} PTS
                       </span>
                     </div>
 
-                    <div className="space-y-1">
-                      {activeChallenge.questions.map((q) => {
-                        const isSolved = !!(progress.solved && progress.solved[q.id]);
-                        const isActive = activeQuestionId === q.id;
+                    <h1 className="text-2xl sm:text-4xl font-extrabold text-white font-[family-name:var(--font-silkscreen)] tracking-wide">
+                      {activeChallenge.title}
+                    </h1>
 
-                        return (
-                          <button
-                            key={q.id}
-                            onClick={() => scrollToQuestion(q.id)}
-                            className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-center justify-between text-xs ${
-                              isActive
-                                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold"
-                                : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
-                            }`}
-                          >
-                            <span className="truncate">
-                              {q.num}. {q.title}
-                            </span>
-                            <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded shrink-0 ml-1.5 ${
-                              isSolved 
-                                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" 
-                                : "bg-zinc-900 text-zinc-500 border border-zinc-800"
-                            }`}>
-                              {isSolved ? "DONE" : `+${q.points}`}
-                            </span>
-                          </button>
-                        );
-                      })}
+                    <p className="text-sm sm:text-base text-zinc-300 leading-relaxed font-sans max-w-3xl">
+                      {activeChallenge.scenario}
+                    </p>
+                  </header>
 
-                      {activeChallenge.debrief && (
-                        <button
-                          onClick={() => {
-                            const el = document.getElementById("challenge-debrief");
-                            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                          }}
-                          className="w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-center justify-between text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 font-bold mt-2"
+                  {/* 1. DOWNLOAD CHALLENGE ARTIFACT BOX */}
+                  <div className="bg-gradient-to-r from-emerald-950/30 to-[#0e0e13] border border-emerald-500/30 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <span className="text-xs font-mono uppercase text-emerald-400 tracking-wider font-bold block">
+                          Challenge Artifact
+                        </span>
+                        <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)] mt-1">
+                          {activeChallenge.evidencePackage.title} ({activeChallenge.evidencePackage.size})
+                        </h3>
+                        <p className="text-xs text-zinc-400 mt-1 font-mono">
+                          Includes real forensic case files for direct analysis on your local machine.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <a
+                          href={activeChallenge.evidencePackage.zipPath}
+                          download
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs transition-all duration-300 shadow-md hover:shadow-emerald-500/25"
                         >
-                          <span className="truncate">Map &amp; Cheat Sheet</span>
-                          <span className="text-[10px] font-mono shrink-0 ml-1">MAP</span>
-                        </button>
-                      )}
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                          </svg>
+                          Download Evidence Package (.zip)
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* Individual Evidence Files Breakdown */}
+                    <div className="pt-2 border-t border-zinc-800/80">
+                      <span className="text-[11px] font-mono text-zinc-400 uppercase font-bold block mb-2">
+                        Package Contents:
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+                        {activeChallenge.evidencePackage.files.map((f, fIdx) => (
+                          <div key={fIdx} className="p-2.5 rounded-xl bg-[#0e0e14]/90 border border-zinc-800/80 flex flex-col justify-between">
+                            <div>
+                              <span className="text-emerald-400 font-bold block truncate">{f.name}</span>
+                              <span className="text-[10px] text-zinc-500 block truncate">{f.desc}</span>
+                            </div>
+                            <div className="flex items-center gap-2 pt-2 mt-2 border-t border-zinc-900">
+                              {f.path.startsWith("http") ? (
+                                <a href={f.path} target="_blank" rel="noopener noreferrer" className="text-[10px] text-cyan-400 hover:underline">
+                                  Open Tool URL ↗
+                                </a>
+                              ) : (
+                                <a href={f.path} download className="text-[10px] text-emerald-400 hover:underline">
+                                  Download File
+                                </a>
+                              )}
+                              {f.preview && (
+                                <button
+                                  onClick={() => setPreviewFile(f)}
+                                  className="text-[10px] text-zinc-400 hover:text-white ml-auto"
+                                >
+                                  Preview
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Return Button */}
-                  <div className="pt-3 border-t border-zinc-800">
-                    <button
-                      onClick={() => setActiveChallenge(null)}
-                      className="w-full text-center px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-xl border border-zinc-800 text-xs transition-colors"
-                    >
-                      ← Back to All Labs
-                    </button>
-                  </div>
-                </div>
-              </div>
+                  {/* Case Telemetry Pill Grid */}
+                  {activeChallenge.caseDetails && (
+                    <div className="p-4 rounded-xl bg-[#0a0a0f] border border-zinc-800">
+                      <span className="text-xs font-mono uppercase text-zinc-400 font-bold block mb-2">
+                        Case Telemetry &amp; Chain of Custody:
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 font-mono text-xs">
+                        <div className="bg-zinc-900/80 p-2.5 rounded border border-zinc-800">
+                          <span className="text-zinc-500 block text-[10px] uppercase">Case Number</span>
+                          <span className="text-zinc-200 font-bold">{activeChallenge.caseDetails.caseNum}</span>
+                        </div>
+                        <div className="bg-zinc-900/80 p-2.5 rounded border border-zinc-800">
+                          <span className="text-zinc-500 block text-[10px] uppercase">Target Asset</span>
+                          <span className="text-emerald-400 font-bold truncate block">{activeChallenge.caseDetails.target}</span>
+                        </div>
+                        <div className="bg-zinc-900/80 p-2.5 rounded border border-zinc-800">
+                          <span className="text-zinc-500 block text-[10px] uppercase">Officer / Intake</span>
+                          <span className="text-zinc-200 font-bold truncate block">{activeChallenge.caseDetails.officer}</span>
+                        </div>
+                        <div className="bg-zinc-900/80 p-2.5 rounded border border-zinc-800">
+                          <span className="text-zinc-500 block text-[10px] uppercase">Date Logged</span>
+                          <span className="text-zinc-200 font-bold">{activeChallenge.caseDetails.date}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
-              {/* RIGHT MAIN CONTENT AREA: Questions (with On-Demand Writeup Accordion) */}
-              <div className="lg:col-span-3 space-y-8">
-                
-                {/* Header for Mode */}
-                <div className="flex justify-between items-center border-b border-zinc-800/80 pb-3">
-                  <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wider flex items-center gap-2">
-                    <span className="text-emerald-400 font-mono">//</span>
-                    {challengeMode === "challenge" 
-                      ? "Operational Investigation Questions & Flag Submissions"
-                      : "Official Field Manual & Forensic Walkthrough (With Photo Telemetry)"
-                    }
-                  </h3>
-                  <span className="text-xs font-mono text-zinc-400">
-                    {activeChallenge.questions.length} Operations
-                  </span>
-                </div>
+                  {/* Operations Content */}
+                  <div className="space-y-8 pt-4">
+                    
+                    {/* Header for Mode */}
+                    <div className="flex justify-between items-center border-b border-zinc-800/80 pb-3">
+                      <h3 className="text-lg font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wider flex items-center gap-2">
+                        <span className="text-emerald-400 font-mono">//</span>
+                        {challengeMode === "challenge" 
+                          ? "Operational Investigation Questions & Flag Submissions"
+                          : "Official Field Manual & Forensic Walkthrough (With Photo Telemetry)"
+                        }
+                      </h3>
+                      <span className="text-xs font-mono text-zinc-400">
+                        {activeChallenge.questions.length} Operations
+                      </span>
+                    </div>
 
                 {/* Questions List */}
                 <div className="space-y-8">
@@ -5768,7 +5674,106 @@ export default function LearnPage() {
                   </div>
                 )}
 
+                  </div>
+
+                </div>
               </div>
+
+              {/* STICKY RIGHT TABLE OF CONTENTS */}
+              <aside className="hidden lg:block learn-toc">
+                <div className="learn-toc-card space-y-4 font-mono text-xs">
+                  
+                  {/* Mode Chooser: Lab Questions vs Full Writeup */}
+                  <div className="space-y-1.5 pb-3 border-b border-zinc-800">
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-bold block">
+                      Investigation Mode:
+                    </span>
+                    <div className="grid grid-cols-2 gap-1 p-1 bg-black/60 rounded-xl border border-zinc-800">
+                      <button
+                        onClick={() => setChallengeMode("challenge")}
+                        className={`py-1.5 px-2 rounded-lg text-center transition-all cursor-pointer ${
+                          challengeMode === "challenge"
+                            ? "bg-emerald-500 text-black font-bold shadow"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                      >
+                        CTF Lab
+                      </button>
+                      <button
+                        onClick={() => setChallengeMode("writeup")}
+                        className={`py-1.5 px-2 rounded-lg text-center transition-all cursor-pointer ${
+                          challengeMode === "writeup"
+                            ? "bg-emerald-500 text-black font-bold shadow"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                      >
+                        Writeup
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Operations Outline */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="learn-toc-title !mb-0 !pl-0 font-bold">Operations Index</span>
+                      <span className="text-[10px] text-emerald-400 font-bold">
+                        {activeChallenge.questions.filter((q) => progress.solved && progress.solved[q.id]).length}/{activeChallenge.questions.length}
+                      </span>
+                    </div>
+
+                    <ol className="learn-toc-list">
+                      {activeChallenge.questions.map((q) => {
+                        const isSolved = !!(progress.solved && progress.solved[q.id]);
+                        const isActive = activeQuestionId === q.id;
+
+                        return (
+                          <li key={q.id}>
+                            <button
+                              onClick={() => scrollToQuestion(q.id)}
+                              className={`learn-toc-link ${isActive ? "is-current" : ""}`}
+                            >
+                              <span className="truncate font-sans">{q.num}. {q.title}</span>
+                              <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
+                                isSolved 
+                                  ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" 
+                                  : "text-zinc-500"
+                              }`}>
+                                {isSolved ? "DONE" : `+${q.points}`}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+
+                      {activeChallenge.debrief && (
+                        <li>
+                          <button
+                            onClick={() => {
+                              const el = document.getElementById("challenge-debrief");
+                              if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }}
+                            className="learn-toc-link"
+                          >
+                            <span className="truncate font-sans">Map &amp; Cheat Sheet</span>
+                            <span className="text-[10px] font-mono text-emerald-400 shrink-0">MAP</span>
+                          </button>
+                        </li>
+                      )}
+                    </ol>
+                  </div>
+
+                  {/* Return Button */}
+                  <div className="pt-3 border-t border-zinc-800">
+                    <button
+                      onClick={() => setActiveChallenge(null)}
+                      className="w-full text-center px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-xl border border-zinc-800 text-xs transition-colors cursor-pointer"
+                    >
+                      ← Back to All Labs
+                    </button>
+                  </div>
+
+                </div>
+              </aside>
 
             </div>
 
