@@ -15,7 +15,11 @@ why that is possible: this kernel (`6.8.12-edge`) was compiled with two things t
 
 now i prove the rebuilt symbols fit THIS exact kernel by banner-matching them:
 
-so when we run "vol -f $mem -s $sym banners.Banners 2>$null"
+so when we run:
+
+```command
+vol -f $mem -s $sym banners.Banners 2>$null
+```
 
 ![Screenshot 2026-12-23 153856.png](/images/challenges/tailgate/tailgate_01.png)
 

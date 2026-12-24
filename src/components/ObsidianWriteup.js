@@ -6,7 +6,7 @@ import CopyButton from "@/components/CopyButton";
 function renderInline(text, keyPrefix = "in") {
   // Tokenize ==highlight==, **bold**, *italic*, `code` while preserving exact text
   const parts = [];
-  const regex = /(==[^=]+==|\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
+  const regex = /(==.+?==|\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
   let lastIndex = 0;
   let match;
   let idx = 0;
@@ -178,6 +178,20 @@ function parseBlocks(markdown) {
       continue;
     }
 
+    // Standalone highlighted command line (*==cmd==* or ==cmd==) -> render as full code box
+    const cmdLineMatch = line.trim().match(/^\*?==(.+)==\*?$/);
+    if (cmdLineMatch) {
+      const cmdText = cmdLineMatch[1].trim();
+      const lang = cmdText.startsWith("python")
+        ? "python"
+        : cmdText.startsWith("vol")
+        ? "command"
+        : "command";
+      blocks.push({ type: "code", lang, content: cmdText });
+      i++;
+      continue;
+    }
+
     // Regular paragraph / single line block
     const paraLines = [];
     while (
@@ -189,7 +203,8 @@ function parseBlocks(markdown) {
       !/^\s*(#{1,3})\s+/.test(lines[i]) &&
       !/^\s*[-*]\s+/.test(lines[i]) &&
       !/^\s*\d+\.\s+/.test(lines[i]) &&
-      !/^!\[([^\]]*)\]\(([^)]+)\)$/.test(lines[i].trim())
+      !/^!\[([^\]]*)\]\(([^)]+)\)$/.test(lines[i].trim()) &&
+      !/^\*?==(.+)==\*?$/.test(lines[i].trim())
     ) {
       paraLines.push(lines[i]);
       i++;
