@@ -3,6 +3,8 @@ export default function sitemap() {
 
   const staticRoutes = [
     "",
+    "/challenges",
+    "/challenges/tailgate",
     "/ctfs",
     "/ctfs/nahamcon",
     "/ctfs/spooky",

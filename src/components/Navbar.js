@@ -85,6 +85,16 @@ export default function Navbar() {
           {/* Quick Desktop Links */}
           <nav className="hidden sm:flex items-center gap-1 font-mono text-xs">
             <Link 
+              href="/challenges" 
+              className={`px-3 py-1.5 rounded-lg transition-all ${
+                pathname.startsWith("/challenges")
+                  ? "theme-bg-dim theme-text border theme-border font-bold" 
+                  : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+              }`}
+            >
+              My Challenges
+            </Link>
+            <Link 
               href="/ctfs" 
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 pathname.startsWith("/ctfs") || pathname === "/picoctf"
