@@ -1,21 +1,4 @@
-﻿ # TAILGATE
-
-**Category:** DFIR / Blue Team · **Difficulty:** Hard · **Download:** `TAILGATE.zip`
-
-Customs manifests from Meridian Freight's Rotterdam branch keep turning up on a broker's leak channel. The branch reaches the internet through one small Linux VM, gw-edge-01. Its logs are clean, and the approved traffic accounting shows nothing unusual. The provider stopped the VM with a diagnostic interrupt and captured its memory. Find out what was hiding in the kernel, and how much left
-
-You get the memory capture (no symbol table ships with it, you rebuild one from the image, step 0 below), the upstream router's NetFlow, a 40-minute mirror capture, and two short documents. each question states its own required answer format
-
-1. Which eBPF program counts the stolen data as it leaves the gateway? Give its program tag. *(16 hex)*
-2. When was that program loaded into the kernel? *(UTC, YYYYMMDDTHHMMSSZ)*
-3. What 4-byte marker does that program look for in a packet? *(8 hex, wire order)*
-4. Which address received the stolen data? *(IPv4)*
-5. When did the first packet of stolen data leave the gateway? *(UTC, YYYYMMDDTHHMMSSZ)*
-6. How many bytes of stolen data did the gateway send to that address? *(integer, whole Ethernet frames as captured, 802.1Q tag included, no FCS)*
-7. The loader exits right after installing the covert hook, yet it keeps running. What bpffs pin keeps it attached? *(absolute bpffs path)*
-8. The live ss listing is missing the implant's C2 socket, but it's still in the kernel's tables. Which eBPF program hides it? *(16 hex tag)*
-
-as we saw in the scenario traffic and logs all clean and he captured mem but he didn't say its clean so we will start by it
+﻿as we saw in the scenario traffic and logs all clean and he captured mem but he didn't say its clean so we will start by it
 when i open gw-edge-01.mem looks like random garbage if you open it in Notepad/a hex editor  so It's a byte-for-byte photo of the router's memory and we can't read it so we will use (Volatility)  so it can find and decode those structures 
 but first, a catch: the download gives me the memory image with **no symbol table**, and Volatility is blind without one. so step 0 is to **build the symbols myself, out of the image**
 

@@ -1,6 +1,6 @@
 export const metadata = {
   title: "TAILGATE — eBPF Kernel Memory Forensics | abdoskills",
-  description: "Player writeup for TAILGATE, an original Hard DFIR challenge covering Volatility 3 symbol reconstruction, hidden eBPF programs, XOR packet markers, NetFlow v9 decoding, 802.1Q framing, bpffs pins, and socket-hiding tracing hooks.",
+  description: "Player writeup for TAILGATE, an original Expert DFIR challenge covering Volatility 3 symbol reconstruction, hidden eBPF programs, XOR packet markers, NetFlow v9 decoding, 802.1Q framing, bpffs pins, and socket-hiding tracing hooks.",
   openGraph: {
     title: "TAILGATE // My Challenges — DFIR Writeup",
     description: "Original Linux kernel eBPF memory-forensics challenge: 8 questions, full Volatility 3 walkthrough, and 18 live screenshots.",

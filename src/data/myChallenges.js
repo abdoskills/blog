@@ -5,7 +5,7 @@ export const myChallenges = [
     href: "/challenges/tailgate",
     badge: "ORIGINAL CHALLENGE",
     category: "DFIR / Linux Kernel Memory Forensics",
-    difficulty: "Hard",
+    difficulty: "Expert",
     points: "8 QUESTIONS",
     tagline: "eBPF Rootkit, Hidden Sockets & NetFlow v9",
     description:
