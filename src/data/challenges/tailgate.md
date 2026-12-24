@@ -1,6 +1,6 @@
 ﻿ # TAILGATE
 
-**Category:** DFIR / Blue Team · **Difficulty:** Hard · **Download:** `TAILGATE_player.zip`
+**Category:** DFIR / Blue Team · **Difficulty:** Hard · **Download:** `TAILGATE.zip`
 
 Customs manifests from Meridian Freight's Rotterdam branch keep turning up on a broker's leak channel. The branch reaches the internet through one small Linux VM, gw-edge-01. Its logs are clean, and the approved traffic accounting shows nothing unusual. The provider stopped the VM with a diagnostic interrupt and captured its memory. Find out what was hiding in the kernel, and how much left
 
