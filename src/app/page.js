@@ -6,7 +6,6 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import FollowMe from "@/components/FollowMe";
 import { ctfDossiers } from "@/data/ctfDossiers";
-import { myChallenges } from "@/data/myChallenges";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -269,89 +268,6 @@ export default function Home() {
             </div>
           )}
         </div>
-
-        {/* ========================================================================= */}
-        {/* MY CHALLENGES SECTION (FEATURED FIRST ON HOME)                            */}
-        {/* ========================================================================= */}
-        {!isFilteringActive && (
-          <div className="space-y-6 mb-14">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 px-3 py-1 rounded-lg font-mono text-xs font-bold uppercase tracking-wider">
-                  Original
-                </span>
-                <h2 className="text-xl font-bold text-white font-[family-name:var(--font-share-tech)] uppercase tracking-wider">
-                  My Challenges
-                </h2>
-              </div>
-
-              <Link
-                href="/challenges"
-                className="text-xs font-mono text-emerald-400 hover:underline flex items-center gap-1"
-              >
-                Open My Challenges Hub →
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto px-4 sm:px-6 w-full">
-              {myChallenges.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={c.href}
-                  className="bg-[#111114] rounded-xl flex flex-col border border-emerald-500/35 transition-all duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.015] hover:shadow-[0_20px_45px_rgba(16,185,129,0.16)] hover:border-emerald-400/70 group overflow-hidden theme-card relative"
-                >
-                  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent z-30 pointer-events-none" />
-
-                  {c.image && (
-                    <div className="relative w-full h-44 sm:h-48 overflow-hidden bg-black/60 border-b border-zinc-800/80">
-                      <Image
-                        src={c.image}
-                        alt={c.title}
-                        width={600}
-                        height={340}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                  )}
-
-                  <div className="p-5 sm:p-6 flex flex-col flex-grow text-left">
-                    <div className="flex justify-between items-center gap-2 mb-2">
-                      <p className="text-emerald-400 transition-colors text-[11px] font-mono tracking-[0.2em] uppercase font-bold">
-                        {c.badge}
-                      </p>
-                      <span className="text-[10px] font-mono text-emerald-400/90 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                        {c.points}
-                      </span>
-                    </div>
-
-                    <h2 className="text-xl sm:text-2xl font-bold mb-2 transition-colors duration-300 text-zinc-100 group-hover:text-white font-[family-name:var(--font-share-tech)] tracking-wide">
-                      {c.title}
-                    </h2>
-
-                    <p className="text-zinc-400 text-xs sm:text-sm font-sans leading-relaxed line-clamp-3 mb-4">
-                      {c.tagline} — {c.description}
-                    </p>
-
-                    <div className="mt-auto pt-3.5 border-t border-zinc-800/80 flex flex-wrap gap-1.5 mb-3">
-                      {c.tags.slice(0, 4).map((tag) => (
-                        <span key={tag} className="bg-zinc-900/90 text-zinc-400 border border-zinc-800/90 text-[10px] font-mono px-2 py-0.5 rounded tracking-wider uppercase group-hover:border-zinc-700 transition-colors">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex justify-between items-center text-[11px] font-mono text-zinc-500 pt-1">
-                      <span>{c.time}</span>
-                      <span className="theme-cta font-bold flex items-center gap-1 transition-colors text-emerald-400 group-hover:text-emerald-300">
-                        Read Writeup <span className="transform transition-transform group-hover:translate-x-1">→</span>
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
 
         {/* ========================================================================= */}
         {/* CARDS DISPLAY: CTF COMPETITIONS & DOSSIERS ONLY                            */}
