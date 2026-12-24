@@ -347,7 +347,7 @@ function RenderBlocks({ blocks, onImageClick, nested = false }) {
 
     // Paragraph (handle single-line flag lines with crisp highlight styling)
     const joined = b.lines.join("\n").trim();
-    if (joined.startsWith("✅")) {
+    if (/^\*{0,2}flag\s+Q\d+\s*=/i.test(joined)) {
       return (
         <div
           key={idx}

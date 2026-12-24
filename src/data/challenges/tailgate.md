@@ -1,4 +1,4 @@
-﻿as we saw in the scenario traffic and logs all clean and he captured mem but he didn't say its clean so we will start by it
+as we saw in the scenario traffic and logs all clean and he captured mem but he didn't say its clean so we will start by it
 when i open gw-edge-01.mem looks like random garbage if you open it in Notepad/a hex editor  so It's a byte-for-byte photo of the router's memory and we can't read it so we will use (Volatility)  so it can find and decode those structures 
 but first, a catch: the download gives me the memory image with **no symbol table**, and Volatility is blind without one. so step 0 is to **build the symbols myself, out of the image**
 
@@ -46,7 +46,7 @@ that for find map that matches banner the symbol table claim
 >
 > So when banners.Banners finds 6.8.12-edge in the dump and it matches the banner your symbol table claims → that's proof your map is the right one for this exact kernel. Every address will line up.
 >
-> ▎ 🔑 It's like checking the serial number on a key matches the lock before trusting it opens the door. Match = your "map" fits this memory → Volatility can now walk real structures by name (processes, eBPF programs, sockets, files). That's what "readable" means, not decryption, just interpretation.
+> ▎ It's like checking the serial number on a key matches the lock before trusting it opens the door. Match = your "map" fits this memory → Volatility can now walk real structures by name (processes, eBPF programs, sockets, files). That's what "readable" means, not decryption, just interpretation.
 
 
  # ***so now we did first step to start the challenge*** 
@@ -56,7 +56,7 @@ that for find map that matches banner the symbol table claim
 **first thought:** it says "give its program **tag**". a tag = a fingerprint of a program's code → so this is a *list-the-programs* job, not packet sniffing. i need to see every eBPF program loaded in the kernel
 
 **how do i list them?** i don't know the plugin off the top of my head → so i google "volatility list ebpf" → `linux.ebpf`. run it:
-*==🟢vol -f $mem -s $sym linux.ebpf 2>$null==*
+*==vol -f $mem -s $sym linux.ebpf 2>$null==*
 > [!note]- if u need more explain
 > vol → run Volatility 3
 > -f $mem → the RAM dump to read
@@ -69,7 +69,7 @@ that for find map that matches banner the symbol table claim
 **8 programs. which one is the thief?** i cross off the approved ones, the change ticket (CHG-4471) said only `edge_txstats` + the `sd_*` cgroup ones are allowed. that leaves 4 suspects: `sample`, `acct_tail` (both EXT / freplace), and `probe_udp`, `conn_filter` (both tracing, i'll save those for Q8)
 
 **the 2 EXT ones look identical**, both freplace. how do i pick between them? the question says it "**counts** the stolen data" → the thief needs somewhere to STORE what it counts. but `linux.ebpf` doesn't show what each program owns. so i walk their maps with a helper:
-*==🟢volshell -q -s $sym -f $mem -l --script scripts\wk_ebpf.py 2>$null==*
+*==volshell -q -s $sym -f $mem -l --script scripts\wk_ebpf.py 2>$null==*
 > [!note]- if u need more explain
 > wk_ebpf.py → for each program, prints the MAPS it owns + when it loaded (dead-image stand-in for `bpftool prog show`)
 
@@ -81,15 +81,15 @@ that for find map that matches banner the symbol table claim
 
 **near-miss:** i almost grabbed `sample` too (it's also an EXT), and i almost trusted the clean `tc` list and missed both. the MAPS are what separate the thief from the decoy
 
-✅ **flag Q1 = 6367b48b88397add**  *(acct_tail's tag)*
+**flag Q1 = 6367b48b88397add**  *(acct_tail's tag)*
 
 
 ## Q2 when was that program loaded? *(UTC)*
 
-**i already have the thief (acct_tail). when did it load?** the walker already printed `load_time = 241643002675435`. i almost submit that… ✋ wait, that's a giant number, not a date it's **nanoseconds since the box booted** (the boot clock). so i can't read it as a time i need two things: when the box booted (real wall-clock) + this delta
+**i already have the thief (acct_tail). when did it load?** the walker already printed `load_time = 241643002675435`. i almost submit that… wait, that's a giant number, not a date it's **nanoseconds since the box booted** (the boot clock). so i can't read it as a time i need two things: when the box booted (real wall-clock) + this delta
 
 **Step 1, boot time:**
-*==🟢vol -f $mem -s $sym linux.boottime 2>$null==*
+*==vol -f $mem -s $sym linux.boottime 2>$null==*
 > [!note]- if u need more explain
 > linux.boottime → reads the kernel clock and prints WHEN the box booted (wall-clock)
 > why i need it: load_time counts ns SINCE boot, so i need the boot wall-time to turn it into a real date
@@ -99,7 +99,7 @@ that for find map that matches banner the symbol table claim
 **near-miss:** i almost thought `linux.boottime` gives the flag. NO, it only gives the boot time ("when is zero") i still have to add the delta on top
 
 **Step 2, add the delta (THIS makes the flag):**
-*==🟢python -c "import datetime as d; b=d.datetime(2026,11,28,6,12,7,636274); print((b+d.timedelta(seconds=241643002675435/1e9)).strftime('%Y%m%dT%H%M%SZ'))"==*
+*==python -c "import datetime as d; b=d.datetime(2026,11,28,6,12,7,636274); print((b+d.timedelta(seconds=241643002675435/1e9)).strftime('%Y%m%dT%H%M%SZ'))"==*
 > [!note]- if u need more explain
 > b = d.datetime(2026,11,28,6,12,7,636274) → the boot time as a date object
 > d.timedelta(seconds=241643002675435/1e9) → load_time ÷ 1e9 (ns → seconds) made into a duration (~2.8 days)
@@ -111,17 +111,17 @@ that for find map that matches banner the symbol table claim
 
 **near-miss #2:** the Rules say "drop the fraction, don't round", the real result is `01:19:30.6…` → truncate to `30`, NOT round to `31`
 
-✅ **flag Q2 = 20261201T011930Z**
+**flag Q2 = 20261201T011930Z**
 
 
 ## Q3 what 4-byte marker does the program look for? *(8 hex, wire order)*
 
-**first dumb idea:** 4 bytes? i'll just search the pcap/memory for them… wait. i don't KNOW the 4 bytes, the marker *is* the answer. i can't grep for something i'm trying to find. dead end. 😅
+**first dumb idea:** 4 bytes? i'll just search the pcap/memory for them… wait. i don't KNOW the 4 bytes, the marker *is* the answer. i can't grep for something i'm trying to find. dead end.
 
-**so think:** who actually knows the marker? the program does, `acct_tail` checks every packet against it. so the marker has to be baked into the program somewhere: a constant in its code, or a value in one of its maps (and remember Q1, `acct_tail` owns a map literally called `qcfg` = "config" 👀). so i'll read the program's own code and watch how it checks a packet
+**so think:** who actually knows the marker? the program does, `acct_tail` checks every packet against it. so the marker has to be baked into the program somewhere: a constant in its code, or a value in one of its maps (and remember Q1, `acct_tail` owns a map literally called `qcfg` = "config"). so i'll read the program's own code and watch how it checks a packet
 
 **Step 1, pull the program's code out of the image:**
-*==🟢volshell -q -s $sym -f $mem -l --script scripts\dump_bytecode.py 2>$null==*
+*==volshell -q -s $sym -f $mem -l --script scripts\dump_bytecode.py 2>$null==*
 > [!note]- if u need more explain
 > dump_bytecode.py → copies acct_tail's instruction bytes to scripts\acct_tail.bin (dead-image stand-in for `bpftool prog dump xlated name acct_tail`)
 
@@ -129,7 +129,7 @@ u get → `dumped 136 instructions (1088 bytes) -> scripts\acct_tail.bin`
 ![Pasted image 20261223204717.png](/images/challenges/tailgate/tailgate_05.png)
 
 **Step 2, disassemble it and READ the packet check:**
-*==🟢python scripts\bpf_disasm.py scripts\acct_tail.bin==*
+*==python scripts\bpf_disasm.py scripts\acct_tail.bin==*
 ![Pasted image 20261223205120.png](/images/challenges/tailgate/tailgate_06.png)
 scroll to where it checks the packet (around the `if w9 == …` line). you see:
 ```
@@ -145,12 +145,12 @@ scroll to where it checks the packet (around the `if w9 == …` line). you see:
 **(packet_bytes XOR qcfg[0]) == 0x13992a2a**
 
 so the marker is **NOT** `0x13992a2a`, that's the result AFTER the xor. the marker is split in two: a constant in the code + `qcfg[0]` in the map. *that's* why i could never just find it, it never exists whole
-**first time i almost copied `0x13992a2a` and submitted it ✋ glad i read line 87.**
+**first time i almost copied `0x13992a2a` and submitted it glad i read line 87.**
 
 and XOR undoes itself → if `(packet ^ qcfg[0]) == 0x13992a2a` then **packet = 0x13992a2a ^ qcfg[0]**. i already have one half (`0x13992a2a`, read off line 89). now i need the other half → `qcfg[0]`
 
 **Step 3, read the other half (qcfg[0]):**
-*==🟢volshell -q -s $sym -f $mem -l --script scripts\read_map.py 2>$null==*
+*==volshell -q -s $sym -f $mem -l --script scripts\read_map.py 2>$null==*
 > [!note]- if u need more explain
 > read_map.py → reads acct_tail's qcfg map and prints qcfg[0] (dead-image stand-in for `bpftool map dump name qcfg`)
 
@@ -158,21 +158,21 @@ u get → `qcfg[0] = 0x3ec026c1`
 ![Pasted image 20261223212756.png](/images/challenges/tailgate/tailgate_07.png)
 
 **Step 4, reverse the XOR (my hand):**
-*==🟢python -c "print(hex(0x13992a2a ^ 0x3ec026c1))"==*
+*==python -c "print(hex(0x13992a2a ^ 0x3ec026c1))"==*
 → `0x2d590ceb`
 ![Pasted image 20261223213107.png](/images/challenges/tailgate/tailgate_08.png)
 
 **Step 5, fix the byte order (WIRE ORDER!!):**
-almost submitted `2d590ceb` ✋ then i re-read the question → "wire order". x86 stores numbers **little-endian**, so the bytes on the wire are REVERSED. flip it:
-*==🟢python -c "import struct; print(struct.pack('<I', 0x2d590ceb).hex())"==*
+almost submitted `2d590ceb` then i re-read the question → "wire order". x86 stores numbers **little-endian**, so the bytes on the wire are REVERSED. flip it:
+*==python -c "import struct; print(struct.pack('<I', 0x2d590ceb).hex())"==*
 → `eb0c592d`   (by hand: `2d 59 0c eb` reversed = `eb 0c 59 2d`)
 ![Pasted image 20261223213122.png](/images/challenges/tailgate/tailgate_09.png)
 
-✅ **flag Q3 = eb0c592d**
+**flag Q3 = eb0c592d**
 
 **paranoia check** (the Rules said every answer has a 2nd source) → is it really on the exfil packets?
-*==🟢python -c "from scapy.all import rdpcap; print([bytes(p['UDP'].payload)[6:10].hex() for p in rdpcap('network/tail_40min.pcapng') if p.haslayer('UDP') and p['UDP'].dport==443 and p['IP'].dst=='203.0.113.77'][:3])"==*
-→ `['eb0c592d','eb0c592d','eb0c592d']` → yep, it's really on the wire ✅
+*==python -c "from scapy.all import rdpcap; print([bytes(p['UDP'].payload)[6:10].hex() for p in rdpcap('network/tail_40min.pcapng') if p.haslayer('UDP') and p['UDP'].dport==443 and p['IP'].dst=='203.0.113.77'][:3])"==*
+→ `['eb0c592d','eb0c592d','eb0c592d']` → yep, it's really on the wire 
 
 **the 2 mistakes i nearly made:**
 1. almost submitted `0x13992a2a` (the code constant) → WRONG, i hadn't accounted for the XOR on line 87
@@ -185,14 +185,14 @@ almost submitted `2d590ceb` ✋ then i re-read the question → "wire order". x8
 
 **easy points… but it's not this question got me confused so it's a bait** before i touch a single tool i have to make some DECISIONS, because the challenge is actively trying to hand me the wrong ip
 
-**🔸 decision 1, i went to do`docs/threat_intel.txt` i trust the docs?** `docs/threat_intel.txt` literally says the CDN `203.0.113.140` is the exfil endpoint, and calls `203.0.113.77` *"probably benign."* tempting, it's handing me the answer on a plate. but a doc that *hands* me an answer is exactly what i should distrust, and the note itself admits *"the feed has been wrong before."* → **NO, i don't trust the doc.**
+**decision 1, i went to do`docs/threat_intel.txt` i trust the docs?** `docs/threat_intel.txt` literally says the CDN `203.0.113.140` is the exfil endpoint, and calls `203.0.113.77` *"probably benign."* tempting, it's handing me the answer on a plate. but a doc that *hands* me an answer is exactly what i should distrust, and the note itself admits *"the feed has been wrong before."* → **NO, i don't trust the doc.**
 
-**🔸 decision 2, do i follow the traffic volume?** in the NetFlow, the CDN `203.0.113.140` is the busiest talker by far. so "most traffic = the exfil" feels right. but volume is noise  a CDN is loud by nature, that proves nothing. → **NO, i don't follow the top talker.**
+**decision 2, do i follow the traffic volume?** in the NetFlow, the CDN `203.0.113.140` is the busiest talker by far. so "most traffic = the exfil" feels right. but volume is noise  a CDN is loud by nature, that proves nothing. → **NO, i don't follow the top talker.**
 
-**🔸 decision 3, so what IS honest here?** the spy's **own log**. back in Q1, `acct_tail` owned a ring buffer called `qlog`, the implant wrote down where it sent every packet. that log has no reason to lie to me. → **i read `qlog`
+**decision 3, so what IS honest here?** the spy's **own log**. back in Q1, `acct_tail` owned a ring buffer called `qlog`, the implant wrote down where it sent every packet. that log has no reason to lie to me. → **i read `qlog`
 
 **so i just read the ring and see what's actually in it.** i dump every record's destination:
-*==🟢volshell -q -s $sym -f $mem -l --script scripts\dump_ring.py 2>$null==*
+*==volshell -q -s $sym -f $mem -l --script scripts\dump_ring.py 2>$null==*
 > [!note]- if u need more explain
 > dump_ring.py → lists every (dst ip, flags) pair in the 512-slot qlog ring + how many records. no interpretation, i read it myself
 
@@ -210,13 +210,13 @@ DST IP           FLAGS        RECORDS
 ```
 wait… the implant's OWN log has **six** different destinations? did it exfil to all of them? that can't be right, i expected one
 
-**then i look at the FLAGS column.** 💡 every record going to `203.0.113.77` has `flags = 0x0`. EVERY other ip has `flags = 0x1`. that's not a coincidence, the implant is **tagging** records with that bit. so bit 0 means "discard": a near-miss it logged but didn't actually send, sprayed to junk RFC-5737 addresses to muddy the water. the REAL sends are the ones with the bit **clear**
+**then i look at the FLAGS column.** every record going to `203.0.113.77` has `flags = 0x0`. EVERY other ip has `flags = 0x1`. that's not a coincidence, the implant is **tagging** records with that bit. so bit 0 means "discard": a near-miss it logged but didn't actually send, sprayed to junk RFC-5737 addresses to muddy the water. the REAL sends are the ones with the bit **clear**
 
  so the answer is the only ip with `flags = 0`: `203.0.113.77` (488 records), the other 24 (`flags = 0x1`) are decoys i was never meant to count
 
-✅ **flag Q4 = 203.0.113.77**
+**flag Q4 = 203.0.113.77**
 
-**cross-check** (Rules: every answer has a 2nd source): from Q3, the marker `eb0c592d` only shows up on the exfil frames going to `203.0.113.77` on the wire, memory (the ring) and the pcap agree. ✅
+**cross-check** (Rules: every answer has a 2nd source): from Q3, the marker `eb0c592d` only shows up on the exfil frames going to `203.0.113.77` on the wire, memory (the ring) and the pcap agree. 
 
 **near-misses:**
 1. almost submitted the CDN `203.0.113.140` (what the note blamed + the loudest talker) → WRONG, that's the whole decoy story
@@ -236,7 +236,7 @@ u will need these lessons i real world work<3
 
 **so i open `network/netflow_collector.pcapng` in Wireshark.** it's UDP to port 2055, so Wireshark auto-dissects it as Cisco NetFlow. easy, right? no
 
-**🧱 wall 1, every packet looks identical.** the packet list just repeats `100.64.12.1:50021 → 10.20.0.5:2055` over and over. of course, that's only the router→collector *envelope*. the real flows are packed INSIDE the UDP payload. so i expand a packet to find them:
+**wall 1, every packet looks identical.** the packet list just repeats `100.64.12.1:50021 → 10.20.0.5:2055` over and over. of course, that's only the router→collector *envelope*. the real flows are packed INSIDE the UDP payload. so i expand a packet to find them:
 ```
 Cisco NetFlow/IPFIX
   └─ FlowSet 1 [data]
@@ -245,21 +245,21 @@ Cisco NetFlow/IPFIX
        └─ …          (one export carries MANY flows)
 ```
 ![Pasted image 20261224123057.png](/images/challenges/tailgate/tailgate_11.png)
-**🧱 wall 2, half the flows won't even decode.** NetFlow v9 is *template-based*: Wireshark can't decode a data flowset until it has SEEN the template packet  and here the template arrives **late**, so the early exports show up raw/undecoded and my `cflow.dstaddr == 203.0.113.77` filter silently misses them. on top of that the provider note warned the collector span **shows some packets twice**, and the flow start-times ride a 32-bit uptime counter that **wraps**
+**wall 2, half the flows won't even decode.** NetFlow v9 is *template-based*: Wireshark can't decode a data flowset until it has SEEN the template packet  and here the template arrives **late**, so the early exports show up raw/undecoded and my `cflow.dstaddr == 203.0.113.77` filter silently misses them. on top of that the provider note warned the collector span **shows some packets twice**, and the flow start-times ride a 32-bit uptime counter that **wraps**
 
 **this NetFlow is deliberately annoying to eyeball**  late template + duplicate exports + a wrapping clock. clicking through 5000 packets is a losing game. so i write a tiny parser instead: cache the template once, drop duplicate exports by sequence, unwrap the uptime:
-*==🟢python scripts\nf_decode.py network\netflow_collector.pcapng==*
+*==python scripts\nf_decode.py network\netflow_collector.pcapng==*
 > [!note]- if u need more explain
 > nf_decode.py → scapy reads the pcap, then i unpack the v9 records by hand: cache the template, dedup by sequence number, unwrap the 32-bit uptime. prints the first C2 contact vs the first DATA flow
 
-> [!info]- 📖 never heard of NetFlow? read this first (zero knowledge)
+> [!info]- never heard of NetFlow? read this first (zero knowledge)
 > a router can't save every packet (way too much data), so instead it writes a one-line **summary** for each "flow", one conversation between two ip/port pairs, like *"host A sent host B 1,200 packets / 1.4 MB on udp/443, from 07:31 to 07:33."* it ships those summaries to a "collector" as little UDP messages, and **that's what this pcap is**, not packets, but *summaries of who talked to who, when, and how much, for the whole period.* perfect for "when did data first leave" (Q5) and "how many bytes" (Q6)
 >
 > **why it needs a "template":** NetFlow v9 doesn't label its fields. the router first sends a **template** once, *"my records will be: src ip, dst ip, src port, dst port, bytes, packets, start-time, end-time"*, then sends raw **data records** in that exact shape. if you didn't catch the template, the data is just unlabeled numbers. (that's wall 2, the template arrives late.)
 >
 > **the time trick:** each flow's start-time isn't a date, it's "milliseconds since the router booted" (a counter). to get a real date you do `router_wallclock_now − (uptime_now − flow_start_uptime)`. and that counter is only **32-bit**, so it rolls back to 0 every ~49 days, if a flow started before a rollover, you add `2³²` back. (that's trap 3.)
 
-> [!note]- 🐍 the whole parser (~50 lines of python + scapy, no magic)
+> [!note]- the whole parser (~50 lines of python + scapy, no magic)
 > ```python
 > import sys, struct, datetime as dt
 > from scapy.all import rdpcap
@@ -324,13 +324,13 @@ Cisco NetFlow/IPFIX
 
 **now i read the output, and it fights me three times before it gives up the answer. i didn't know these traps were coming; each one showed up as something looking *wrong*, and i had to figure out why.**
 
-**😕 weird thing #1, my counts look too high.** when i first printed the totals, the numbers felt inflated. so i printed the raw export count and noticed something: some exports repeat, the **same sequence number twice**. and the provider note did say *"the span shows some packets twice."* so these are **duplicate exports** (135 of them). fix: remember each export's sequence number and skip ones i've already seen. *(for Q5 this barely matters, but it'll wreck the byte count in Q6.)*
+**weird thing #1, my counts look too high.** when i first printed the totals, the numbers felt inflated. so i printed the raw export count and noticed something: some exports repeat, the **same sequence number twice**. and the provider note did say *"the span shows some packets twice."* so these are **duplicate exports** (135 of them). fix: remember each export's sequence number and skip ones i've already seen. *(for Q5 this barely matters, but it'll wreck the byte count in Q6.)*
 
-**😕 weird thing #2, is the first flow even the answer?** the earliest flow to `203.0.113.77` starts `06:54:19Z` on source port `40443`. i almost wrote that down. but something nags: that flow carries almost no bytes, and EVERY later flow uses a *different* source port while this one is always `40443`. that's not data, it's a **keepalive**, the C2's control channel going "still alive." the question asks for the first **DATA** packet. so i drop port `40443` and take the first flow that actually carries payload. `06:54:19` was a decoy
+**weird thing #2, is the first flow even the answer?** the earliest flow to `203.0.113.77` starts `06:54:19Z` on source port `40443`. i almost wrote that down. but something nags: that flow carries almost no bytes, and EVERY later flow uses a *different* source port while this one is always `40443`. that's not data, it's a **keepalive**, the C2's control channel going "still alive." the question asks for the first **DATA** packet. so i drop port `40443` and take the first flow that actually carries payload. `06:54:19` was a decoy
 
-**😕 weird thing #3, the time is in the FUTURE?!** i compute that first data flow's start time and get `2027-01-20`, a month AFTER the box was even captured. that's impossible, so *my math* is wrong, not the data. turns out the start-time isn't a date, it's "milliseconds since the router booted," and that counter is only **32-bit**, so it **rolled over** between when the flow started and when it got exported. i add `2^32` ms back and it snaps to `07:31:19Z` on Dec 1, right after the implant loaded at `01:19`. *now* it's believable
+**weird thing #3, the time is in the FUTURE?!** i compute that first data flow's start time and get `2027-01-20`, a month AFTER the box was even captured. that's impossible, so *my math* is wrong, not the data. turns out the start-time isn't a date, it's "milliseconds since the router booted," and that counter is only **32-bit**, so it **rolled over** between when the flow started and when it got exported. i add `2^32` ms back and it snaps to `07:31:19Z` on Dec 1, right after the implant loaded at `01:19`. *now* it's believable
 
-> [!tip]- 🤔 so how do i KNOW which line is correct and which are wrong?
+> [!tip]- so how do i KNOW which line is correct and which are wrong?
 > i don't pick by guessing or by a key, i print all three and ask of each: *is this even physically possible?*
 > - **`06:54:19Z` (the keepalive)** → **wrong.** it's the control channel: a fixed port `40443` carrying almost no bytes. the question asks for the first *data* packet, and this one carries none. it's contact, not theft
 > - **`2027-01-20` (time without the unwrap)** → **wrong.** that's a month *after* the box was captured on Dec 8. a memory capture **cannot** contain a flow that starts in the future, that's impossible, so *my calculation* is broken, not the data
@@ -340,9 +340,9 @@ Cisco NetFlow/IPFIX
 
 so the real first stolen packet is **37 minutes after that keepalive**:
 
-✅ **flag Q5 = 20261201T073119Z**
+**flag Q5 = 20261201T073119Z**
 
-**cross-check** (Rules: 2nd source): this `07:31` is right after the program loaded at `01:19` (Q2), load the counter, then (hours later) the data starts flowing. the timeline is consistent. ✅
+**cross-check** (Rules: 2nd source): this `07:31` is right after the program loaded at `01:19` (Q2), load the counter, then (hours later) the data starts flowing. the timeline is consistent. 
 
 **near-misses:**
 1. almost read the oldest ring record → WRONG, a 512-slot ring can't reach back to the first packet
@@ -355,7 +355,7 @@ so the real first stolen packet is **37 minutes after that keepalive**:
 ## Q6 How many bytes of stolen data did the gateway send? *(integer, whole Ethernet frames, 802.1Q tag included, no FCS)*
 
 **i already have the NetFlow decoded, so this feels like a gimme: just add up the bytes going to the C2.** same filter as Q5 (to `203.0.113.77:443`, drop the `40443` keepalive), sum the `in_bytes` field:
-*==🟢python scripts\nf_bytes.py network\netflow_collector.pcapng==*
+*==python scripts\nf_bytes.py network\netflow_collector.pcapng==*
 > [!note]- if u need more explain
 > nf_bytes.py → same v9 parser as Q5 (dedup included), but now it SUMS the byte counts of the exfil flows instead of timing them
 
@@ -363,11 +363,11 @@ so the real first stolen packet is **37 minutes after that keepalive**:
 
 i get **6,848,766** bytes over **5695** packets. done? i almost paste it in
 
-**😕 wait, re-read the question: "whole Ethernet frames."** NetFlow counts **IP bytes** (layer 3, starting at the IP header). but the question wants the **whole Ethernet frame** (layer 2, the envelope wrapped around every packet). so NetFlow's number is short by one L2 header *per packet* i have to add it back
+**wait, re-read the question: "whole Ethernet frames."** NetFlow counts **IP bytes** (layer 3, starting at the IP header). but the question wants the **whole Ethernet frame** (layer 2, the envelope wrapped around every packet). so NetFlow's number is short by one L2 header *per packet* i have to add it back
 
-**how big is that header?** a plain Ethernet header is **14 bytes** (6 dst mac + 6 src mac + 2 type). so `6,848,766 + 14×5695 = 6,928,496`. paste it? ✋ not yet
+**how big is that header?** a plain Ethernet header is **14 bytes** (6 dst mac + 6 src mac + 2 type). so `6,848,766 + 14×5695 = 6,928,496`. paste it? not yet
 
-**😕 the question's own format hint says "802.1Q tag included, no FCS".** why spell out VLAN tagging unless it changes the number? and the change ticket warned *"the router counts IP bytes, our classifier sees whole frames, the two will never match."* that's a pre-warning that framing matters. so i don't trust the `+14` guess, i open the mirror capture and **LOOK at a real frame.**
+**the question's own format hint says "802.1Q tag included, no FCS".** why spell out VLAN tagging unless it changes the number? and the change ticket warned *"the router counts IP bytes, our classifier sees whole frames, the two will never match."* that's a pre-warning that framing matters. so i don't trust the `+14` guess, i open the mirror capture and **LOOK at a real frame.**
 
 **open `network/tail_40min.pcapng` in Wireshark** and filter to the exfil frames:
 ```
@@ -377,7 +377,7 @@ click any frame and read the layers in the detail pane:
 ```
 Frame 1: 1372 bytes on wire …
 Ethernet II
-802.1Q Virtual LAN      ← 👀 THERE it is — a VLAN tag between Ethernet and IP
+802.1Q Virtual LAN      ← THERE it is — a VLAN tag between Ethernet and IP
 Internet Protocol Version 4
 User Datagram Protocol
 ```
@@ -386,7 +386,7 @@ User Datagram Protocol
 there's the proof with my own eyes: an **802.1Q Virtual LAN** layer. a VLAN tag is **4 bytes** on top of the normal 14-byte Ethernet header → **18 bytes** per frame, not 14.
 
 **and to be sure it's EVERY frame (not just the one i clicked), i confirm it in code:**
-*==🟢python -c "from scapy.all import rdpcap; ps=[p for p in rdpcap('network/tail_40min.pcapng') if p.haslayer('UDP') and p['UDP'].dport==443 and p['IP'].dst=='203.0.113.77']; print('frames:',len(ps),' VLAN-tagged:',sum(1 for p in ps if p.haslayer('Dot1Q')))"==*
+*==python -c "from scapy.all import rdpcap; ps=[p for p in rdpcap('network/tail_40min.pcapng') if p.haslayer('UDP') and p['UDP'].dport==443 and p['IP'].dst=='203.0.113.77']; print('frames:',len(ps),' VLAN-tagged:',sum(1 for p in ps if p.haslayer('Dot1Q')))"==*
 > [!note]- if u need more explain
 > this opens the capture, keeps only the exfil frames (udp/443 to the C2), and counts how many carry a Dot1Q (802.1Q VLAN) layer, so i know the tag is on ALL of them, not just one
 
@@ -396,9 +396,9 @@ there's the proof with my own eyes: an **802.1Q Virtual LAN** layer. a VLAN tag 
 **188 of 188** frames tagged, unanimous. (and "no FCS" per the Rules, so i do NOT add the 4-byte trailing checksum.) so:
 `6,848,766 + 18×5695 = 6,951,276`
 
-✅ **flag Q6 = 6951276**
+**flag Q6 = 6951276**
 
-**cross-check** (Rules: 2nd source): the framing isn't a guess, **188/188** frames in the capture carry the VLAN tag, so `+18` is *measured*, not assumed. ✅
+**cross-check** (Rules: 2nd source): the framing isn't a guess, **188/188** frames in the capture carry the VLAN tag, so `+18` is *measured*, not assumed. 
 
 **near-misses:**
 1. IP bytes `6,848,766` → WRONG, that's NetFlow's layer-3 count, not whole frames
@@ -415,29 +415,29 @@ there's the proof with my own eyes: an **802.1Q Virtual LAN** layer. a VLAN tag 
 
 the rule that makes this a puzzle: an eBPF hook stays alive only while **something holds a reference to it**, and normally that something is the process that created it. so when the loader exits, nothing references the hook, and the kernel should delete it. but it didn't.
 
-**think of the hook like a shared Google Doc** 📄: it gets deleted once everyone who opened it closes it. the loader opened it, then exited, so it should be gone, unless someone **"starred" it**, saved a permanent shortcut. on Linux that shortcut is a **pin**: a file on the bpf filesystem (`/sys/fs/bpf`) that keeps the eBPF object alive even after its creator dies. that's the standard persistence trick, and it means **Q7 is really "find the shortcut file"**. so i list the pins:
+**think of the hook like a shared Google Doc** : it gets deleted once everyone who opened it closes it. the loader opened it, then exited, so it should be gone, unless someone **"starred" it**, saved a permanent shortcut. on Linux that shortcut is a **pin**: a file on the bpf filesystem (`/sys/fs/bpf`) that keeps the eBPF object alive even after its creator dies. that's the standard persistence trick, and it means **Q7 is really "find the shortcut file"**. so i list the pins:
 
-*==🟢vol -f $mem -s $sym linux.pagecache.Files 2>$null | Select-String "/sys/fs/bpf"==*
+*==vol -f $mem -s $sym linux.pagecache.Files 2>$null | Select-String "/sys/fs/bpf"==*
 > [!note]- if u need more explain
 > linux.pagecache.Files → lists filenames the kernel has cached in memory; i filter to `/sys/fs/bpf` to see every pin
 
 ![Pasted image 20261224141404.png](/images/challenges/tailgate/tailgate_16.png)
 
-**😕 but there are six pins under `/sys/fs/bpf/edge/`.** "a pin exists" isn't the answer, i have to pick the *right* one:
+**but there are six pins under `/sys/fs/bpf/edge/`.** "a pin exists" isn't the answer, i have to pick the *right* one:
 ```
 /sys/fs/bpf/edge/edge_tx        2026-11-28 06:12:10   (approved map, from CHG-4471)
 /sys/fs/bpf/edge/edge_txstats   2026-11-28 06:12:10   (approved)
 /sys/fs/bpf/edge/sample_link    2026-11-28 06:12:10   (a link)
 /sys/fs/bpf/edge/probe_link     2026-11-28 06:12:10   (a link)
 /sys/fs/bpf/edge/conn_link      2026-11-28 06:12:10   (a link)
-/sys/fs/bpf/edge/acct_ext       2026-12-01 01:19:30   👈
+/sys/fs/bpf/edge/acct_ext       2026-12-01 01:19:30  
 ```
 
-**💡 the timestamps give it away.** five of the six were created at **boot** (`2026-11-28 06:12:10`), they are part of the normal system. but **`acct_ext`** was created `2026-12-01 01:19:30`, and that time is familiar: it is **exactly when `acct_tail` loaded** (my Q2 flag `20261201T011930Z`). the attacker pinned their hook the moment they installed it; everything else was already there since boot. nobody told me which pin, the timestamp matching Q2 pointed right at it.
+**the timestamps give it away.** five of the six were created at **boot** (`2026-11-28 06:12:10`), they are part of the normal system. but **`acct_ext`** was created `2026-12-01 01:19:30`, and that time is familiar: it is **exactly when `acct_tail` loaded** (my Q2 flag `20261201T011930Z`). the attacker pinned their hook the moment they installed it; everything else was already there since boot. nobody told me which pin, the timestamp matching Q2 pointed right at it.
 
-✅ **flag Q7 = /sys/fs/bpf/edge/acct_ext**
+**flag Q7 = /sys/fs/bpf/edge/acct_ext**
 
-**cross-check** (2nd source): two signals land on the same pin, its **name** (`acct_ext` = the `acct_tail` EXT link) *and* its **creation time** (= acct_tail's load time from Q2) ✅
+**cross-check** (2nd source): two signals land on the same pin, its **name** (`acct_ext` = the `acct_tail` EXT link) *and* its **creation time** (= acct_tail's load time from Q2) 
 
 **near-misses:**
 1. "there is a pin under `/sys/fs/bpf/edge/`" → not enough, there are six
@@ -452,7 +452,7 @@ the rule that makes this a puzzle: an eBPF hook stays alive only while **somethi
 think of `ss` as asking a receptionist, "read me every network connection on the box". the responder did exactly that and saved it (`docs/ss_tunp.txt`), it came back clean, no C2, only a CDN, plus a note calling `kworker/u9:1` "a kernel thread, no sockets". but this whole challenge keeps teaching one thing, the live tools lie, so i check the kernel's own records, not the receptionist
 
 **step 1, is the secret connection actually there?** `203.0.113.77` is the C2 from Q4, so i look for it in the kernel's real socket table:
-*==🟢vol -f $mem -s $sym linux.sockstat 2>$null | Select-String "203.0.113.77"==*
+*==vol -f $mem -s $sym linux.sockstat 2>$null | Select-String "203.0.113.77"==*
 > [!note]- if u need more explain
 > linux.sockstat reads the kernel's real socket tables straight from the image, which ss cannot doctor
 
@@ -462,25 +462,25 @@ kworker/u9:1   pid 394   UDP   100.64.12.2:40443  ->  203.0.113.77:443
 ```
 there's the hidden line, a live socket to the C2 owned by `kworker/u9:1` (a process wearing a kernel-thread name, but a real kernel worker owns no sockets, this one does). alive in the kernel, missing from `ss`, so something is deleting it from the list
 
-**😕 how?** `ss` does not read the kernel directly, it reads the file `/proc/net/udp`, which the kernel prints one line per socket using a function called `udp4_seq_show`, THAT function is the receptionist. a tracing program hooked on it can whisper "skip that line" whenever the C2 socket comes up, so the socket stays live but never gets read out
+**how?** `ss` does not read the kernel directly, it reads the file `/proc/net/udp`, which the kernel prints one line per socket using a function called `udp4_seq_show`, THAT function is the receptionist. a tracing program hooked on it can whisper "skip that line" whenever the C2 socket comes up, so the socket stays live but never gets read out
 
 **step 2, who is on the receptionist's shoulder?** in Q1 i parked two `TRACING` programs, `probe_udp` and `conn_filter`, one must be on `udp4_seq_show`, so i resolve what each actually hooks:
-*==🟢volshell -q -s $sym -f $mem -l --script scripts\q8_attach.py 2>$null==*
+*==volshell -q -s $sym -f $mem -l --script scripts\q8_attach.py 2>$null==*
 > [!note]- if u need more explain
 > q8_attach.py reads each tracing program's aux->attach_func_name, the kernel function it is grafted onto
 
 ![Pasted image 20261224144459.png](/images/challenges/tailgate/tailgate_18.png)
 ```
 probe_udp     ->  udp_sendmsg     (the SEND path = innocent decoy)
-conn_filter   ->  udp4_seq_show   (the list-printer = the hider) 👈
+conn_filter   ->  udp4_seq_show   (the list-printer = the hider)
 ```
 
 **there's the answer, found not guessed.** `conn_filter` sits on `udp4_seq_show`, the exact function that reads out each `/proc/net/udp` line, so the listing comes out filtered. `probe_udp` is on `udp_sendmsg`, the send path, a decoy
 
-✅ **flag Q8 = `8cecc6ee9c766d14`**  *(conn_filter's tag)*
+**flag Q8 = `8cecc6ee9c766d14`**  *(conn_filter's tag)*
 
 
-**cross-check:** the socket (`kworker/u9:1` to `203.0.113.77:443`) is the same C2 as Q4 and the same `40443` port as the Q5 keepalive, every thread ties back to one channel ✅
+**cross-check:** the socket (`kworker/u9:1` to `203.0.113.77:443`) is the same C2 as Q4 and the same `40443` port as the Q5 keepalive, every thread ties back to one channel 
 
 **near-misses:**
 1. trusting `ss_tunp.txt` ("no C2 socket") gets you nowhere, the live listing is filtered
@@ -489,7 +489,7 @@ conn_filter   ->  udp4_seq_show   (the list-printer = the hider) 👈
 **lesson:** `ss` and `netstat` read `/proc`, which an implant can doctor, the memory image carries the real socket tables. when a socket is live in the kernel but missing from the listing, hunt for the program hooked on the function that *prints* the listing
 
 
-## the whole chain on one map 🗺️
+## the whole chain on one map
 
 every question fed the next. here is the full solve on one page, method on the arrow, flag on the right:
 
